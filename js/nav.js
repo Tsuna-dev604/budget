@@ -3,8 +3,9 @@
 // ═══════════════════════════════════════
 const SECTION_TITLES = {
   synthese: 'Synthèse',
-  budget: 'Budget',
-  comptes: 'Liquidités',
+  plan: 'Budget',
+  budget: 'Opérations',
+  comptes: 'Comptes',
   actifs: 'Patrimoine',
   immobilier: 'Immobilier',
   simu_pea: 'Investissements',

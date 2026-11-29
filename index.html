@@ -35,11 +35,11 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129g">
+<link rel="stylesheet" href="css/style.css?v=20261129h">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-transfer" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-line-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol><symbol id="i-wine" viewBox="0 0 24 24"><path d="M8 22h8M7 10h10M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.37 8.37a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.91-1.91A2 2 0 0 1 19 8.17V7l-2.26-2.26a6 6 0 0 0-4.2-1.76L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.17a2 2 0 0 1 1.41.59L18.5 14.5"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M6 18v-7M18 18v-7M3 22h18M2 11h20M12 2l10 9H2z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></symbol><symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol><symbol id="i-pie-chart" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-transfer" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-line-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol><symbol id="i-wine" viewBox="0 0 24 24"><path d="M8 22h8M7 10h10M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.37 8.37a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.91-1.91A2 2 0 0 1 19 8.17V7l-2.26-2.26a6 6 0 0 0-4.2-1.76L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.17a2 2 0 0 1 1.41.59L18.5 14.5"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M6 18v-7M18 18v-7M3 22h18M2 11h20M12 2l10 9H2z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></symbol><symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol><symbol id="i-pie-chart" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3M21 3l-7.83 7.83A4 4 0 0 0 12 13.66"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol></svg>
 
 
 <!-- ═══════ ÉCRAN DE CONNEXION ═══════ -->
@@ -84,11 +84,12 @@
 
     <nav class="sidebar-nav" id="sidebarNav">
       <div class="nav-item active" data-section="synthese" title="Synthèse" onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></div>
-      <div class="nav-item" data-section="budget" title="Budget" onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
-      <div class="nav-item" data-section="comptes" title="Liquidités" onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Liquidités</span></div>
+      <div class="nav-item" data-section="plan" title="Budget" onclick="showSection('plan',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
+      <div class="nav-item" data-section="budget" title="Opérations" onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="nav-label">Opérations</span></div>
+      <div class="nav-item" data-section="comptes" title="Comptes" onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Comptes</span></div>
       <div class="nav-item" data-section="actifs" title="Patrimoine" onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></div>
-      <div class="nav-item" data-section="immobilier" title="Immobilier" onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
       <div class="nav-item" data-section="simu_pea" title="Investissements" onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
+      <div class="nav-item" data-section="immobilier" title="Immobilier" onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
       <div class="nav-item" data-section="simulations" title="Simulations" onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
       <div class="nav-item" data-section="objectifs" title="Objectifs" onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
@@ -119,7 +120,7 @@
     <!-- ═══════ SYNTHÈSE ═══════ -->
     <section id="synthese" class="section active">
       <div class="page-head">
-        <div><h2 class="section-title">Vue d'ensemble du Patrimoine</h2>
+        <div><h2 class="section-title">Synthèse</h2>
         <p class="section-subtitle" id="lastUpdated">Dernière mise à jour : —</p></div>
         <div class="page-actions"><div class="layout-toolbar" data-layout-section="synthese"></div></div>
       </div>
@@ -215,12 +216,93 @@
       </div>
     </section>
 
-    <!-- ═══════ BUDGET ═══════ -->
-    <section id="budget" class="section">
+    <!-- ═══════ BUDGET (plan mensuel, js/budget-plan.js) ═══════ -->
+    <section id="plan" class="section">
       <div class="page-head">
         <div>
           <h2 class="section-title">Budget</h2>
-          <p class="section-subtitle">Revenus, dépenses et virements · suivi mensuel et analyse par catégorie</p>
+          <p class="section-subtitle">Plan mensuel par lignes · alloué, dépensé, disponible · reports d'un mois sur l'autre</p>
+        </div>
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="plan"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <div class="layout-menu" id="planOutils">
+            <button class="btn" type="button" onclick="toggleSimpleMenu(event,'planOutils')">⋯ Outils</button>
+            <div class="layout-menu-list">
+              <button type="button" onclick="closeLayoutMenus();planCopierMoisPrecedent()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Reprendre les montants du mois précédent</button>
+              <button type="button" onclick="closeLayoutMenus();planPreRemplirMoyenne()"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Pré-remplir avec la moyenne des 3 derniers mois</button>
+              <button type="button" onclick="closeLayoutMenus();openSettings('categories')"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> Gérer les catégories</button>
+              <div class="layout-menu-sep"></div>
+              <button type="button" onclick="closeLayoutMenus();reinitialiserPlanBudget()"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer le budget</button>
+            </div>
+          </div>
+          <button class="btn btn-gold" type="button" onclick="openPlanGroupe()">+ Groupe</button>
+        </div>
+      </div>
+
+      <div class="card card-sm plan-period">
+        <button class="icon-btn" type="button" onclick="planChangerMois(-1)" title="Mois précédent" aria-label="Mois précédent"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+        <strong id="planMoisLabel" class="plan-mois"></strong>
+        <span id="planMoisBadge" class="badge badge-gold">En cours</span>
+        <button class="icon-btn" type="button" onclick="planChangerMois(1)" title="Mois suivant" aria-label="Mois suivant"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+        <span id="planMoisInfo" class="plan-mois-info"></span>
+        <button class="link-btn" type="button" id="planRetourBtn" onclick="planMoisCourant()">Revenir au mois en cours</button>
+      </div>
+
+      <div id="planVide" class="card" style="display:none">
+        <div class="empty-state">
+          <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></div>
+          <div class="empty-state-title">Construire votre budget</div>
+          <div class="empty-state-text" id="planVideHint"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+            <button class="btn btn-gold" type="button" onclick="creerPlanBudget(true)">Créer à partir de mes dépenses</button>
+            <button class="btn" type="button" onclick="creerPlanBudget(false)">Partir d'un budget vide</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="planContenu">
+        <div class="kpi-grid kpi-grid-auto" data-layout="plan.kpis" data-layout-label="Indicateurs" data-sizable="0">
+          <div class="card card-sm" data-block="alloue"><div class="card-title">Alloué</div><div class="card-value" id="plKpiAlloue">0 €</div><div class="card-sub">Total des lignes du mois</div></div>
+          <div class="card card-sm" data-block="activite"><div class="card-title">Dépensé</div><div class="card-value" id="plKpiActivite">0 €</div><div class="card-sub">Dépenses des catégories budgétées</div></div>
+          <div class="card card-sm" data-block="dispo"><div class="card-title">Disponible</div><div class="card-value" id="plKpiDispo">0 €</div><div class="card-sub">Reports inclus</div></div>
+          <div class="card card-sm" data-block="depassement"><div class="card-title">Dépassements</div><div class="card-value" id="plKpiDepassement">0 €</div><div class="card-sub" id="plKpiDepassementSub"></div></div>
+          <div class="card card-sm" data-block="reste"><div class="card-title">Reste à attribuer</div><div class="card-value" id="plKpiReste">0 €</div><div class="card-sub" id="plKpiResteSub"></div></div>
+        </div>
+
+        <div class="page-blocks" data-layout="plan.blocks" data-layout-label="Blocs">
+          <div class="card page-block" data-block="lignes" data-span="8" data-label="Lignes du budget">
+            <div class="table-wrap">
+              <table class="plan-table">
+                <thead><tr><th>Groupe · ligne</th><th class="pl-num">Alloué</th><th class="pl-num">Activité</th><th class="pl-num">Disponible</th><th></th></tr></thead>
+                <tbody id="planTbody"></tbody>
+                <tfoot id="planTfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="page-block plan-side" data-block="panneau" data-span="4" data-label="Aperçu et contrôles">
+            <div class="card pl-card"><div class="card-title">Aperçu du mois</div><div id="planApercu"></div></div>
+            <div class="card pl-card"><div class="card-title">Revenus &amp; reste à attribuer</div><div id="planRevenus"></div></div>
+            <div class="card pl-card"><div class="card-title">Contrôles de cohérence</div><div id="planControles"></div></div>
+            <div class="card pl-card"><div class="card-title">Alloué vs dépensé · 6 mois</div><div class="chart-wrap" style="height:170px"><canvas id="chartPlanHisto"></canvas></div><div class="form-hint" id="planHistoSub" style="margin-top:6px"></div></div>
+            <div class="card pl-card"><div class="card-title">Note du mois</div><textarea id="planNote" maxlength="1000" rows="3" placeholder="Ex. : anniversaire, réparation prévue…" onchange="setPlanNote(this.value)"></textarea></div>
+            <details class="card pl-card pl-aide"><summary class="card-title">Comment fonctionne le budget</summary>
+              <p>Chaque <strong>ligne</strong> regroupe une ou plusieurs catégories de dépense. Son <strong>activité</strong> est la somme des dépenses du mois dans ces catégories (comptes du budget uniquement).</p>
+              <p><strong>Disponible</strong> = report du mois précédent + alloué − activité. Le report se règle par ligne : repartir de zéro, reporter l'excédent, ou reporter excédent et dépassement (utile pour une enveloppe annuelle comme les vacances).</p>
+              <p>Un mois sans saisie reprend les montants du dernier mois saisi : modifier un montant vaut pour ce mois et les suivants.</p>
+              <p><strong>Reste à attribuer</strong> = revenus attendus − alloué − épargne programmée. Négatif, le budget n'est pas tenable.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ OPÉRATIONS (id « budget » conservé pour les dispositions enregistrées) ═══════ -->
+    <section id="budget" class="section">
+      <div class="page-head">
+        <div>
+          <h2 class="section-title">Opérations</h2>
+          <p class="section-subtitle">Revenus, dépenses et virements · flux d'argent et analyse par catégorie</p>
           <div id="salaryBadgeWrap"></div>
         </div>
         <div class="page-actions">
@@ -230,7 +312,7 @@
             <button class="btn" type="button" onclick="toggleBudgetToolsMenu(event)" title="Récurrents, échéances, import CSV">⋯ Outils</button>
             <div class="layout-menu-list">
               <button type="button" onclick="closeLayoutMenus();openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Opérations récurrentes</button>
-              <button type="button" onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute au Budget les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
+              <button type="button" onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute aux Opérations les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
               <div class="layout-menu-sep"></div>
               <button type="button" onclick="closeLayoutMenus();openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un relevé CSV</button>
             </div>
@@ -280,12 +362,26 @@
             <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher">Tout décocher</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap ops-scroll" id="opsScroll">
           <table>
             <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th>Montant</th><th></th></tr></thead>
             <tbody id="budgetTbody"></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card page-block" data-block="fluxArgent" data-span="12" data-label="Flux d'argent">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+          <div><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-split"></use></svg> Flux d'argent</span><span id="fluxLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-left:10px"></span></div>
+          <div class="segmented">
+            <div class="recap-toggle flux-top" data-top="5" onclick="setFluxTop(5)">Top 5</div>
+            <div class="recap-toggle flux-top active" data-top="8" onclick="setFluxTop(8)">Top 8</div>
+            <div class="recap-toggle flux-top" data-top="12" onclick="setFluxTop(12)">Top 12</div>
+          </div>
+        </div>
+        <div id="fluxKpis" class="flux-kpis"></div>
+        <div id="fluxWrap" class="flux-wrap"></div>
+        <p class="form-hint" style="margin-top:6px">Période et compte choisis en haut de page · comptes hors budget exclus · « Placé » = virements vers livrets, PEA ou assurance-vie ; les virements entre comptes courants n'apparaissent pas.</p>
       </div>
 
       <div class="card page-block" data-block="revdep12" data-span="8">
@@ -344,23 +440,7 @@
         <div class="table-wrap" style="margin-top:12px"><table id="evolCategTable"></table></div>
       </div>
 
-      <div class="card page-block" data-block="prevision" data-span="6">
-        <div class="card-header">
-          <span class="card-title">Budget Prévisionnel vs Réel</span>
-          <span id="previsionRefLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Catégorie</th><th>Prévu / mois</th><th>Réel</th><th>Écart</th></tr></thead>
-            <tbody id="previsionTbody"></tbody>
-            <tfoot id="previsionTfoot"></tfoot>
-          </table>
-        </div>
-        <div style="margin-top:12px">
-          <select id="previsionAddCateg" onchange="addPrevisionCateg()" style="max-width:320px"></select>
-        </div>
-      </div>
-      <div class="card page-block" data-block="anomalies" data-span="6">
+      <div class="card page-block" data-block="anomalies" data-span="12">
         <div class="card-header"><span class="card-title">Anomalies de Dépenses</span></div>
         <p style="font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-bottom:14px">Comparaison simple avec la moyenne des 6 derniers mois — aucune donnée n'est envoyée à un service externe.</p>
         <div id="anomaliesList"></div>
@@ -371,7 +451,7 @@
     <!-- ═══════ COMPTES COURANTS / LIQUIDITÉS ═══════ -->
     <section id="comptes" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Liquidités</h2><p class="section-subtitle">Comptes courants · Trésorerie · Historique des soldes</p></div>
+        <div><h2 class="section-title">Comptes</h2><p class="section-subtitle">Comptes courants · virements · solde prévu · épargne automatique</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="comptes"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
@@ -475,7 +555,7 @@
     <!-- ═══════ ACTIFS & PASSIFS (Patrimoine) ═══════ -->
     <section id="actifs" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Patrimoine — Actifs &amp; Passifs</h2><p class="section-subtitle">Inventaire patrimonial complet</p></div>
+        <div><h2 class="section-title">Patrimoine</h2><p class="section-subtitle">Actifs, dettes, plafonds des enveloppes et contrôle de cohérence</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="actifs"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
@@ -526,6 +606,11 @@
               <tbody id="actifSemiTbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card page-block" data-block="coherence" data-span="12" data-label="Contrôle de cohérence">
+          <div class="card-header"><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-square-check"></use></svg> Contrôle de cohérence</span><span class="card-sub" id="coherenceSub" style="margin:0"></span></div>
+          <div id="coherenceList" class="coh-grid"></div>
         </div>
 
         <div class="card page-block" data-block="plafonds" data-span="12" data-label="Plafonds des enveloppes">
@@ -608,7 +693,7 @@
     <!-- ═══════ IMMOBILIER ═══════ -->
     <section id="immobilier" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Gestion Immobilière</h2><p class="section-subtitle">Rendement · Charges · Locataires · ROI</p></div>
+        <div><h2 class="section-title">Immobilier</h2><p class="section-subtitle">Rendement · Charges · Locataires · ROI</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="immobilier"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
@@ -965,7 +1050,7 @@
           <!-- ── Catégories ── -->
           <div class="settings-panel card" data-panel="categories">
             <div class="settings-panel-head">
-              <div><h3 class="settings-title">Catégories</h3><p class="settings-sub">Classent vos dépenses et revenus dans le Budget, les récapitulatifs et les graphiques</p></div>
+              <div><h3 class="settings-title">Catégories</h3><p class="settings-sub">Classent vos dépenses et revenus dans les Opérations, le Budget et les graphiques</p></div>
               <button class="btn" type="button" onclick="openCategorieModal(categTypeAffiche, null)"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg> Ajouter une catégorie</button>
             </div>
             <div class="segmented" style="display:inline-flex;margin-bottom:12px">
@@ -1043,6 +1128,40 @@
 </div>
 
 <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+<!-- Modales du budget (js/budget-plan.js) -->
+<div class="modal-overlay" id="modalPlanLigne">
+  <div class="modal">
+    <div class="modal-title" id="plTitle">Nouvelle ligne</div>
+    <input type="hidden" id="plId">
+    <div class="grid-2">
+      <div class="form-group"><label for="plNom">Nom</label><input type="text" id="plNom" maxlength="60" placeholder="ex : Courses"></div>
+      <div class="form-group"><label for="plGroupe">Groupe</label><select id="plGroupe"></select></div>
+    </div>
+    <div class="form-group"><label for="plReport">D'un mois sur l'autre</label>
+      <select id="plReport"><option value="aucun">Repart de zéro chaque mois</option><option value="surplus">Reporte l'excédent (un dépassement est oublié)</option><option value="tout">Reporte l'excédent et le dépassement</option></select></div>
+    <div class="form-group"><span class="settings-label" style="display:block">Catégories suivies</span>
+      <p class="form-hint" style="margin:0 0 8px">Une catégorie n'appartient qu'à une ligne : la cocher ici la retire de sa ligne actuelle (indiquée en gris).</p>
+      <div id="plCategs" class="pl-categs"></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="plDeleteBtn" style="margin-right:auto" onclick="deletePlanLigne()">Supprimer</button>
+      <button class="btn" onclick="closeModal('modalPlanLigne')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePlanLigne()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalPlanGroupe">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title" id="pgTitle">Nouveau groupe</div>
+    <input type="hidden" id="pgId">
+    <div class="form-group"><label for="pgNom">Nom du groupe</label><input type="text" id="pgNom" maxlength="40" placeholder="ex : Charges fixes"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="pgDeleteBtn" style="margin-right:auto" onclick="deletePlanGroupe()">Supprimer</button>
+      <button class="btn" onclick="closeModal('modalPlanGroupe')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePlanGroupe()">Enregistrer</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal Catégorie (js/categories.js) -->
 <div class="modal-overlay" id="modalCategorie">
@@ -1156,7 +1275,7 @@
       <div class="form-group"><label for="pdMontant">Montant net perçu (€)</label><input type="number" id="pdMontant" min="0" step="0.01"></div>
     </div>
     <div class="form-group"><label for="pdCompte">Crédité sur</label><select id="pdCompte"></select></div>
-    <p class="form-hint">Crédité sur un compte courant, le dividende est ajouté au Budget comme revenu « Dividendes ». Sinon, il reste dans le compte-titres (espèces non suivies) et n'apparaît qu'ici.</p>
+    <p class="form-hint">Crédité sur un compte courant, le dividende est ajouté aux Opérations comme revenu « Dividendes ». Sinon, il reste dans le compte-titres (espèces non suivies) et n'apparaît qu'ici.</p>
     <div class="modal-actions">
       <button class="btn btn-danger" id="pdDeleteBtn" style="display:none;margin-right:auto" onclick="deletePeaMouvement('dividendes', document.getElementById('pdTitreId').value, document.getElementById('pdEditId').value)">Supprimer</button>
       <button class="btn" onclick="closeModal('modalPeaDividende')">Annuler</button>
@@ -1462,7 +1581,7 @@
 <div class="modal-overlay" id="modalRecurrents">
   <div class="modal">
     <div class="modal-title">Opérations récurrentes</div>
-    <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Salaires, virements reçus, dépenses fixes… Chaque opération est ajoutée au Budget le jour choisi de chaque mois — jamais en avance.</p>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Salaires, virements reçus, dépenses fixes… Chaque opération est ajoutée aux Opérations le jour choisi de chaque mois — jamais en avance.</p>
     <div id="recurrentsList"></div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('modalRecurrents')">Fermer</button>
@@ -1713,6 +1832,7 @@
         <div class="form-group"><label for="ptPrix" id="ptPrixLabel">Prix d'achat unitaire</label><input type="number" id="ptPrix" step="0.01" min="0" placeholder="ex: 120.50"></div>
         <div class="form-group"><label for="ptFrais">Frais de courtage (€)</label><input type="number" id="ptFrais" step="0.01" min="0" value="0" placeholder="0"></div>
       </div>
+      <div class="form-group"><label for="ptCompteSource">Payé depuis</label><select id="ptCompteSource"></select></div>
       <div class="grid-2" id="ptFxFraisWrap" style="display:none">
         <div class="form-group"><label for="ptChange" id="ptChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="ptChange" step="0.000001" min="0" placeholder="Vide = taux du jour"></div>
         <div class="form-group"><label for="ptFxFrais">Frais de change (%)</label><input type="number" id="ptFxFrais" step="0.01" min="0" value="0.25" placeholder="ex: 0.25"></div>
@@ -1743,6 +1863,8 @@
       <div class="form-group"><label for="paChange" id="paChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="paChange" step="0.000001" min="0" placeholder="Vide = taux du jour"></div>
       <div class="form-group"><label for="paFxFrais">Frais de change (%)</label><input type="number" id="paFxFrais" step="0.01" min="0" value="0.25"></div>
     </div>
+    <div class="form-group"><label for="paCompte">Payé depuis</label><select id="paCompte"></select>
+      <p class="form-hint" style="margin-top:6px">Choisir un compte courant le débite du montant investi (frais inclus). À laisser sur « espèces » si le virement vers le courtier est déjà saisi dans les Opérations, pour ne pas compter l'argent deux fois.</p></div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="paDeleteBtn" style="display:none" onclick="deletePeaAchat(document.getElementById('paTitreId').value, document.getElementById('paEditId').value)">Supprimer</button>
       <button class="btn" onclick="closeModal('modalPeaAchat')">Annuler</button>
@@ -1769,41 +1891,44 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129g"></script>
-<script src="js/state.js?v=20261129g"></script>
-<script src="js/utils.js?v=20261129g"></script>
-<script src="js/theme.js?v=20261129g"></script>
-<script src="js/auth.js?v=20261129g"></script>
-<script src="js/nav.js?v=20261129g"></script>
-<script src="js/budget.js?v=20261129g"></script>
-<script src="js/comptes.js?v=20261129g"></script>
-<script src="js/liquidites.js?v=20261129g"></script>
-<script src="js/epargne.js?v=20261129g"></script>
-<script src="js/actifs.js?v=20261129g"></script>
-<script src="js/plafonds.js?v=20261129g"></script>
-<script src="js/passifs.js?v=20261129g"></script>
-<script src="js/patrimoine.js?v=20261129g"></script>
-<script src="js/synthese.js?v=20261129g"></script>
-<script src="js/layout.js?v=20261129g"></script>
-<script src="js/devises.js?v=20261129g"></script>
-<script src="js/pea.js?v=20261129g"></script>
-<script src="js/performance.js?v=20261129g"></script>
-<script src="js/market-data.js?v=20261129g"></script>
-<script src="js/salaire.js?v=20261129g"></script>
-<script src="js/transferts.js?v=20261129g"></script>
-<script src="js/compte-detail.js?v=20261129g"></script>
-<script src="js/categories.js?v=20261129g"></script>
-<script src="js/recurrents-widget.js?v=20261129g"></script>
-<script src="js/prevision.js?v=20261129g"></script>
-<script src="js/immobilier.js?v=20261129g"></script>
-<script src="js/sidebar-accounts.js?v=20261129g"></script>
-<script src="js/render.js?v=20261129g"></script>
-<script src="js/import-export.js?v=20261129g"></script>
-<script src="js/import-csv.js?v=20261129g"></script>
-<script src="js/patrimoine-detail.js?v=20261129g"></script>
-<script src="js/simulations.js?v=20261129g"></script>
-<script src="js/objectifs.js?v=20261129g"></script>
-<script src="js/demo-data.js?v=20261129g"></script>
-<script src="js/main.js?v=20261129g"></script>
+<script src="js/config.js?v=20261129h"></script>
+<script src="js/state.js?v=20261129h"></script>
+<script src="js/utils.js?v=20261129h"></script>
+<script src="js/theme.js?v=20261129h"></script>
+<script src="js/auth.js?v=20261129h"></script>
+<script src="js/nav.js?v=20261129h"></script>
+<script src="js/budget.js?v=20261129h"></script>
+<script src="js/comptes.js?v=20261129h"></script>
+<script src="js/liquidites.js?v=20261129h"></script>
+<script src="js/epargne.js?v=20261129h"></script>
+<script src="js/actifs.js?v=20261129h"></script>
+<script src="js/plafonds.js?v=20261129h"></script>
+<script src="js/coherence.js?v=20261129h"></script>
+<script src="js/passifs.js?v=20261129h"></script>
+<script src="js/patrimoine.js?v=20261129h"></script>
+<script src="js/synthese.js?v=20261129h"></script>
+<script src="js/layout.js?v=20261129h"></script>
+<script src="js/devises.js?v=20261129h"></script>
+<script src="js/pea.js?v=20261129h"></script>
+<script src="js/performance.js?v=20261129h"></script>
+<script src="js/market-data.js?v=20261129h"></script>
+<script src="js/salaire.js?v=20261129h"></script>
+<script src="js/transferts.js?v=20261129h"></script>
+<script src="js/compte-detail.js?v=20261129h"></script>
+<script src="js/categories.js?v=20261129h"></script>
+<script src="js/recurrents-widget.js?v=20261129h"></script>
+<script src="js/budget-plan.js?v=20261129h"></script>
+<script src="js/flux.js?v=20261129h"></script>
+<script src="js/prevision.js?v=20261129h"></script>
+<script src="js/immobilier.js?v=20261129h"></script>
+<script src="js/sidebar-accounts.js?v=20261129h"></script>
+<script src="js/render.js?v=20261129h"></script>
+<script src="js/import-export.js?v=20261129h"></script>
+<script src="js/import-csv.js?v=20261129h"></script>
+<script src="js/patrimoine-detail.js?v=20261129h"></script>
+<script src="js/simulations.js?v=20261129h"></script>
+<script src="js/objectifs.js?v=20261129h"></script>
+<script src="js/demo-data.js?v=20261129h"></script>
+<script src="js/main.js?v=20261129h"></script>
 </body>
 </html>

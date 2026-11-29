@@ -75,7 +75,7 @@ function editBudget(id) {
 }
 function deleteBudget(id) {
   const cible = state.budget.find(b=>b.id===id);
-  if (cible && (cible._peaVenteId || cible._peaDivId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
+  if (cible && (cible._peaVenteId || cible._peaDivId || cible._peaAchatId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
   if (!confirm('Supprimer cette opération ?')) return;
   if (cible && cible._versementActif) retirerVirementDuLivret(cible); // défait aussi l'effet sur le livret
   state.budget = state.budget.filter(b=>b.id!==id);
@@ -263,7 +263,7 @@ function renderBudgetTable() {
     </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
 
   renderCategRecap(year);
-  renderPrevisionWidget();
+  renderFlux();                 // js/flux.js
   renderAnomaliesWidget();
   renderEvolutionCategories();
   renderRevDep12();
@@ -277,7 +277,7 @@ function renderBudgetTable() {
 //  titres, virements d'épargne programmés) gardent leur compte et ne se suppriment que depuis cet écran.
 // ═══════════════════════════════════════
 let checkedOpIds = new Set();
-const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._versementActif);
+const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._versementActif);
 
 function toggleDepenseCheck(id, checked) {
   if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);
@@ -360,8 +360,8 @@ function bulkSetCompte(valeur) {
 }
 function bulkDelete() {
   const items = opsCochees();
-  const liees = items.filter(b=>b._peaVenteId || b._peaDivId);
-  const cibles = items.filter(b=>!(b._peaVenteId || b._peaDivId));
+  const liees = items.filter(b=>b._peaVenteId || b._peaDivId || b._peaAchatId);
+  const cibles = items.filter(b=>!(b._peaVenteId || b._peaDivId || b._peaAchatId));
   if (!cibles.length) { notify('Ces opérations se suppriment depuis Investissements › Ventes & dividendes', true); return; }
   const total = cibles.reduce((s,b)=>s+b.montant, 0);
   if (!confirm(`Supprimer ${cibles.length} opération${cibles.length>1?'s':''} (${fmt(total)} au total) ?`
@@ -421,83 +421,8 @@ function renderCategRecap(year) {
   document.getElementById('categRecapRev').innerHTML = categBarListHtml(items, 'revenu');
 }
 
-// ═══════════════════════════════════════
-//  BUDGET PRÉVISIONNEL VS RÉEL — §9
-// ═══════════════════════════════════════
-function updatePrevision(categ, value) {
-  if (!state.budgetPrevisionnel) state.budgetPrevisionnel = {};
-  const v = parseFloat(value)||0;
-  if (v>0) state.budgetPrevisionnel[categ] = v; else delete state.budgetPrevisionnel[categ];
-  renderPrevisionWidget();
-  scheduleCloudSave();
-}
-function renderPrevisionWidget() {
-  const tbody = document.getElementById('previsionTbody');
-  if (!tbody) return;
-  const ref = getReferenceYearMonth();
-  const MOIS = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-  const lblEl = document.getElementById('previsionRefLabel');
-  if (lblEl) lblEl.textContent = `${MOIS[parseInt(ref.slice(5,7))]} ${ref.slice(0,4)}`;
-
-  const reelParCateg = Object.create(null);
-  getBudgetOps().filter(b=>b.type==='depense'&&b.date.startsWith(ref)).forEach(b=>{
-    reelParCateg[b.categ||'Autre'] = (reelParCateg[b.categ||'Autre']||0)+b.montant;
-  });
-  const prevs = state.budgetPrevisionnel||{};
-  // Catégories avec un prévu OU un réel, triées par écart décroissant (les dérapages en premier)
-  const categs = [...new Set([...CATEG_DEPENSE, ...Object.keys(reelParCateg)])]
-    .filter(c=>prevs[c]>0 || reelParCateg[c]>0);
-
-  const tfoot = document.getElementById('previsionTfoot');
-  if (tfoot) tfoot.innerHTML = '';
-
-  if (!categs.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">Aucun budget prévisionnel défini pour l\'instant. Renseignez un montant prévu ci-dessous pour vos catégories habituelles.</td></tr>';
-  } else {
-    const rows = categs.map(c=>{
-      const prevu = prevs[c]||0;
-      const reel = reelParCateg[c]||0;
-      const ecart = reel - prevu;
-      const pct = prevu>0 ? Math.min(150, reel/prevu*100) : null;
-      return {c, prevu, reel, ecart, pct};
-    }).sort((a,b)=>b.ecart-a.ecart);
-    tbody.innerHTML = rows.map(r=>`
-      <tr>
-        <td class="highlight"><span style="color:${categColor(r.c)||'var(--text3)'}">●</span> ${esc(r.c)}</td>
-        <td><input type="number" min="0" step="1" value="${r.prevu||''}" placeholder="0" style="width:110px;padding:6px 10px;font-size:12px" data-categ="${esc(r.c)}" onchange="updatePrevision(this.dataset.categ, this.value)"></td>
-        <td class="gold">${fmt(r.reel)}</td>
-        <td class="${r.ecart>0?'red':'green'}">${r.ecart>0?'+':''}${fmt(r.ecart)}</td>
-      </tr>`).join('');
-
-    // Ligne de total (somme des catégories affichées)
-    const totPrevu = rows.reduce((s,r)=>s+r.prevu,0);
-    const totReel = rows.reduce((s,r)=>s+r.reel,0);
-    const totEcart = totReel - totPrevu;
-    if (tfoot) tfoot.innerHTML = `
-      <tr style="border-top:2px solid var(--border);font-weight:600">
-        <td class="highlight">Total</td>
-        <td class="gold">${fmt(totPrevu)}</td>
-        <td class="gold">${fmt(totReel)}</td>
-        <td class="${totEcart>0?'red':'green'}">${totEcart>0?'+':''}${fmt(totEcart)}</td>
-      </tr>`;
-  }
-
-  // Liste déroulante pour ajouter une catégorie non encore budgétée
-  const addSel = document.getElementById('previsionAddCateg');
-  if (addSel) {
-    const dispo = CATEG_DEPENSE.filter(c=>!(prevs[c]>0));
-    addSel.innerHTML = '<option value="">+ Définir un budget pour une catégorie…</option>' + dispo.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  }
-}
-function addPrevisionCateg() {
-  const sel = document.getElementById('previsionAddCateg');
-  const categ = sel.value;
-  if (!categ) return;
-  const montant = prompt(`Budget mensuel prévu pour "${categ}" (€) :`);
-  if (montant===null) return;
-  updatePrevision(categ, montant);
-  sel.value = '';
-}
+// Le budget prévisionnel par catégorie est remplacé par la page Budget (js/budget-plan.js) ;
+// state.budgetPrevisionnel est conservé et sert à pré-remplir le premier budget.
 
 // ═══════════════════════════════════════
 //  ANOMALIES DE DÉPENSES — §10 (règles simples et explicables, pas d'IA)

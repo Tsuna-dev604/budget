@@ -148,6 +148,19 @@ function validateStateShape(data) {
       && Object.values(fx).every(r=>r && typeof r==='object' && num(r.eur) && r.eur>0);
     if (!okFx) errors.push('« settings.fx » (taux de change) invalide.');
   }
+  // Budget (plan mensuel) : groupes → lignes, montants numériques par mois.
+  if (data.budgetPlan!==undefined && data.budgetPlan!==null) {
+    const bp = data.budgetPlan, ymOk = k => /^\d{4}-\d{2}$/.test(k);
+    const okLigne = l => l && typeof l==='object' && typeof l.id==='string' && ID_PATTERN.test(l.id) && typeof l.nom==='string'
+      && Array.isArray(l.categs) && l.categs.every(c=>typeof c==='string') && (l.report===undefined || ['aucun','surplus','tout'].includes(l.report));
+    const okMois = o => o===undefined || (o && typeof o==='object' && !Array.isArray(o) && Object.entries(o).every(([k,v])=>ymOk(k) && v!==null));
+    const ok = bp && typeof bp==='object' && Array.isArray(bp.groupes)
+      && bp.groupes.every(g=>g && typeof g.id==='string' && ID_PATTERN.test(g.id) && typeof g.nom==='string' && Array.isArray(g.lignes) && g.lignes.every(okLigne))
+      && okMois(bp.alloc) && Object.values(bp.alloc||{}).every(m=>m && typeof m==='object' && Object.values(m).every(num))
+      && okMois(bp.revenus) && Object.values(bp.revenus||{}).every(num)
+      && okMois(bp.notes) && Object.values(bp.notes||{}).every(v=>typeof v==='string');
+    if (!ok) errors.push('« budgetPlan » (budget mensuel) invalide.');
+  }
   if (data.budgetPrevisionnel!==undefined) {
     const bp = data.budgetPrevisionnel;
     if (!bp || typeof bp!=='object' || Array.isArray(bp) || Object.values(bp).some(v=>typeof v!=='number'||!isFinite(v))) {

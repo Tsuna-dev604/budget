@@ -246,6 +246,7 @@ function openAddPeaTitre(compteId) {
   document.getElementById('ptCoursMeta').textContent = '';
   document.getElementById('ptAchatFields').style.display = 'block'; // 1er achat saisi avec la position
   document.getElementById('ptChange').value = ''; document.getElementById('ptChange').dataset.saisi = '';
+  document.getElementById('ptCompteSource').innerHTML = peaCompteOptions('', ACHAT_SANS_COMPTE);
   toggleFxFraisField();
   openModal('modalPeaTitre');
 }
@@ -294,6 +295,7 @@ function savePeaTitre() {
     }]};
     if (devise!=='EUR' && estDeviseConnue(devise)) { const ch = lireTaux('ptChange'); if (ch) pos.achats[0].change = ch; }
     state.peaTitres.push(pos);
+    peaSyncAchat(pos, pos.achats[0], document.getElementById('ptCompteSource').value || null);
     peaExpanded.add(pos.id);
   }
   closeModal('modalPeaTitre');
@@ -330,6 +332,7 @@ function openAddPeaAchat(posId) {
   document.getElementById('paFrais').value = '0';
   document.getElementById('paFxFrais').value = '0.25';
   document.getElementById('paDeleteBtn').style.display = 'none';
+  document.getElementById('paCompte').innerHTML = peaCompteOptions('', ACHAT_SANS_COMPTE);
   fxFormInit('pa', t, null);
   openModal('modalPeaAchat');
 }
@@ -347,6 +350,8 @@ function openEditPeaAchat(posId, achatId) {
   document.getElementById('paFrais').value = a.frais||0;
   document.getElementById('paFxFrais').value = a.fxFraisPct!==undefined ? a.fxFraisPct : 0.25;
   document.getElementById('paDeleteBtn').style.display = 'inline-block';
+  const opA = peaOpLiee('_peaAchatId', a.id);
+  document.getElementById('paCompte').innerHTML = peaCompteOptions(opA ? opA.compteId : '', ACHAT_SANS_COMPTE);
   fxFormInit('pa', t, a);
   openModal('modalPeaAchat');
 }
@@ -373,6 +378,7 @@ function savePeaAchat() {
   } else {
     t.achats.push(achat);
   }
+  peaSyncAchat(t, achat, document.getElementById('paCompte').value || null);
   peaExpanded.add(posId);
   closeModal('modalPeaAchat');
   notify(editId?'Achat modifié':'Achat ajouté');
@@ -384,7 +390,8 @@ function deletePeaAchat(posId, achatId) {
   const dernier = peaAchats(t).length<=1;
   if (!confirm(dernier ? 'C\'est le dernier achat : la position sera supprimée. Continuer ?' : 'Supprimer cet achat ?')) return;
   t.achats = peaAchats(t).filter(a=>a.id!==achatId);
-  if (!t.achats.length) { state.peaTitres = state.peaTitres.filter(x=>x.id!==posId); peaExpanded.delete(posId); }
+  state.budget = state.budget.filter(b=>b._peaAchatId!==achatId); // le débit lié disparaît avec l'achat
+  if (!t.achats.length) { peaDelierBudget(t); state.peaTitres = state.peaTitres.filter(x=>x.id!==posId); peaExpanded.delete(posId); }
   closeModal('modalPeaAchat');
   renderAll();
 }
@@ -541,6 +548,7 @@ function renderPeaComptesList() {
         <div class="immo-metric"><div class="immo-metric-label" title="Taux de rendement interne : tient compte des dates des achats, ventes et dividendes">TRI /an</div><div class="immo-metric-val" style="color:${tri===null?'var(--text3)':tri>=0?'var(--green)':'var(--red)'}">${tri===null?'—':(tri>=0?'+':'')+fmtPct(tri*100,1)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">TER annuel est.</div><div class="immo-metric-val" style="color:var(--red)">−${fmt(terAnnuelTotal)}</div></div>
       </div>
+      ${peaEspeces(c.id)>0.5?`<div class="form-hint" style="margin:-4px 0 10px">${ic('banknote')} Espèces estimées sur le compte : <strong>${fmt(peaEspeces(c.id))}</strong> (ventes et dividendes non réinvestis ni rapatriés) — comptées dans le patrimoine.</div>`:''}
       ${c.plafond?`<div style="margin-bottom:10px">
         <div class="fire-label"><span>Versements (plafond)</span><span>${fmt(versements,0)} / ${fmt(c.plafond,0)}</span></div>
         <div class="fire-bar-wrap"><div class="fire-bar" style="width:${plafondPct}%"></div></div>
@@ -702,8 +710,8 @@ function renderPeaHistorique() {
 function togglePeaToolsMenu(e) { toggleSimpleMenu(e, 'peaToolsMenu'); }
 
 const peaOpLiee = (champ, id) => state.budget.find(b=>b[champ]===id);
-function peaCompteOptions(selected) {
-  return '<option value="">— Aucun (espèces du compte-titres, non suivies) —</option>'
+function peaCompteOptions(selected, aucun='— Reste sur le compte-titres (espèces) —') {
+  return `<option value="">${aucun}</option>`
     + state.comptes.map(c=>`<option value="${esc(c.id)}"${c.id===selected?' selected':''}>${esc(c.label)}</option>`).join('');
 }
 // Crée, met à jour ou retire l'opération de Budget liée à un mouvement.
@@ -713,11 +721,18 @@ function peaSyncBudget(champ, id, compteId, op) {
   const data = {...op, [champ]:id};
   if (existante) Object.assign(existante, data); else state.budget.push({id:uid(), ...data});
 }
+// Achat payé depuis un compte courant : débit lié (virement sortant « Achat de titres »), tenu à jour.
+const ACHAT_SANS_COMPTE = '— Espèces du compte-titres / virement déjà saisi —';
+function peaSyncAchat(t, a, compteId) {
+  peaSyncBudget('_peaAchatId', a.id, compteId, {label:`Achat ${t.nom}`, categ:'Achat de titres',
+    montant:Math.round(peaAchatCout(t, a).investi*100)/100, type:'virement', date:a.date, compteId, compteDestId:null});
+}
 // Position supprimée : les opérations déjà passées sur les comptes restent (l'argent a bien été versé),
 // mais redeviennent des opérations ordinaires, modifiables dans le Budget.
 function peaDelierBudget(t) {
-  const ids = new Set([...peaVentes(t).map(v=>v.id), ...peaDividendes(t).map(d=>d.id)]);
+  const ids = new Set([...peaVentes(t).map(v=>v.id), ...peaDividendes(t).map(d=>d.id), ...peaAchats(t).map(a=>a.id)]);
   state.budget.forEach(b=>{
+    if (ids.has(b._peaAchatId)) delete b._peaAchatId;
     if (ids.has(b._peaVenteId)) delete b._peaVenteId;
     if (ids.has(b._peaDivId)) delete b._peaDivId;
   });
@@ -834,7 +849,7 @@ function deletePeaMouvement(liste, posId, id) {
     if (!confirm('Supprimer cette vente ?' + (op ? `\n\nLe crédit de ${fmt(op.montant)} sur « ${compteLabel(op.compteDestId)} » sera aussi retiré.` : ''))) return;
     t.ventes = essai.ventes;
   } else {
-    if (!confirm('Supprimer ce dividende ?' + (op ? `\n\nLe revenu de ${fmt(op.montant)} sur « ${compteLabel(op.compteId)} » sera aussi retiré du Budget.` : ''))) return;
+    if (!confirm('Supprimer ce dividende ?' + (op ? `\n\nLe revenu de ${fmt(op.montant)} sur « ${compteLabel(op.compteId)} » sera aussi retiré des Opérations.` : ''))) return;
     t.dividendes = peaDividendes(t).filter(d=>d.id!==id);
   }
   if (op) state.budget = state.budget.filter(b=>b!==op);

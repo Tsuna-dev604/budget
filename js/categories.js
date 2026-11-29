@@ -68,7 +68,7 @@ function usageCategorie(type, nom) {
     ops: state.budget.filter(b=>b.type===type && (b.categ||CATEG_REPLI)===nom).length,
     recs: getRecurrents().filter(r=>(r.type||'revenu')===type && r.categ===nom).length,
     regles: (state.reglesCateg||[]).filter(r=>r.type===type && r.categ===nom).length,
-    prevu: type==='depense' && state.budgetPrevisionnel && state.budgetPrevisionnel[nom]>0 ? state.budgetPrevisionnel[nom] : 0,
+    ligne: type==='depense' && typeof planLignes==='function' ? (planLignes().find(l=>(l.categs||[]).includes(nom))?.nom || '') : '',
   };
 }
 function decrireUsage(u) {
@@ -76,7 +76,7 @@ function decrireUsage(u) {
   if (u.ops) p.push(`${u.ops} opération${u.ops>1?'s':''}`);
   if (u.recs) p.push(`${u.recs} récurrente${u.recs>1?'s':''}`);
   if (u.regles) p.push(`${u.regles} règle${u.regles>1?'s':''} d'import`);
-  if (u.prevu) p.push(`prévu ${fmt(u.prevu,0)}/mois`);
+  if (u.ligne) p.push(`budget : ${u.ligne}`);
   return p.join(' · ');
 }
 // Remplace une catégorie par une autre partout où elle est utilisée (renommage ou suppression).
@@ -88,6 +88,15 @@ function reaffecterCategorie(type, ancien, nouveau) {
     const v = state.budgetPrevisionnel[ancien];
     delete state.budgetPrevisionnel[ancien];
     if (nouveau) state.budgetPrevisionnel[nouveau] = (state.budgetPrevisionnel[nouveau]||0) + v;
+  }
+  // Lignes du budget (js/budget-plan.js) : la catégorie suit son nouveau nom, sans doublon.
+  if (type==='depense' && state.budgetPlan && Array.isArray(state.budgetPlan.groupes)) {
+    state.budgetPlan.groupes.forEach(g=>(g.lignes||[]).forEach(l=>{
+      if (!(l.categs||[]).includes(ancien)) return;
+      l.categs = l.categs.filter(c=>c!==ancien);
+      const dejaAilleurs = nouveau && state.budgetPlan.groupes.some(g2=>(g2.lignes||[]).some(l2=>(l2.categs||[]).includes(nouveau)));
+      if (nouveau && !dejaAilleurs) l.categs.push(nouveau);
+    }));
   }
 }
 

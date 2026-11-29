@@ -220,7 +220,7 @@ function enregistrerRecurrent(rec, editId) {
     // (ex. augmentation de salaire : les anciens mois gardent leur ancien montant).
     const nowYm = today().slice(0,7);
     const dejaGenere = state.budget.some(b=>b._recId===editId);
-    const reecrire = !dejaGenere || confirm('Appliquer cette modification aux mois déjà ajoutés au Budget ?\n\nOK = oui, tout régénérer · Annuler = non, seulement à partir de ce mois');
+    const reecrire = !dejaGenere || confirm('Appliquer cette modification aux mois déjà ajoutés aux Opérations ?\n\nOK = oui, tout régénérer · Annuler = non, seulement à partir de ce mois');
     if (reecrire) {
       state.budget = state.budget.filter(b=>b._recId!==editId);
     } else {
@@ -237,7 +237,7 @@ function enregistrerRecurrent(rec, editId) {
 
 function deleteRecurrent(id) {
   if (!id || !confirm('Supprimer cette opération récurrente ?')) return;
-  const garder = confirm('Conserver les opérations déjà ajoutées au Budget ?\n\nOK = les conserver · Annuler = les supprimer aussi');
+  const garder = confirm('Conserver les opérations déjà ajoutées ?\n\nOK = les conserver · Annuler = les supprimer aussi');
   state.recurrents = getRecurrents().filter(r=>r.id!==id);
   if (garder) state.budget.forEach(b=>{ if (b._recId===id) { delete b._recId; delete b._ym; } });
   else state.budget = state.budget.filter(b=>b._recId!==id);

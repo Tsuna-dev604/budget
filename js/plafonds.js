@@ -27,11 +27,17 @@ function enveloppeActif(a) {
   return ordre.find(k=>ENVELOPPES[k].re.test(a.label||'')) || null;
 }
 
-// Versements cumulés sur un PEA / PEA-PME, reconstitués à partir des mouvements.
-function peaVersements(compteId) {
+// Versements cumulés sur un PEA / CTO et espèces restées sur le compte-titres, reconstitués à partir
+// des mouvements : un achat est d'abord payé avec les espèces disponibles (ventes et dividendes non
+// crédités sur un compte courant), le reste est un nouveau versement. Un achat « payé depuis » un compte
+// courant est un versement direct. Résultat mémorisé le temps d'un rendu (vidé par renderAllInner).
+let peaCaisseMemo = {res:{}};
+const viderCaissePea = () => { peaCaisseMemo = {res:{}}; };
+function peaCaisse(compteId) {
+  if (peaCaisseMemo.res[compteId]) return peaCaisseMemo.res[compteId];
   const ev = [];
   (state.peaTitres||[]).filter(t=>t.compteId===compteId).forEach(t=>{
-    peaAchats(t).forEach(a=>ev.push({date:a.date||'', k:1, m:peaAchatCout(t, a).investi}));
+    peaAchats(t).forEach(a=>{ const op = peaOpLiee('_peaAchatId', a.id); ev.push({date:a.date||'', k:1, m:peaAchatCout(t, a).investi, direct: !!(op && op.compteId)}); });
     // Produit resté dans le plan (non crédité sur un compte courant) : réutilisable sans nouveau versement.
     peaVentes(t).forEach(v=>{ const op = peaOpLiee('_peaVenteId', v.id); if (!(op && op.compteDestId)) ev.push({date:v.date||'', k:0, m:peaVenteProduit(t, v)}); });
     peaDividendes(t).forEach(d=>{ const op = peaOpLiee('_peaDivId', d.id); if (!(op && op.compteId)) ev.push({date:d.date||'', k:0, m:d.montant||0}); });
@@ -40,11 +46,15 @@ function peaVersements(compteId) {
   let especes = 0, verse = 0;
   ev.forEach(e=>{
     if (e.k===0) { especes += e.m; return; }
-    const pris = Math.min(especes, e.m);
+    const pris = e.direct ? 0 : Math.min(especes, e.m);
     especes -= pris; verse += e.m - pris;
   });
-  return verse;
+  return (peaCaisseMemo.res[compteId] = {verse, especes: Math.max(0, Math.round(especes*100)/100)});
 }
+const peaVersements = compteId => peaCaisse(compteId).verse;
+// Espèces estimées sur un compte-titres : produits de ventes et dividendes restés sur le compte, non réinvestis.
+const peaEspeces = compteId => peaCaisse(compteId).especes;
+const getTotalEspecesPea = () => (state.peaComptes||[]).reduce((s,c)=>s+peaEspeces(c.id), 0);
 const plafondPeaCompte = c => c.plafond>0 ? c.plafond : (c.type==='PEA-PME' ? PLAFOND_PEA_PME : PLAFOND_PEA);
 
 // Toutes les lignes : {nom, sous, plafond, utilise, reste, mensuel, note, alerte}

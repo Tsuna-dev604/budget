@@ -250,6 +250,8 @@ function renderPointsSurveiller() {
     points.push({icon:ic('alert','ic-warn'), text:`Dépenses du mois en cours supérieures d'environ ${fmtPct((epMois.dep/moyDepPrec-1)*100,0)} à la moyenne des 3 derniers mois.`});
   }
 
+  const nbCoh = nbPointsCoherence(); // js/coherence.js
+  if (nbCoh) points.push({icon:ic('alert','ic-warn'), text:`${nbCoh} point${nbCoh>1?'s':''} de cohérence du patrimoine à vérifier (doublon possible ou argent crédité sans débit) : voir Patrimoine › Contrôle de cohérence.`});
   getPlafondsEnveloppes().forEach(l=>{ if (l.alerte) points.push({icon:ic('info','ic-info'), text:esc(l.alerte)}); }); // js/plafonds.js
   getAlertesDecouvert().forEach(a=>points.unshift({icon:ic('alert-circle','ic-danger'), text:a})); // js/prevision.js
 
