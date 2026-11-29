@@ -244,19 +244,19 @@ function renderBudgetTable() {
     const typeBadge = b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
       : b.type==='virement' ? (transfert?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
       : '<span class="badge badge-red">Dépense</span>';
-    const signe = b.type==='revenu' ? '+' : transfert ? '⇄ ' : '−';
+    const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
       <td>${b.type==='depense'?`<input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedDepenseIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)">`:''}</td>
       <td class="highlight" style="white-space:nowrap">${esc(b.date)}</td>
-      <td class="highlight">${(b._recId||b._versementActif)?'🔁 ':''}${esc(b.label)}</td>
+      <td class="highlight">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
       <td><span class="badge categ-filter-badge" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" onclick="setBudgetCategFilter(this.dataset.type, this.dataset.categ)" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td>${compteCell}</td>
       <td>${typeBadge}</td>
       <td class="${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="editBudget('${b.id}')">✎</button>
-        <button class="icon-btn del" onclick="deleteBudget('${b.id}')">✕</button>
+        <button class="icon-btn" onclick="editBudget('${b.id}')" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" onclick="deleteBudget('${b.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
 
@@ -466,7 +466,7 @@ function detectAnomalies() {
       const moyenne = total/count;
       if (moyenne>0 && montant > moyenne*1.3) {
         const pct = (montant/moyenne-1)*100;
-        anomalies.push({sev:pct, icon:'⚠', text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${count} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
+        anomalies.push({sev:pct, icon:ic('alert','ic-warn'), text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${count} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
       }
     }
   });
@@ -482,7 +482,7 @@ function detectAnomalies() {
     if (hist.length>=3) {
       const moy = hist.reduce((a,v)=>a+v,0)/hist.length;
       if (moy>0 && b.montant > moy*2.5 && b.montant>=100) {
-        anomalies.push({sev:(b.montant/moy)*150, icon:'🔴', text:`Dépense inhabituelle détectée : ${fmt(b.montant)} pour « ${esc(b.label)} » (${esc(categ)}, ${esc(b.date)}) — nettement au-dessus de vos dépenses habituelles dans cette catégorie (moyenne : ${fmt(moy)}).`});
+        anomalies.push({sev:(b.montant/moy)*150, icon:ic('alert-circle','ic-danger'), text:`Dépense inhabituelle détectée : ${fmt(b.montant)} pour « ${esc(b.label)} » (${esc(categ)}, ${esc(b.date)}) — nettement au-dessus de vos dépenses habituelles dans cette catégorie (moyenne : ${fmt(moy)}).`});
       }
     }
   });

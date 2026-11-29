@@ -56,7 +56,7 @@ function updateTransfertInfo() {
   const corr = id => ancien ? (ancien.compteId===id ? ancien.montant : ancien.compteDestId===id ? -ancien.montant : 0) : 0;
   const apresSrc = getSoldeCompte(src) + corr(src) - m, apresDst = getSoldeCompte(dst) + corr(dst) + m;
   info.innerHTML = `Après le virement : <strong>${esc(compteLabel(src))}</strong> ${fmt(apresSrc)} · <strong>${esc(compteLabel(dst))}</strong> ${fmt(apresDst)}`
-    + (apresSrc < 0 ? '<br><span style="color:var(--red)">⚠ Le compte débité passe à découvert.</span>' : '');
+    + (apresSrc < 0 ? '<br><span style="color:var(--red)">'+ic('alert')+' Le compte débité passe à découvert.</span>' : '');
 }
 function saveTransfert() {
   const editId = document.getElementById('trEditId').value;
@@ -93,7 +93,7 @@ function renderTransferts() {
   if (sub) sub.textContent = ceMois.length ? `${ceMois.length} ce mois-ci · ${fmt(ceMois.reduce((s,b)=>s+b.montant,0))}` : '';
   if (!list.length) {
     wrap.innerHTML = `<div class="empty-state" style="padding:28px 16px">
-      <div class="empty-state-icon">⇄</div>
+      <div class="empty-state-icon">${ic('transfer')}</div>
       <div class="empty-state-text">${state.comptes.length<2 ? 'Ajoutez un deuxième compte courant pour pouvoir faire des virements entre vos comptes.' : 'Aucun virement entre vos comptes. Un virement débite un compte et crédite l\'autre, sans compter comme dépense ni revenu.'}</div>
     </div>`;
     return;
@@ -102,12 +102,12 @@ function renderTransferts() {
     <thead><tr><th>Date</th><th>Virement</th><th style="text-align:right">Montant</th><th></th></tr></thead>
     <tbody>${list.slice(0,8).map(b=>`<tr>
       <td style="white-space:nowrap">${esc(fmtDateFr(b.date))}</td>
-      <td><div class="highlight" style="color:var(--text)">${b._recId?'🔁 ':''}${esc(b.label)}</div>
+      <td><div class="highlight" style="color:var(--text)">${b._recId?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</div>
         <div class="transfer-cell" style="color:var(--text3)">${esc(compteLabel(b.compteId))} → ${esc(compteLabel(b.compteDestId))}</div></td>
       <td class="blue" style="text-align:right;white-space:nowrap">${fmt(b.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="openTransfert('${b.id}')" title="Modifier">✎</button>
-        <button class="icon-btn del" onclick="deleteTransfert('${b.id}')" title="Supprimer">✕</button>
+        <button class="icon-btn" onclick="openTransfert('${b.id}')" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" onclick="deleteTransfert('${b.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`).join('')}</tbody>
   </table></div>${list.length>8 ? `<p class="form-hint" style="margin-top:8px">${list.length-8} virement(s) plus ancien(s) : filtrez le Budget sur le type « Virements ».</p>` : ''}`;

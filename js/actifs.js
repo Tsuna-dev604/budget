@@ -178,12 +178,13 @@ function refuserMiroirImmo(a) {
 }
 function actifActions(a) {
   if (estMiroirImmo(a)) return `<div class="row-actions">
-    <button class="icon-btn" data-ref="${esc(a._immoRef)}" onclick="goToSidebarAccount('bien', this.dataset.ref)" title="Géré dans Immobilier">🏠 Gérer</button>
+    <button class="icon-btn" data-ref="${esc(a._immoRef)}" onclick="goToSidebarAccount('bien', this.dataset.ref)" title="Géré dans Immobilier">${ic('home')} Gérer</button>
   </div>`;
   return `<div class="row-actions">
-    <button class="icon-btn" onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">⚡</button>
-    <button class="icon-btn" onclick="openEditActif('${a.id}')" title="Modifier">✎</button>
-    <button class="icon-btn del" onclick="deleteActif('${a.id}')" title="Supprimer">✕</button>
+    <button class="icon-btn" onclick="openCompteDetail('actif','${a.id}')" title="Évolution de la valeur">${ic('line-chart')}</button>
+    <button class="icon-btn" onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">${ic('zap')}</button>
+    <button class="icon-btn" onclick="openEditActif('${a.id}')" title="Modifier">${ic('pencil')}</button>
+    <button class="icon-btn del" onclick="deleteActif('${a.id}')" title="Supprimer">${ic('x')}</button>
   </div>`;
 }
 function financierRow(a) {
@@ -193,7 +194,7 @@ function financierRow(a) {
   const v5   = compoundWithContrib(a.valeur||0, rNet, 5, m);
   const v10  = compoundWithContrib(a.valeur||0, rNet, 10, m);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight">${esc(a.label)}</td>
+    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
     <td class="gold">${fmt(a.valeur)}</td>
     <td style="color:var(--green);font-family:var(--font-mono)">${m>0?'+'+fmt(m)+'/m <span style="color:var(--text3);font-size:10px">le '+esc(a.jourVersement||1)+'</span>':'—'}</td>
     <td>${fmtPct(a.taux||0)}</td>
@@ -211,7 +212,7 @@ function immoRow(a) {
   const v5  = compoundWithContrib(a.valeur||0, rNet, 5, 0);
   const v10 = compoundWithContrib(a.valeur||0, rNet, 10, 0);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight">${esc(a.label)}</td>
+    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
     <td class="gold">${fmt(a.valeur)}</td>
     <td style="color:var(--green);font-family:var(--font-mono)">${loyer>0?fmt(loyer)+'/m':'—'}</td>
     <td>${fmtPct(a.taux||0)}</td>
@@ -221,7 +222,7 @@ function immoRow(a) {
     <td>${actifActions(a)}</td>
   </tr>`;
 }
-const SUBTYPE_ICONS = {montre:'⌚',art:'🎨',voiture:'🚗',moto:'🏍',bijou:'💍',vin:'🍷',autre:'📦'};
+const SUBTYPE_ICONS = {montre:'watch',art:'palette',voiture:'car',moto:'bike',bijou:'gem',vin:'wine',autre:'package'}; // icônes du sprite (index.html)
 function physRow(a) {
   const achat = a.achat||a.valeur||0;
   const val   = a.valeur||0;
@@ -231,8 +232,8 @@ function physRow(a) {
   const v5    = compound(val, evol, 5);
   const v10   = compound(val, evol, 10);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight">${esc(a.label)}</td>
-    <td>${SUBTYPE_ICONS[a.subtype]||'📦'} <span style="color:var(--text3);font-size:11px">${esc(a.subtype||'autre')}</span></td>
+    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
+    <td>${ic(SUBTYPE_ICONS[a.subtype]||'package')} <span style="color:var(--text3);font-size:11px">${esc(a.subtype||'autre')}</span></td>
     <td>${fmt(achat)}</td>
     <td class="gold">${fmt(val)}</td>
     <td class="${diff>=0?'green':'red'}">${diff>=0?'+':''}${fmt(diff)} <span style="font-size:10px">(${pct>=0?'+':''}${pct.toFixed(1)}%)</span></td>

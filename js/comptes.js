@@ -148,10 +148,11 @@ function renderComptes() {
     const virIn = state.budget.filter(b=>b.compteDestId===c.id&&b.type==='virement').reduce((s,b)=>s+b.montant,0);
     return `<div class="card" data-acc="compte:${c.id}">
       <div class="card-header">
-        <span class="card-title">🏦 ${esc(c.label)}</span>
+        <button type="button" class="link-btn card-title" onclick="openCompteDetail('compte','${c.id}')" title="Voir l'évolution du solde">${ic('bank')} ${esc(c.label)}</button>
         <div class="row-actions">
-          <button class="icon-btn" onclick="openEditCompte('${c.id}')" title="Modifier">✎</button>
-          <button class="icon-btn del" onclick="deleteCompte('${c.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openCompteDetail('compte','${c.id}')" title="Évolution du solde">${ic('line-chart')}</button>
+          <button class="icon-btn" onclick="openEditCompte('${c.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteCompte('${c.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px">${esc(c.banque)}</div>`:''}
@@ -162,8 +163,8 @@ function renderComptes() {
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px">
         <span style="color:var(--green)">+${fmt(rev)}</span>
         <span style="color:var(--red)">−${fmt(dep)}</span>
-        ${vir>0?`<span style="color:var(--blue)" title="Virements sortants (épargne, autres comptes)">⇢ ${fmt(vir)}</span>`:''}
-        ${virIn>0?`<span style="color:var(--blue)" title="Virements reçus">⇠ ${fmt(virIn)}</span>`:''}
+        ${vir>0?`<span style="color:var(--blue)" title="Virements sortants (épargne, autres comptes)">${ic('arrow-up-right')} ${fmt(vir)}</span>`:''}
+        ${virIn>0?`<span style="color:var(--blue)" title="Virements reçus">${ic('arrow-down-right')} ${fmt(virIn)}</span>`:''}
         <span style="color:var(--text3)">${nbOps} opération(s)</span>
       </div>
     </div>`;

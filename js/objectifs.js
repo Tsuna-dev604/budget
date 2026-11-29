@@ -100,7 +100,7 @@ function renderObjectifs() {
     container.innerHTML = `
       <div class="card">
         <div class="empty-state">
-          <div class="empty-state-icon">🎯</div>
+          <div class="empty-state-icon">${ic('target')}</div>
           <div class="empty-state-title">Aucun objectif</div>
           <div class="empty-state-text">Définissez un objectif (sécurité financière, apport immobilier, patrimoine cible…) pour suivre sa progression et l'effort d'épargne mensuel nécessaire.</div>
         </div>
@@ -117,7 +117,7 @@ function renderObjectifs() {
 
     let effortHtml;
     if (atteint) {
-      effortHtml = `<span style="color:var(--green);font-weight:600">✓ Objectif atteint</span>`;
+      effortHtml = `<span style="color:var(--green);font-weight:600">${ic('check')} Objectif atteint</span>`;
     } else if (mois===null) {
       effortHtml = `<span style="color:var(--text3)">Aucune échéance définie</span>`;
     } else if (mois<=0) {
@@ -132,8 +132,8 @@ function renderObjectifs() {
         <span class="card-title">${esc(o.label)}</span>
         <div style="display:flex;gap:6px;align-items:center">
           <span class="badge badge-blue">${esc(OBJECTIF_SOURCE_LABELS[o.source]||'')}${compteNom?' — '+esc(compteNom):''}</span>
-          <button class="icon-btn" onclick="openEditObjectif('${o.id}')" title="Modifier">✎</button>
-          <button class="icon-btn del" onclick="deleteObjectif('${o.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openEditObjectif('${o.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteObjectif('${o.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px 0">

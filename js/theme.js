@@ -101,7 +101,7 @@ function updateThemeToggleUI() {
   const mode = getCurrentTheme();
   const icon = document.getElementById('themeIcon');
   const label = document.getElementById('themeLabel');
-  if (icon) icon.textContent = mode === 'dark' ? '🌙' : '☀️';
+  if (icon) icon.innerHTML = ic(mode === 'dark' ? 'moon' : 'sun');
   if (label) label.textContent = themeInfo(getCurrentThemeId()).label;
   const btn = document.getElementById('themeToggleBtn');
   if (btn) btn.title = mode === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre';

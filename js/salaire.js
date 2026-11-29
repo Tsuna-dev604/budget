@@ -116,7 +116,7 @@ function renderRecurrentsList() {
     const compteOk = r.compteId && state.comptes.some(c=>c.id===r.compteId);
     const compteTxt = isVir ? `${esc(compteLabel(r.compteId))} → ${esc(compteLabel(r.compteDestId))}`
       : compteOk ? esc(compteLabel(r.compteId))
-      : (state.comptes.length ? '<span style="color:var(--red)">⚠ sans compte : aucun solde mis à jour</span>' : 'sans compte');
+      : (state.comptes.length ? '<span style="color:var(--red)">'+ic('alert')+' sans compte : aucun solde mis à jour</span>' : 'sans compte');
     return `<div class="alloc-row" style="gap:12px">
       <div style="min-width:0">
         <div style="color:var(--text);font-weight:500">${esc(r.label)} <span class="badge ${isRev?'badge-green':isVir?'badge-blue':'badge-red'}" style="margin-left:6px">${isRev?'Revenu':isVir?'Virement':'Dépense'}</span></div>
@@ -124,10 +124,10 @@ function renderRecurrentsList() {
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:2px">${prochaine ? 'Prochaine échéance : '+fmtDateFr(prochaine) : 'Période terminée'}</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-        <span style="font-family:var(--font-mono);font-weight:600;color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?'⇄ ':'−'}${fmt(r.montant)}</span>
+        <span style="font-family:var(--font-mono);font-weight:600;color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?ic('transfer')+' ':'−'}${fmt(r.montant)}</span>
         <div class="row-actions">
-          <button class="icon-btn" onclick="openRecurrentForm('${r.id}')" title="Modifier">✎</button>
-          <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openRecurrentForm('${r.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
     </div>`;
@@ -247,7 +247,7 @@ function renderSalaireBadge() {
   const rev = recs.filter(r=>(r.type||'revenu')==='revenu').reduce((s,r)=>s+r.montant,0);
   const html = recs.length
     ? `<div class="salary-badge" onclick="openRecurrentsModal()" style="cursor:pointer" title="Cliquer pour gérer">
-        🔁 ${recs.length} récurrent${recs.length>1?'s':''} · ${fmt(rev)}/mois de revenus
+        ${ic('repeat')} ${recs.length} récurrent${recs.length>1?'s':''} · ${fmt(rev)}/mois de revenus
       </div>`
     : '';
   ['salaryBadgeWrap','salaryBadgeWrapSettings'].forEach(id=>{

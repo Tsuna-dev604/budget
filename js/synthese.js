@@ -6,7 +6,10 @@
 let chartAlloc = null;
 let chartPatrimoineEvol = null;
 let synthesePeriod = '1a'; // '1m','3m','6m','1a','3a','5a','tout'
-let syntheseSeries = { net:true, actifs:true, passifs:true };
+// passifs : null = automatique (affiché seulement si une dette existe ou a existé), sinon choix de l'utilisateur.
+let syntheseSeries = { net:true, actifs:true, passifs:null };
+const serieDettesAuto = () => getTotalPassifs() > 0 || (state.patrimoineHistory||[]).some(p=>(p.passifs||0) > 0);
+const serieVisible = key => syntheseSeries[key]===null ? serieDettesAuto() : syntheseSeries[key];
 let syntheseDepPeriode = 'mois'; // 'mois' | 'trimestre' | 'annee'
 
 function renderSynthese() {
@@ -60,7 +63,7 @@ function selectPeriode(key) {
   renderPatrimoineChart();
 }
 function toggleSerie(key) {
-  syntheseSeries[key] = !syntheseSeries[key];
+  syntheseSeries[key] = !serieVisible(key);
   renderPatrimoineChart();
 }
 function renderPatrimoineChart() {
@@ -93,10 +96,12 @@ function renderPatrimoineChart() {
   const cRed = styleColor.getPropertyValue('--red').trim() || '#ef4444';
   const cText3 = styleColor.getPropertyValue('--text3').trim() || '#8a8680';
 
+  // Cases à cocher alignées sur ce qui est réellement affiché (la série « dettes » est automatique par défaut).
+  ['net','actifs','passifs'].forEach(k=>{ const cb = document.getElementById('serieToggle-'+k); if (cb) cb.checked = serieVisible(k); });
   const datasets = [];
-  if (syntheseSeries.net) datasets.push({label:'Patrimoine net', data:serie('net'), borderColor:cGold, backgroundColor:'transparent', tension:.3, borderWidth:2.5, pointRadius:2});
-  if (syntheseSeries.actifs) datasets.push({label:'Total actifs', data:serie('actifs'), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
-  if (syntheseSeries.passifs) datasets.push({label:'Total dettes', data:serie('passifs'), borderColor:cRed, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
+  if (serieVisible('net')) datasets.push({label:'Patrimoine net', data:serie('net'), borderColor:cGold, backgroundColor:'transparent', tension:.3, borderWidth:2.5, pointRadius:2});
+  if (serieVisible('actifs')) datasets.push({label:'Total actifs', data:serie('actifs'), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
+  if (serieVisible('passifs')) datasets.push({label:'Total dettes', data:serie('passifs'), borderColor:cRed, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
 
   if (chartPatrimoineEvol) { chartPatrimoineEvol.destroy(); chartPatrimoineEvol=null; }
   chartPatrimoineEvol = new Chart(document.getElementById('chartPatrimoineEvol').getContext('2d'), {
@@ -108,7 +113,9 @@ function renderPatrimoineChart() {
         title:items=>items.length ? dateFr(items[0].parsed.x) : '',
         label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`}} },
       scales:{
-        x:{type:'linear', grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}, maxTicksLimit:8, callback:v=>dateFr(v)}},
+        // Bornes = premier et dernier point : la courbe part du bord gauche, sans marge vide arrondie par Chart.js.
+        x:{type:'linear', min:ts(displayPoints[0].date), max:ts(displayPoints[displayPoints.length-1].date), offset:false,
+          grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}, maxTicksLimit:8, callback:v=>dateFr(v), includeBounds:true}},
         y:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}, callback:v=>fmt(v,0)}}
       }
     }
@@ -160,7 +167,7 @@ function renderPhysiquesWidget(totalPhysique) {
   el.innerHTML = `
     <div style="font-family:var(--font-display);font-size:24px;color:var(--purple);margin-bottom:8px">${fmt(totalPhysique)}</div>
     ${items.map(a=>`<div class="alloc-row">
-      <div>${SUBTYPE_ICONS[a.subtype]||'📦'} ${esc(a.label)}</div>
+      <div>${ic(SUBTYPE_ICONS[a.subtype]||'package')} ${esc(a.label)}</div>
       <div style="font-family:var(--font-mono);font-size:12px">${fmt(a.valeur||0)}</div>
     </div>`).join('')}`;
 }
@@ -221,26 +228,26 @@ function renderPointsSurveiller() {
   const {groups, total} = getAllocationClasses();
 
   if (net < 0) {
-    points.push({icon:'🔴', text:'Le patrimoine net est actuellement négatif.'});
+    points.push({icon:ic('alert-circle','ic-danger'), text:'Le patrimoine net est actuellement négatif.'});
   }
   if (depMens>0) {
     const moisCouverts = liquid/depMens;
     if (moisCouverts < 3) {
-      points.push({icon:'⚠', text:`Trésorerie limitée : environ ${moisCouverts.toFixed(1)} mois de dépenses couvertes par les liquidités disponibles.`});
+      points.push({icon:ic('alert','ic-warn'), text:`Trésorerie limitée : environ ${moisCouverts.toFixed(1)} mois de dépenses couvertes par les liquidités disponibles.`});
     }
   }
   if (total>0 && dette>0) {
     const brut = getTotalActifs()+getTotalComptes();
     const ratioDette = brut>0 ? dette/brut*100 : 0;
-    if (ratioDette > 50) points.push({icon:'⚠', text:`Les dettes représentent ${fmtPct(ratioDette,0)} du patrimoine brut.`});
+    if (ratioDette > 50) points.push({icon:ic('alert','ic-warn'), text:`Les dettes représentent ${fmtPct(ratioDette,0)} du patrimoine brut.`});
   }
   if (total>0 && groups.immobilier/total > 0.70) {
-    points.push({icon:'ℹ', text:`L'immobilier représente ${fmtPct(groups.immobilier/total*100,0)} du patrimoine total — une part importante d'actifs peu liquides.`});
+    points.push({icon:ic('info','ic-info'), text:`L'immobilier représente ${fmtPct(groups.immobilier/total*100,0)} du patrimoine total — une part importante d'actifs peu liquides.`});
   }
   const epMois = getEpargneMoisCourant();
   const moyDepPrec = getMoyenneDepensesMensuelles(3, 1); // décalée d'un mois pour comparer au mois en cours
   if (moyDepPrec>0 && epMois.dep > moyDepPrec*1.3) {
-    points.push({icon:'⚠', text:`Dépenses du mois en cours supérieures d'environ ${fmtPct((epMois.dep/moyDepPrec-1)*100,0)} à la moyenne des 3 derniers mois.`});
+    points.push({icon:ic('alert','ic-warn'), text:`Dépenses du mois en cours supérieures d'environ ${fmtPct((epMois.dep/moyDepPrec-1)*100,0)} à la moyenne des 3 derniers mois.`});
   }
 
   const final = points.slice(0,5);

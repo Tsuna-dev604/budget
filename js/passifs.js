@@ -61,14 +61,14 @@ function deletePassif(id) {
 function renderPassifs() {
   document.getElementById('passifTbody').innerHTML = state.passifs.length
     ? state.passifs.map(p=>`<tr data-acc="passif:${p.id}">
-        <td class="highlight">${p._immoRef?'🏠 ':''}${esc(p.label)}</td>
+        <td class="highlight">${p._immoRef?ic('home','ic-muted')+' ':''}${esc(p.label)}</td>
         <td class="red">${fmt(p.crd)}</td>
         <td>${fmt(p.mensualite)}/mois${creditCapitalLabel(p)}</td>
         <td>${fmtPct(p.taux)}</td>
         <td>${esc(p.echeance||'—')}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openEditPassif('${p.id}')" title="Modifier">✎</button>
-          <button class="icon-btn del" onclick="deletePassif('${p.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openEditPassif('${p.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deletePassif('${p.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px">Aucune dette</td></tr>';

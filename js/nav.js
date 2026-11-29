@@ -49,6 +49,23 @@ function showSubTab(sectionId, tabId, el) {
   if (el) el.classList.add('active');
 }
 
+// ── Mode discret : masquer les montants ──
+function updatePrivacyUI() {
+  document.documentElement.classList.toggle('amounts-hidden', amountsHidden);
+  const btn = document.getElementById('privacyBtn');
+  if (!btn) return;
+  btn.innerHTML = ic(amountsHidden ? 'eye-off' : 'eye');
+  const t = amountsHidden ? 'Afficher les montants' : 'Masquer les montants';
+  btn.title = t; btn.setAttribute('aria-label', t); btn.setAttribute('aria-pressed', String(amountsHidden));
+}
+function toggleAmountsHidden() {
+  amountsHidden = !amountsHidden;
+  try { localStorage.setItem('hideAmounts', amountsHidden ? '1' : '0'); } catch {}
+  updatePrivacyUI();
+  if (document.body.classList.contains('authed') && typeof renderAll==='function') renderAll();
+}
+document.addEventListener('DOMContentLoaded', updatePrivacyUI);
+
 // ── Sidebar rétractable (desktop) ──
 function toggleSidebar() {
   const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');

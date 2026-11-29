@@ -2,6 +2,8 @@
 //  Fonctions utilitaires génériques (format, dates, calculs financiers, notifications)
 // ═══════════════════════════════════════
 const uid = () => Math.random().toString(36).slice(2,9);
+// Icône d'interface du sprite SVG de index.html (style Lucide). cls : classes CSS supplémentaires.
+const ic = (name, cls='') => `<svg class="ic${cls?' '+cls:''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 // Échappement HTML : à utiliser pour tout texte saisi ou importé injecté dans un template (protection XSS)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad2 = n => String(n).padStart(2,'0');
@@ -37,8 +39,13 @@ const PERIODES = [
   {key:'tout', label:'Tout',  mois:null},
 ];
 
+// Mode discret (bouton œil en bas de la barre latérale) : tous les montants formatés par fmt() sont masqués.
+// Préférence propre à l'appareil (localStorage), jamais synchronisée : on masque ses montants devant quelqu'un.
+let amountsHidden = (()=>{ try { return localStorage.getItem('hideAmounts')==='1'; } catch { return false; } })();
+const MONTANT_MASQUE = '•••• €';
 function fmt(v, dec=2) {
   if (v===undefined||v===null||isNaN(v)) return '—';
+  if (amountsHidden) return MONTANT_MASQUE;
   return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:dec,maximumFractionDigits:dec}).format(v);
 }
 function fmtPct(v, dec=2) {

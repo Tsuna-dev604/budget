@@ -104,7 +104,7 @@ function renderVirementsEpargne() {
   if (!plans.length) {
     if (sub) sub.textContent = '';
     wrap.innerHTML = `<div class="empty-state" style="padding:32px 24px">
-      <div class="empty-state-icon">🔁</div>
+      <div class="empty-state-icon">${ic('repeat')}</div>
       <div class="empty-state-title">Aucun virement programmé</div>
       <div class="empty-state-text">Programmez un virement mensuel depuis un compte vers un livret : il est appliqué au jour choisi, débite le compte et crédite le livret, sans compter comme une dépense.</div>
     </div>`;
@@ -129,8 +129,8 @@ function renderVirementsEpargne() {
           <td>${prochain ? (prochain<=now ? '<span class="badge badge-gold">À appliquer</span>' : fmtDateFr(prochain)) : '—'}</td>
           <td style="color:var(--text3)">${a.dernierVersementDate ? fmtDateFr(a.dernierVersementDate) : '—'}</td>
           <td><div class="row-actions">
-            <button class="icon-btn" onclick="openVirementEpargne('${a.id}')" title="Modifier">✎</button>
-            <button class="icon-btn del" onclick="stopVirementEpargne('${a.id}')" title="Arrêter">✕</button>
+            <button class="icon-btn" onclick="openVirementEpargne('${a.id}')" title="Modifier">${ic('pencil')}</button>
+            <button class="icon-btn del" onclick="stopVirementEpargne('${a.id}')" title="Arrêter">${ic('x')}</button>
           </div></td>
         </tr>`;
       }).join('')}</tbody>

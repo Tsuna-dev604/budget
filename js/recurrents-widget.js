@@ -70,7 +70,7 @@ function renderRecurrentsWidgets() {
     const tip = items.length ? `${fmtJourCourt(j)} — ${fmt(tot)}\n` + items.map(e=>`• ${e.label} : ${fmt(e.montant)}`).join('\n') : fmtJourCourt(j);
     return `<div class="rec-day${i===0?' today':''}" title="${esc(tip)}">${items.length ? `<div class="rec-bar" style="height:${Math.max(18, tot/max*100)}%"></div>` : ''}</div>`;
   }).join('');
-  const kindIcon = {depense:'↓', virement:'⇄', epargne:'🐷'};
+  const kindIcon = {depense:ic('arrow-down'), virement:ic('transfer'), epargne:ic('coins')};
   const prochaines = ech.slice(0,5).map(e=>`
     <div class="rec-item" title="${esc(e.detail)}">
       <span class="rec-date">${e.date===debut ? 'Auj.' : esc(fmtJourCourt(e.date))}</span>
@@ -81,7 +81,7 @@ function renderRecurrentsWidgets() {
   const html = debits.length ? `
     <div class="card-header" style="margin-bottom:10px">
       <span class="card-title">Paiements récurrents</span>
-      <button class="icon-btn" type="button" onclick="openRecurrentsModal()" title="Gérer les opérations récurrentes">⚙</button>
+      <button class="icon-btn" type="button" onclick="openRecurrentsModal()" title="Gérer les opérations récurrentes">${ic('sliders')}</button>
     </div>
     <div class="rec-head"><div><span class="rec-amount">${fmt(mensuel)}</span>${pct!==null?`<span class="rec-pct${pct>50?' warn':''}" title="Part du revenu mensuel moyen (3 derniers mois complets)">${fmtPct(pct,1)} du revenu moyen</span>`:''}</div></div>
     <div class="rec-sub">${debits.length} actif${debits.length>1?'s':''} · ~${fmt(mensuel*12,0)} par an</div>
@@ -92,9 +92,9 @@ function renderRecurrentsWidgets() {
   : `
     <div class="card-header"><span class="card-title">Paiements récurrents</span></div>
     <div class="empty-state" style="padding:24px 12px">
-      <div class="empty-state-icon">🗓</div>
+      <div class="empty-state-icon">${ic('calendar')}</div>
       <div class="empty-state-text">Aucune dépense ni virement récurrent. Ajoutez vos abonnements, loyer ou mensualités de crédit pour les voir sur les 30 prochains jours.</div>
-      <button class="btn" style="margin-top:12px" onclick="openRecurrentsModal()">🔁 Opérations récurrentes</button>
+      <button class="btn" style="margin-top:12px" onclick="openRecurrentsModal()">${ic('repeat')} Opérations récurrentes</button>
     </div>`;
   cibles.forEach(el=>{ el.innerHTML = html; });
 }

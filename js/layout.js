@@ -118,15 +118,15 @@ function ensureLayoutToolbars() {
     const sec = t.dataset.layoutSection;
     t.innerHTML = `
       <div class="layout-menu" data-layout-menu="${sec}">
-        <button type="button" class="btn" data-layout-action="menu" title="Réafficher un bloc retiré">＋ Ajouter</button>
+        <button type="button" class="btn" data-layout-action="menu" title="Réafficher un bloc retiré">${ic('plus')} Ajouter</button>
         <div class="layout-menu-list"></div>
       </div>
-      <button type="button" class="btn" data-layout-action="edit" title="Déplacer, redimensionner ou retirer les blocs">✎ Modifier la page</button>`;
+      <button type="button" class="btn" data-layout-action="edit" title="Déplacer, redimensionner ou retirer les blocs">${ic('layout')} Modifier la page</button>`;
     const section = document.getElementById(sec);
     if (section && !section.querySelector('.layout-edit-hint')) {
       const hint = document.createElement('div');
       hint.className = 'layout-edit-hint';
-      hint.textContent = 'Glissez un bloc pour le déplacer · coin ↘ pour le redimensionner (double-clic : taille par défaut) · ✕ pour le retirer';
+      hint.textContent = 'Glissez un bloc pour le déplacer · coin ↘ pour le redimensionner (double-clic : taille par défaut) · croix pour le retirer';
       const head = t.closest('.page-head') || t.parentElement;
       head.insertAdjacentElement('afterend', hint);
     }
@@ -139,9 +139,9 @@ function ensureLayoutControls() {
     layoutBlocks(c).forEach(el=>{
       if (el.querySelector(':scope > .layout-handle')) return;
       const handle = document.createElement('div');
-      handle.className = 'layout-handle'; handle.title = 'Glisser pour déplacer'; handle.textContent = '⠿';
+      handle.className = 'layout-handle'; handle.title = 'Glisser pour déplacer'; handle.innerHTML = ic('grip');
       const remove = document.createElement('button');
-      remove.type = 'button'; remove.className = 'layout-remove'; remove.title = 'Retirer de la page'; remove.textContent = '✕';
+      remove.type = 'button'; remove.className = 'layout-remove'; remove.title = 'Retirer de la page'; remove.innerHTML = ic('x');
       remove.addEventListener('click', e=>{ e.stopPropagation(); removeLayoutItem(c.dataset.layout, el.dataset.block); });
       el.append(handle, remove);
       el.addEventListener('pointerdown', e=>startLayoutDrag(e, el));
@@ -166,7 +166,7 @@ function toggleLayoutEdit(sectionId, force) {
   if (on) document.getElementById(sectionId)?.classList.add('layout-editing');
   document.querySelectorAll('.layout-toolbar [data-layout-action="edit"]').forEach(btn=>{
     const actif = btn.closest('.layout-toolbar').dataset.layoutSection===layoutEditingSection;
-    btn.textContent = actif ? '✓ Terminé' : '✎ Modifier la page';
+    btn.innerHTML = actif ? `${ic('check')} Terminé` : `${ic('layout')} Modifier la page`;
     btn.classList.toggle('btn-gold', actif);
   });
 }
@@ -180,7 +180,7 @@ function removeLayoutItem(key, id) {
   if (!item) return;
   item.visible = false;
   setLayout(key, list);
-  notify(`« ${layoutLabelOf(key, id)} » retiré — réaffichez-le avec « ＋ Ajouter »`);
+  notify(`« ${layoutLabelOf(key, id)} » retiré — réaffichez-le avec « Ajouter »`);
 }
 function addLayoutItem(key, id) {
   const list = getLayout(key);
@@ -224,10 +224,10 @@ function renderLayoutAddMenu(sectionId) {
     if (!hidden.length) return '';
     // Les clés et ids viennent du HTML de l'application (jamais de la saisie) : passés via data-*.
     return `<div class="layout-menu-title">${esc(c.dataset.layoutLabel||'Blocs')}</div>` + hidden.map(b=>
-      `<button type="button" data-layout-add="${esc(key)}" data-id="${esc(b.id)}">＋ ${esc(layoutLabelOf(key, b.id))}</button>`).join('');
+      `<button type="button" data-layout-add="${esc(key)}" data-id="${esc(b.id)}">${ic('plus')} ${esc(layoutLabelOf(key, b.id))}</button>`).join('');
   }).join('');
-  listEl.innerHTML = (groups || '<div class="layout-menu-empty">Tout est déjà affiché. Retirez un bloc avec ✕ en mode « Modifier la page ».</div>')
-    + `<div class="layout-menu-sep"></div><button type="button" data-layout-reset="${esc(sectionId)}">↺ Disposition par défaut</button>`;
+  listEl.innerHTML = (groups || '<div class="layout-menu-empty">Tout est déjà affiché. Retirez un bloc avec sa croix en mode « Modifier la page ».</div>')
+    + `<div class="layout-menu-sep"></div><button type="button" data-layout-reset="${esc(sectionId)}">${ic('rotate-ccw')} Disposition par défaut</button>`;
 }
 // Menus déroulants simples (« ⋯ Outils ») : même style et même fermeture que « ＋ Ajouter ».
 function toggleSimpleMenu(e, id) {
@@ -293,7 +293,7 @@ function onLayoutPointerMove(e) {
     document.body.classList.add('layout-drag-active');
     d.ghost = document.createElement('div');
     d.ghost.className = 'layout-ghost';
-    d.ghost.textContent = '⠿ ' + layoutLabelOf(d.key, d.el.dataset.block);
+    d.ghost.textContent = layoutLabelOf(d.key, d.el.dataset.block);
     document.body.appendChild(d.ghost);
     d.raf = requestAnimationFrame(layoutAutoScroll);
   }
