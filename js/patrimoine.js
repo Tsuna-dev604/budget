@@ -11,7 +11,7 @@ function getTotalComptes() {
 // source de vérité — auparavant le portefeuille PEA/CTO n'était compté nulle part
 // dans le patrimoine net, une incohérence corrigée en Phase 6.
 function getTotalPeaPortefeuille() {
-  return (state.peaTitres||[]).reduce((s,t)=>s + peaQte(t)*peaCoursActuel(t), 0); // positions (js/pea.js)
+  return (state.peaTitres||[]).reduce((s,t)=>s + peaValeurEur(t), 0); // positions (js/pea.js)
 }
 function getTotalActifs() {
   return state.actifs.reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille();
@@ -109,7 +109,7 @@ function getAllocationFiscale() {
   // Portefeuille PEA/CTO : fiscalité réelle du compte (PS seuls si PEA > 5 ans, flat tax sinon)
   (state.peaTitres||[]).forEach(t=>{
     const compte = (state.peaComptes||[]).find(c=>c.id===t.compteId);
-    const v = peaQte(t)*peaCoursActuel(t);
+    const v = peaValeurEur(t);
     map[getCompteFiscalInfo(compte).kind] += v;
   });
   const total = Object.values(map).reduce((a,v)=>a+v,0);

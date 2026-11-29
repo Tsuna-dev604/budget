@@ -8,7 +8,7 @@
      défense en profondeur (elle bloque l'exfiltration vers un domaine tiers et tout script externe), pas une garantie
      contre l'injection HTML — celle-ci est traitée par l'échappement (esc()). Si l'URL du projet Supabase change
      (js/config.js), mettre à jour connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ebdnlakdfwqbkwakzmbv.supabase.co https://www.alphavantage.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://api.frankfurter.dev 'self' https://ebdnlakdfwqbkwakzmbv.supabase.co https://www.alphavantage.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gestion Patrimoine & Immobilier</title>
 <!-- Anti-flash thème : pose data-theme / sidebar-collapsed avant le premier paint -->
 <script>
@@ -35,7 +35,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129f">
+<link rel="stylesheet" href="css/style.css?v=20261129g">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -271,13 +271,18 @@
           <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-filter"></use></svg> Filtre catégorie — <span id="budgetCategFilterText"></span></span>
           <button class="icon-btn" onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Retirer le filtre</button>
         </div>
-        <div id="depenseSelectionBar" class="table-banner table-banner-muted">
-          <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-square-check"></use></svg> <span id="depenseSelectionCount">0</span> dépense(s) cochée(s) — Total : <span id="depenseSelectionTotal" style="color:var(--red);font-weight:600">0 €</span></span>
-          <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Tout décocher</button>
+        <div id="depenseSelectionBar" class="table-banner table-banner-muted" style="display:none">
+          <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-square-check"></use></svg> <span id="depenseSelectionCount">0</span> · Total : <span id="depenseSelectionTotal" style="font-weight:600">0 €</span></span>
+          <div class="bulk-bar">
+            <select id="bulkCateg" onchange="bulkSetCateg(this.value)" aria-label="Changer la catégorie des opérations cochées"></select>
+            <select id="bulkCompte" onchange="bulkSetCompte(this.value)" aria-label="Changer le compte des opérations cochées"></select>
+            <button class="icon-btn del" onclick="bulkDelete()" title="Supprimer les opérations cochées"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer</button>
+            <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher">Tout décocher</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les dépenses visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th>Montant</th><th></th></tr></thead>
+            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th>Montant</th><th></th></tr></thead>
             <tbody id="budgetTbody"></tbody>
           </table>
         </div>
@@ -416,6 +421,23 @@
         <div class="recurrents-widget" id="recurrentsWidgetComptes"></div>
       </div>
 
+      <!-- Solde prévu (js/prevision.js) -->
+      <div class="card page-block" data-block="soldePrevu" data-span="12" data-label="Solde prévu">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+          <div><span class="card-title">Solde prévu</span><div class="card-sub">Opérations futures, récurrents et épargne programmée</div></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <label class="check-row" style="margin:0" title="Moyenne des dépenses non récurrentes des 3 derniers mois complets, étalée chaque jour"><input type="checkbox" id="prevVariables" onchange="togglePrevVariables(this.checked)"> Dépenses courantes estimées</label>
+            <div class="month-tabs" style="margin-bottom:0">
+              <div class="month-tab prev-horizon-btn active" data-h="30" onclick="setPrevHorizon(30)">30 j</div>
+              <div class="month-tab prev-horizon-btn" data-h="60" onclick="setPrevHorizon(60)">60 j</div>
+              <div class="month-tab prev-horizon-btn" data-h="90" onclick="setPrevHorizon(90)">90 j</div>
+            </div>
+          </div>
+        </div>
+        <div id="prevChartWrap" class="chart-wrap" style="height:240px"><canvas id="chartPrevision"></canvas></div>
+        <div id="prevList" class="prev-list"></div>
+      </div>
+
       <!-- Épargne automatique : virements programmés compte → livret -->
       <div class="card page-block" data-block="epargne" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
@@ -504,6 +526,11 @@
               <tbody id="actifSemiTbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card page-block" data-block="plafonds" data-span="12" data-label="Plafonds des enveloppes">
+          <div class="card-header"><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Plafonds des enveloppes</span><span class="card-sub" style="margin:0">Marge de versement restante</span></div>
+          <div id="plafondsList"></div>
         </div>
 
         <div class="card page-block" data-block="immo" data-span="12">
@@ -710,6 +737,7 @@
 
       <div class="sub-tabs" style="margin-top:20px">
         <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
+        <div class="sub-tab" onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
         <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
         <div class="sub-tab" onclick="showInvTab('inv-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie &amp; autres</div>
         <div class="sub-tab" onclick="showInvTab('inv-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
@@ -721,6 +749,19 @@
         <div id="peaComptesList">
           <div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono)">Aucun compte. Cliquez sur "+ Ajouter un compte" pour commencer.</div>
         </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="sub-section" id="inv-perf">
+        <div class="page-blocks" data-layout="simu_pea.perf" data-layout-label="Performance &amp; rééquilibrage">
+        <div class="card page-block" data-block="performance" data-span="12" data-label="Performance réelle">
+          <div class="card-header"><span class="card-title">Performance réelle</span><span class="card-sub" style="margin:0">TRI et rendement pondéré par le temps</span></div>
+          <div id="perfContent"></div>
+        </div>
+        <div class="card page-block" data-block="reequilibrage" data-span="12" data-label="Rééquilibrage">
+          <div class="card-header"><span class="card-title">Rééquilibrage selon l'allocation cible</span></div>
+          <div id="reeqContent"></div>
         </div>
         </div>
       </div>
@@ -893,7 +934,7 @@
       </div>
 
       <div class="settings-layout">
-        <nav class="settings-nav card" aria-label="Rubriques des paramètres"><div class="settings-nav-group">Personnel</div><button type="button" class="settings-nav-item" data-settings-panel="apparence"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>Apparence</span></button><button type="button" class="settings-nav-item" data-settings-panel="compte"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span>Compte</span></button><div class="settings-nav-group">Espace de travail</div><button type="button" class="settings-nav-item" data-settings-panel="categories"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg><span>Catégories</span></button><button type="button" class="settings-nav-item" data-settings-panel="recurrents"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg><span>Opérations récurrentes</span></button><button type="button" class="settings-nav-item" data-settings-panel="donnees"><svg class="ic" aria-hidden="true"><use href="#i-database"></use></svg><span>Import / Export</span></button><button type="button" class="settings-nav-item" data-settings-panel="navigation"><svg class="ic" aria-hidden="true"><use href="#i-panel-left"></use></svg><span>Bandeau latéral</span></button><button type="button" class="settings-nav-item" data-settings-panel="cours"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg><span>Cours en ligne</span></button></nav>
+        <nav class="settings-nav card" aria-label="Rubriques des paramètres"><div class="settings-nav-group">Personnel</div><button type="button" class="settings-nav-item" data-settings-panel="apparence"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>Apparence</span></button><button type="button" class="settings-nav-item" data-settings-panel="compte"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span>Compte</span></button><div class="settings-nav-group">Espace de travail</div><button type="button" class="settings-nav-item" data-settings-panel="categories"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg><span>Catégories</span></button><button type="button" class="settings-nav-item" data-settings-panel="recurrents"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg><span>Opérations récurrentes</span></button><button type="button" class="settings-nav-item" data-settings-panel="donnees"><svg class="ic" aria-hidden="true"><use href="#i-database"></use></svg><span>Import / Export</span></button><button type="button" class="settings-nav-item" data-settings-panel="navigation"><svg class="ic" aria-hidden="true"><use href="#i-panel-left"></use></svg><span>Bandeau latéral</span></button><button type="button" class="settings-nav-item" data-settings-panel="cours"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg><span>Cours en ligne</span></button><button type="button" class="settings-nav-item" data-settings-panel="devises"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg><span>Devises</span></button></nav>
 
         <div class="settings-main">
           <!-- ── Apparence ── -->
@@ -983,6 +1024,15 @@
           <div class="settings-panel card" data-panel="cours">
             <div class="settings-panel-head"><div><h3 class="settings-title">Cours en ligne</h3><p class="settings-sub">Clé API Alpha Vantage utilisée pour actualiser les cours PEA / CTO</p></div></div>
             <button class="btn" onclick="openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Paramètres de l'API</button>
+          </div>
+
+          <!-- ── Devises (js/devises.js) ── -->
+          <div class="settings-panel card" data-panel="devises">
+            <div class="settings-panel-head">
+              <div><h3 class="settings-title">Devises</h3><p class="settings-sub">Conversion en euros des positions cotées en devise étrangère. Taux de référence de la BCE (mis à jour une fois par jour ouvré), ou saisi à la main s'il est indisponible. Les achats et ventes gardent le taux du jour de l'opération.</p></div>
+              <button class="btn" onclick="majTauxBCE(true)" title="Récupérer les derniers taux de la BCE"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser</button>
+            </div>
+            <div id="devisesSettingsList" class="set-list"></div>
           </div>
         </div>
       </div>
@@ -1079,11 +1129,12 @@
     <input type="hidden" id="pvTitreId"><input type="hidden" id="pvEditId">
     <div class="form-hint" id="pvTitreLabel" style="margin-bottom:14px"></div>
     <div class="grid-2">
-      <div class="form-group"><label for="pvDate">Date</label><input type="date" id="pvDate" onchange="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvDate">Date</label><input type="date" id="pvDate" onchange="fxPrefill('pv');updatePeaVenteInfo()"></div>
       <div class="form-group"><label for="pvQte">Quantité vendue</label><input type="number" id="pvQte" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
-      <div class="form-group"><label for="pvPrix">Prix unitaire (€)</label><input type="number" id="pvPrix" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvPrix" id="pvPrixLabel">Prix unitaire (€)</label><input type="number" id="pvPrix" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
       <div class="form-group"><label for="pvFrais">Frais (€)</label><input type="number" id="pvFrais" min="0" step="0.01" value="0" oninput="updatePeaVenteInfo()"></div>
     </div>
+    <div class="form-group" id="pvFxWrap" style="display:none"><label for="pvChange" id="pvChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="pvChange" step="0.000001" min="0" placeholder="Vide = taux du jour" oninput="updatePeaVenteInfo()"></div>
     <div class="form-group"><label for="pvCompte">Produit de la vente crédité sur</label><select id="pvCompte"></select></div>
     <div id="pvInfo" class="form-hint"></div>
     <div class="modal-actions">
@@ -1184,6 +1235,18 @@
       <div class="grid-2">
         <div class="form-group"><label for="aValeur">Valeur actuelle (€)</label><input type="number" id="aValeur" placeholder="0"></div>
         <div class="form-group"><label for="aMensuel">Versement mensuel (€)</label><input type="number" id="aMensuel" value="0"></div>
+      </div>
+      <div class="form-group" id="fieldEnveloppe"><label for="aEnveloppe">Enveloppe réglementée (plafond)</label>
+        <select id="aEnveloppe">
+          <option value="">Détection automatique d'après le libellé</option>
+          <option value="livretA">Livret A — 22 950 €</option>
+          <option value="ldds">LDDS — 12 000 €</option>
+          <option value="lep">LEP — 10 000 €</option>
+          <option value="livretJeune">Livret Jeune — 1 600 €</option>
+          <option value="pel">PEL — 61 200 €</option>
+          <option value="cel">CEL — 15 300 €</option>
+          <option value="aucune">Aucune (pas de plafond)</option>
+        </select>
       </div>
       <div id="fieldVersementOpts">
         <div class="grid-2">
@@ -1621,7 +1684,10 @@
           <option value="EUR">EUR (€)</option>
           <option value="USD">USD ($)</option>
           <option value="GBP">GBP (£)</option>
-          <option value="autre">Autre</option>
+          <option value="CHF">CHF</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="CAD">CAD</option>
+          <option value="autre">Autre (non converti)</option>
         </select>
       </div>
       <div class="form-group"><label for="ptTer">TER — Frais annuels ETF (%)</label><input type="number" id="ptTer" step="0.01" min="0" value="0" placeholder="ex: 0.15"></div>
@@ -1640,14 +1706,17 @@
       <hr class="divider" style="margin:8px 0 14px">
       <div class="card-title" style="margin-bottom:12px">Premier achat</div>
       <div class="grid-2">
-        <div class="form-group"><label for="ptDate">Date d'achat</label><input type="date" id="ptDate"></div>
+        <div class="form-group"><label for="ptDate">Date d'achat</label><input type="date" id="ptDate" onchange="fxPrefill('pt')"></div>
         <div class="form-group"><label for="ptQte">Quantité</label><input type="number" id="ptQte" step="0.0001" min="0" placeholder="ex: 10"></div>
       </div>
       <div class="grid-2">
-        <div class="form-group"><label for="ptPrix">Prix d'achat unitaire</label><input type="number" id="ptPrix" step="0.01" min="0" placeholder="ex: 120.50"></div>
+        <div class="form-group"><label for="ptPrix" id="ptPrixLabel">Prix d'achat unitaire</label><input type="number" id="ptPrix" step="0.01" min="0" placeholder="ex: 120.50"></div>
         <div class="form-group"><label for="ptFrais">Frais de courtage (€)</label><input type="number" id="ptFrais" step="0.01" min="0" value="0" placeholder="0"></div>
       </div>
-      <div class="form-group" id="ptFxFraisWrap" style="display:none"><label for="ptFxFrais">Frais de change (%)</label><input type="number" id="ptFxFrais" step="0.01" min="0" value="0.25" placeholder="ex: 0.25"></div>
+      <div class="grid-2" id="ptFxFraisWrap" style="display:none">
+        <div class="form-group"><label for="ptChange" id="ptChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="ptChange" step="0.000001" min="0" placeholder="Vide = taux du jour"></div>
+        <div class="form-group"><label for="ptFxFrais">Frais de change (%)</label><input type="number" id="ptFxFrais" step="0.01" min="0" value="0.25" placeholder="ex: 0.25"></div>
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('modalPeaTitre')">Annuler</button>
@@ -1663,14 +1732,17 @@
     <input type="hidden" id="paTitreId"><input type="hidden" id="paEditId">
     <div style="font-family:var(--font-mono);font-size:13px;color:var(--gold);margin-bottom:16px" id="paTitreLabel"></div>
     <div class="grid-2">
-      <div class="form-group"><label for="paDate">Date d'achat</label><input type="date" id="paDate"></div>
+      <div class="form-group"><label for="paDate">Date d'achat</label><input type="date" id="paDate" onchange="fxPrefill('pa')"></div>
       <div class="form-group"><label for="paQte">Quantité</label><input type="number" id="paQte" step="0.0001" min="0" placeholder="ex: 5"></div>
     </div>
     <div class="grid-2">
-      <div class="form-group"><label for="paPrix">Prix d'achat unitaire</label><input type="number" id="paPrix" step="0.01" min="0" placeholder="ex: 125.00"></div>
+      <div class="form-group"><label for="paPrix" id="paPrixLabel">Prix d'achat unitaire</label><input type="number" id="paPrix" step="0.01" min="0" placeholder="ex: 125.00"></div>
       <div class="form-group"><label for="paFrais">Frais de courtage (€)</label><input type="number" id="paFrais" step="0.01" min="0" value="0"></div>
     </div>
-    <div class="form-group" id="paFxWrap" style="display:none"><label for="paFxFrais">Frais de change (%)</label><input type="number" id="paFxFrais" step="0.01" min="0" value="0.25"></div>
+    <div class="grid-2" id="paFxWrap" style="display:none">
+      <div class="form-group"><label for="paChange" id="paChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="paChange" step="0.000001" min="0" placeholder="Vide = taux du jour"></div>
+      <div class="form-group"><label for="paFxFrais">Frais de change (%)</label><input type="number" id="paFxFrais" step="0.01" min="0" value="0.25"></div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="paDeleteBtn" style="display:none" onclick="deletePeaAchat(document.getElementById('paTitreId').value, document.getElementById('paEditId').value)">Supprimer</button>
       <button class="btn" onclick="closeModal('modalPeaAchat')">Annuler</button>
@@ -1697,37 +1769,41 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129f"></script>
-<script src="js/state.js?v=20261129f"></script>
-<script src="js/utils.js?v=20261129f"></script>
-<script src="js/theme.js?v=20261129f"></script>
-<script src="js/auth.js?v=20261129f"></script>
-<script src="js/nav.js?v=20261129f"></script>
-<script src="js/budget.js?v=20261129f"></script>
-<script src="js/comptes.js?v=20261129f"></script>
-<script src="js/liquidites.js?v=20261129f"></script>
-<script src="js/epargne.js?v=20261129f"></script>
-<script src="js/actifs.js?v=20261129f"></script>
-<script src="js/passifs.js?v=20261129f"></script>
-<script src="js/patrimoine.js?v=20261129f"></script>
-<script src="js/synthese.js?v=20261129f"></script>
-<script src="js/layout.js?v=20261129f"></script>
-<script src="js/pea.js?v=20261129f"></script>
-<script src="js/market-data.js?v=20261129f"></script>
-<script src="js/salaire.js?v=20261129f"></script>
-<script src="js/transferts.js?v=20261129f"></script>
-<script src="js/compte-detail.js?v=20261129f"></script>
-<script src="js/categories.js?v=20261129f"></script>
-<script src="js/recurrents-widget.js?v=20261129f"></script>
-<script src="js/immobilier.js?v=20261129f"></script>
-<script src="js/sidebar-accounts.js?v=20261129f"></script>
-<script src="js/render.js?v=20261129f"></script>
-<script src="js/import-export.js?v=20261129f"></script>
-<script src="js/import-csv.js?v=20261129f"></script>
-<script src="js/patrimoine-detail.js?v=20261129f"></script>
-<script src="js/simulations.js?v=20261129f"></script>
-<script src="js/objectifs.js?v=20261129f"></script>
-<script src="js/demo-data.js?v=20261129f"></script>
-<script src="js/main.js?v=20261129f"></script>
+<script src="js/config.js?v=20261129g"></script>
+<script src="js/state.js?v=20261129g"></script>
+<script src="js/utils.js?v=20261129g"></script>
+<script src="js/theme.js?v=20261129g"></script>
+<script src="js/auth.js?v=20261129g"></script>
+<script src="js/nav.js?v=20261129g"></script>
+<script src="js/budget.js?v=20261129g"></script>
+<script src="js/comptes.js?v=20261129g"></script>
+<script src="js/liquidites.js?v=20261129g"></script>
+<script src="js/epargne.js?v=20261129g"></script>
+<script src="js/actifs.js?v=20261129g"></script>
+<script src="js/plafonds.js?v=20261129g"></script>
+<script src="js/passifs.js?v=20261129g"></script>
+<script src="js/patrimoine.js?v=20261129g"></script>
+<script src="js/synthese.js?v=20261129g"></script>
+<script src="js/layout.js?v=20261129g"></script>
+<script src="js/devises.js?v=20261129g"></script>
+<script src="js/pea.js?v=20261129g"></script>
+<script src="js/performance.js?v=20261129g"></script>
+<script src="js/market-data.js?v=20261129g"></script>
+<script src="js/salaire.js?v=20261129g"></script>
+<script src="js/transferts.js?v=20261129g"></script>
+<script src="js/compte-detail.js?v=20261129g"></script>
+<script src="js/categories.js?v=20261129g"></script>
+<script src="js/recurrents-widget.js?v=20261129g"></script>
+<script src="js/prevision.js?v=20261129g"></script>
+<script src="js/immobilier.js?v=20261129g"></script>
+<script src="js/sidebar-accounts.js?v=20261129g"></script>
+<script src="js/render.js?v=20261129g"></script>
+<script src="js/import-export.js?v=20261129g"></script>
+<script src="js/import-csv.js?v=20261129g"></script>
+<script src="js/patrimoine-detail.js?v=20261129g"></script>
+<script src="js/simulations.js?v=20261129g"></script>
+<script src="js/objectifs.js?v=20261129g"></script>
+<script src="js/demo-data.js?v=20261129g"></script>
+<script src="js/main.js?v=20261129g"></script>
 </body>
 </html>

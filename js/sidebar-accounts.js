@@ -13,9 +13,9 @@ const SIDEBAR_ACC_STORAGE = 'sidebarAccGroupsClosed';
 function getSidebarAccountGroups() {
   const actifs = cat => state.actifs.filter(a=>a.category===cat);
   const peaValeur = compteId => (state.peaTitres||[]).filter(t=>t.compteId===compteId)
-    .reduce((s,t)=>s + peaQte(t)*peaCoursActuel(t), 0);
+    .reduce((s,t)=>s + peaValeurEur(t), 0);
   const peaSansCompte = (state.peaTitres||[]).filter(t=>!(state.peaComptes||[]).some(c=>c.id===t.compteId))
-    .reduce((s,t)=>s + peaQte(t)*peaCoursActuel(t), 0);
+    .reduce((s,t)=>s + peaValeurEur(t), 0);
   const groups = [
     {key:'comptes', label:'Comptes courants', icon:'bank', add:'compte',
       items: state.comptes.map(c=>({kind:'compte', id:c.id, label:c.label, value:getSoldeCompte(c.id),

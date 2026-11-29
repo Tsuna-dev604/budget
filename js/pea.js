@@ -33,7 +33,7 @@ function peaQte(t) {
 function peaCalc(t, jusqua, ignorerVenteId) {
   const ev = [];
   peaAchats(t).forEach(a=>{ const c = peaAchatCout(t, a); ev.push({date:a.date||'', k:0, q:a.quantite||0, cout:c.investi, brut:c.brut}); });
-  peaVentes(t).forEach(v=>{ if (v.id!==ignorerVenteId) ev.push({date:v.date||'', k:1, q:v.quantite||0, produit:(v.quantite||0)*(v.prix||0)-(v.frais||0), id:v.id}); });
+  peaVentes(t).forEach(v=>{ if (v.id!==ignorerVenteId) ev.push({date:v.date||'', k:1, q:v.quantite||0, produit:peaVenteProduit(t, v), id:v.id}); });
   ev.sort((a,b)=>a.date.localeCompare(b.date) || a.k-b.k);
   let qty=0, base=0, baseBrute=0, realise=0;
   const parVente = {};
@@ -56,6 +56,13 @@ function peaCoursActuel(t) {
   const dernier = [...t.achats].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
   return dernier ? dernier.prix : 0; // sans cours renseigné : dernier prix d'achat
 }
+// Devises (js/devises.js) : taux figé sur l'achat / la vente, sinon taux courant.
+const peaTaux = (t, op) => (!t.devise || t.devise==='EUR') ? 1 : (op && op.change>0 ? op.change : (tauxEur(t.devise) || 1));
+const peaVenteProduit = (t, v) => (v.quantite||0)*(v.prix||0)*peaTaux(t, v) - (v.frais||0);
+const peaCoursEur = t => versEur(peaCoursActuel(t), t.devise);
+const peaValeurEur = t => peaQte(t)*peaCoursEur(t);
+// Position en devise sans taux connu : valeurs non converties (signalé dans l'interface).
+const peaTauxManquant = t => !!t.devise && t.devise!=='EUR' && estDeviseConnue(t.devise) && !tauxEur(t.devise);
 function fmtQte(q) { return String(Number((q||0).toFixed(4))); }
 
 // Migration : anciennes lignes plates (une ligne = un achat) → positions regroupées par compte + ticker/nom.
@@ -117,7 +124,40 @@ function populatePeaCompteSelect() {
 
 function toggleFxFraisField() {
   const devise = document.getElementById('ptDevise').value;
-  document.getElementById('ptFxFraisWrap').style.display = devise==='EUR'?'none':'block';
+  const etrangere = devise!=='EUR' && estDeviseConnue(devise);
+  document.getElementById('ptFxFraisWrap').style.display = etrangere?'grid':'none';
+  document.getElementById('ptPrixLabel').textContent = `Prix d'achat unitaire${devise!=='EUR'&&devise!=='autre'?' ('+devise+')':''}`;
+  if (etrangere) { document.getElementById('ptChangeLabel').textContent = `Taux de change (€ pour 1 ${devise})`; fxPrefill('pt'); }
+}
+// Pré-remplit le taux de change d'un formulaire (pt = position, pa = achat, pv = vente) :
+// taux du jour immédiatement, puis taux BCE de la date saisie s'il est disponible.
+async function fxPrefill(prefix) {
+  const devise = prefix==='pt' ? document.getElementById('ptDevise').value
+    : (state.peaTitres.find(x=>x.id===document.getElementById(prefix==='pa'?'paTitreId':'pvTitreId').value)||{}).devise;
+  const champ = document.getElementById(prefix+'Change');
+  if (!champ || !devise || devise==='EUR' || !estDeviseConnue(devise)) return;
+  if (champ.dataset.saisi==='1') return; // saisi à la main : on ne l'écrase pas
+  const courant = tauxEur(devise);
+  if (courant) champ.value = courant;
+  const date = document.getElementById(prefix+'Date').value;
+  if (!date || date===today()) return;
+  const historique = await tauxBCEaDate(devise, date);
+  if (historique && champ.dataset.saisi!=='1' && document.getElementById(prefix+'Date').value===date) {
+    champ.value = historique;
+    if (prefix==='pv') updatePeaVenteInfo();
+  }
+}
+document.addEventListener('input', e=>{ if (/^(pt|pa|pv)Change$/.test(e.target.id)) e.target.dataset.saisi = '1'; });
+const lireTaux = id => { const v = parseFloat(document.getElementById(id).value); return v>0 ? Math.round(v*1e6)/1e6 : undefined; };
+// Prépare les champs devise d'un formulaire achat / vente.
+function fxFormInit(prefix, t, op) {
+  const etrangere = t.devise && t.devise!=='EUR' && estDeviseConnue(t.devise);
+  const champ = document.getElementById(prefix+'Change');
+  champ.dataset.saisi = op && op.change ? '1' : '';
+  champ.value = op && op.change ? op.change : '';
+  document.getElementById(prefix+'FxWrap').style.display = etrangere ? (prefix==='pa'?'grid':'block') : 'none';
+  document.getElementById(prefix+'PrixLabel').textContent = (prefix==='pv'?'Prix unitaire':'Prix d\'achat unitaire') + (t.devise && t.devise!=='EUR' && t.devise!=='autre' ? ` (${t.devise})` : (prefix==='pv'?' (€)':''));
+  if (etrangere) { document.getElementById(prefix+'ChangeLabel').textContent = `Taux de change (€ pour 1 ${t.devise})`; if (!op || !op.change) fxPrefill(prefix); }
 }
 
 // ═══════════════════════════════════════
@@ -205,6 +245,7 @@ function openAddPeaTitre(compteId) {
   document.getElementById('ptDate').value = today();
   document.getElementById('ptCoursMeta').textContent = '';
   document.getElementById('ptAchatFields').style.display = 'block'; // 1er achat saisi avec la position
+  document.getElementById('ptChange').value = ''; document.getElementById('ptChange').dataset.saisi = '';
   toggleFxFraisField();
   openModal('modalPeaTitre');
 }
@@ -251,6 +292,7 @@ function savePeaTitre() {
       frais:parseFloat(document.getElementById('ptFrais').value)||0,
       fxFraisPct:parseFloat(document.getElementById('ptFxFrais').value)||0
     }]};
+    if (devise!=='EUR' && estDeviseConnue(devise)) { const ch = lireTaux('ptChange'); if (ch) pos.achats[0].change = ch; }
     state.peaTitres.push(pos);
     peaExpanded.add(pos.id);
   }
@@ -287,8 +329,8 @@ function openAddPeaAchat(posId) {
   document.getElementById('paPrix').value = c>0 ? c : ''; // pré-rempli avec le cours connu, modifiable
   document.getElementById('paFrais').value = '0';
   document.getElementById('paFxFrais').value = '0.25';
-  document.getElementById('paFxWrap').style.display = (t.devise && t.devise!=='EUR') ? 'block' : 'none';
   document.getElementById('paDeleteBtn').style.display = 'none';
+  fxFormInit('pa', t, null);
   openModal('modalPeaAchat');
 }
 function openEditPeaAchat(posId, achatId) {
@@ -304,8 +346,8 @@ function openEditPeaAchat(posId, achatId) {
   document.getElementById('paPrix').value = a.prix;
   document.getElementById('paFrais').value = a.frais||0;
   document.getElementById('paFxFrais').value = a.fxFraisPct!==undefined ? a.fxFraisPct : 0.25;
-  document.getElementById('paFxWrap').style.display = (t.devise && t.devise!=='EUR') ? 'block' : 'none';
   document.getElementById('paDeleteBtn').style.display = 'inline-block';
+  fxFormInit('pa', t, a);
   openModal('modalPeaAchat');
 }
 function savePeaAchat() {
@@ -323,6 +365,7 @@ function savePeaAchat() {
     frais: parseFloat(document.getElementById('paFrais').value)||0,
     fxFraisPct: parseFloat(document.getElementById('paFxFrais').value)||0
   };
+  if (t.devise && t.devise!=='EUR' && estDeviseConnue(t.devise)) { const ch = lireTaux('paChange'); if (ch) achat.change = ch; }
   if (!Array.isArray(t.achats)) t.achats = [];
   if (editId) {
     const idx = t.achats.findIndex(x=>x.id===editId);
@@ -350,18 +393,19 @@ function deletePeaAchat(posId, achatId) {
 //  CALCULS : coût d'un achat, agrégat d'une position
 // ═══════════════════════════════════════
 function peaAchatCout(t, a) {
-  const brut = (a.quantite||0)*(a.prix||0);
+  const brutDevise = (a.quantite||0)*(a.prix||0);
+  const brut = brutDevise*peaTaux(t, a); // en euros
   const fx = (t.devise && t.devise!=='EUR') ? brut*((a.fxFraisPct||0)/100) : 0;
   const ttf = t.ttf ? brut*TTF_RATE : 0;
   const courtage = a.frais||0;
-  return {brut, fx, ttf, courtage, frais:courtage+fx+ttf, investi:brut+courtage+fx+ttf};
+  return {brutDevise, brut, fx, ttf, courtage, frais:courtage+fx+ttf, investi:brut+courtage+fx+ttf};
 }
 function peaPositionRow(t) {
   const compte = state.peaComptes.find(c=>c.id===t.compteId);
-  const coursActuel = peaCoursActuel(t);
+  const coursActuel = peaCoursActuel(t), coursEur = peaCoursEur(t);
   const achats = [...peaAchats(t)].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(a=>{
     const c = peaAchatCout(t,a);
-    const valeur = a.quantite*coursActuel;
+    const valeur = a.quantite*coursEur;
     const pv = valeur - c.investi;
     return {a, ...c, valeur, pv, pvPct:c.investi>0?pv/c.investi*100:0};
   });
@@ -373,7 +417,7 @@ function peaPositionRow(t) {
   const fxFrais = sum('fx'), ttfFrais = sum('ttf'), fraisCourtage = sum('courtage');
   const fraisVentes = peaVentes(t).reduce((s,v)=>s+(v.frais||0),0);
   const totalFrais = sum('frais') + fraisVentes;
-  const valeur = quantite*coursActuel;
+  const valeur = quantite*coursEur;
   const pv = valeur - investi;
   const pvPct = investi>0 ? pv/investi*100 : 0;
   const dividendes = peaDividendes(t).reduce((s,d)=>s+(d.montant||0),0);
@@ -382,7 +426,7 @@ function peaPositionRow(t) {
   return {t, compte, achats, quantite, montantBrut, fxFrais, ttfFrais, fraisCourtage, fraisVentes, totalFrais, investi, totalAchete,
     realise: calc.realise, parVente: calc.parVente, dividendes, solde: quantite===0 && peaVentes(t).length>0,
     pruBrut: quantite>0?montantBrut/quantite:0, pruNet: quantite>0?investi/quantite:0,
-    coursActuel, valeur, terAnnuel:valeur*((t.ter||0)/100), pv, pvPct, fiscal, impotEstime,
+    coursActuel, coursEur, tauxManquant: peaTauxManquant(t), valeur, terAnnuel:valeur*((t.ter||0)/100), pv, pvPct, fiscal, impotEstime,
     pvNetteFiscale: pv - (pv>0?impotEstime:0)};
 }
 
@@ -396,7 +440,7 @@ function renderPeaAchatsDetail(r) {
     <tr>
       <td>${esc(x.a.date||'—')}</td>
       <td style="${mono}">${fmtQte(x.a.quantite)}</td>
-      <td style="${mono}">${fmt(x.a.prix)}</td>
+      <td style="${mono}" title="${t.devise!=='EUR'&&x.a.change?'Taux : '+x.a.change+' € / '+t.devise:''}">${fmtDevise(x.a.prix, t.devise)}</td>
       <td style="${mono};color:var(--red)">${fmt(x.courtage)}</td>
       <td style="${mono};color:var(--red)">${t.devise!=='EUR'?fmt(x.fx):'—'}</td>
       <td style="${mono};color:var(--red)">${t.ttf?fmt(x.ttf):'—'}</td>
@@ -446,8 +490,11 @@ function renderPeaComptesList() {
     const valeur  = rows.reduce((s,r)=>s+r.valeur,0);
     const pv      = valeur-investi;
     const pvPct   = investi>0?(pv/investi*100):0;
-    const plafondPct = c.plafond>0?Math.min(100,investi/c.plafond*100):0;
+    // Plafond légal = versements (pas le prix de revient, qui inclut le produit des ventes réinvesti) : js/plafonds.js
+    const versements = c.plafond>0 ? peaVersements(c.id) : 0;
+    const plafondPct = c.plafond>0?Math.min(100,versements/c.plafond*100):0;
     const terAnnuelTotal = rows.reduce((s,r)=>s+r.terAnnuel,0);
+    const tri = triCompte(c.id);
     const mono = 'font-family:var(--font-mono)';
     const body = rows.length ? rows.map(r=>{
       const open = peaExpanded.has(r.t.id);
@@ -460,7 +507,7 @@ function renderPeaComptesList() {
         <td style="${mono};color:var(--gold)" title="Courtage ${fmt(r.fraisCourtage)} + Change ${fmt(r.fxFrais)} + TTF ${fmt(r.ttfFrais)}">${fmt(r.pruNet)}</td>
         <td style="${mono};color:var(--red)">${fmt(r.totalFrais)}</td>
         <td class="gold">${fmt(r.investi)}</td>
-        <td style="${mono}">${fmt(r.coursActuel)}</td>
+        <td style="${mono}" title="${r.t.devise!=='EUR'?'≈ '+fmt(r.coursEur)+' au taux du jour':''}">${fmtDevise(r.coursActuel, r.t.devise)}${r.tauxManquant?` <span class="badge badge-red" title="Taux ${esc(r.t.devise)} inconnu : valeur non convertie">taux ?</span>`:''}</td>
         <td class="blue">${fmt(r.valeur)}</td>
         <td class="${r.pv>=0?'green':'red'}">${r.pv>=0?'+':''}${fmt(r.pv)}</td>
         <td class="${r.pvPct>=0?'green':'red'}">${r.pvPct>=0?'+':''}${fmtPct(r.pvPct,1)}</td>
@@ -486,15 +533,16 @@ function renderPeaComptesList() {
           <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
         </div>
       </div>
-      <div class="immo-metrics" style="grid-template-columns:repeat(5,1fr)">
+      <div class="immo-metrics m6">
         <div class="immo-metric"><div class="immo-metric-label">Investi</div><div class="immo-metric-val" style="color:var(--gold)">${fmt(investi)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Valeur</div><div class="immo-metric-val" style="color:var(--blue)">${fmt(valeur)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">+/−</div><div class="immo-metric-val" style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Perf.</div><div class="immo-metric-val" style="color:${pvPct>=0?'var(--green)':'var(--red)'}">${pvPct>=0?'+':''}${fmtPct(pvPct,1)}</div></div>
+        <div class="immo-metric"><div class="immo-metric-label" title="Taux de rendement interne : tient compte des dates des achats, ventes et dividendes">TRI /an</div><div class="immo-metric-val" style="color:${tri===null?'var(--text3)':tri>=0?'var(--green)':'var(--red)'}">${tri===null?'—':(tri>=0?'+':'')+fmtPct(tri*100,1)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">TER annuel est.</div><div class="immo-metric-val" style="color:var(--red)">−${fmt(terAnnuelTotal)}</div></div>
       </div>
       ${c.plafond?`<div style="margin-bottom:10px">
-        <div class="fire-label"><span>Plafond de versement</span><span>${fmt(investi)} / ${fmt(c.plafond)}</span></div>
+        <div class="fire-label"><span>Versements (plafond)</span><span>${fmt(versements,0)} / ${fmt(c.plafond,0)}</span></div>
         <div class="fire-bar-wrap"><div class="fire-bar" style="width:${plafondPct}%"></div></div>
       </div>`:''}
       <div class="table-wrap">
@@ -567,7 +615,7 @@ function renderPeaPortefeuille() {
     <div class="alloc-row">
       <div>
         <div style="color:var(--text)">${esc(r.t.nom)}</div>
-        <div style="color:var(--text3);font-family:var(--font-mono);font-size:10px">${fmtQte(r.quantite)} × ${fmt(r.coursActuel)}</div>
+        <div style="color:var(--text3);font-family:var(--font-mono);font-size:10px">${fmtQte(r.quantite)} × ${fmtDevise(r.coursActuel, r.t.devise)}</div>
       </div>
       <div style="text-align:right">
         <div style="font-family:var(--font-mono);color:${r.pv>=0?'var(--green)':'var(--red)'}">${r.pv>=0?'+':''}${fmt(r.pv)}</div>
@@ -580,6 +628,8 @@ function renderPeaPortefeuille() {
   renderPeaHistorique();
   renderPeaEvolution();
   renderPeaMouvements(toutes);
+  renderPerformance();     // js/performance.js
+  renderReequilibrage();
 }
 
 // ── Sous-onglets de la page Investissements ──
@@ -688,6 +738,7 @@ function openPeaVente(posId, venteId) {
   document.getElementById('pvFrais').value = v ? (v.frais||0) : 0;
   document.getElementById('pvCompte').innerHTML = peaCompteOptions(op ? op.compteDestId : (v ? '' : (state.comptes[0]?.id||'')));
   document.getElementById('pvDeleteBtn').style.display = v ? 'inline-block' : 'none';
+  fxFormInit('pv', t, v);
   updatePeaVenteInfo();
   openModal('modalPeaVente');
 }
@@ -702,7 +753,7 @@ function updatePeaVenteInfo() {
   const prix = parseFloat(document.getElementById('pvPrix').value)||0;
   const frais = parseFloat(document.getElementById('pvFrais').value)||0;
   const pmp = avant.qty>0 ? avant.base/avant.qty : 0;
-  const produit = q*prix - frais, pv = produit - pmp*Math.min(q, avant.qty);
+  const produit = peaVenteProduit(t, {quantite:q, prix, frais, change:lireTaux('pvChange')}), pv = produit - pmp*Math.min(q, avant.qty);
   info.innerHTML = `Détenus à cette date : <strong>${fmtQte(avant.qty)}</strong> · prix de revient moyen ${fmt(pmp)}`
     + (q>0 ? `<br>Produit net : <strong>${fmt(produit)}</strong> · plus-value réalisée : <strong style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</strong>` : '')
     + (q > avant.qty + 1e-9 ? '<br><span style="color:var(--red)">Quantité supérieure aux titres détenus à cette date.</span>' : '');
@@ -720,6 +771,7 @@ function savePeaVente() {
   if (quantite > peaCalc(t, date, editId).qty + 1e-9) { notify('Quantité supérieure aux titres détenus à cette date', true); return; }
   // Les ventes déjà saisies APRÈS cette date doivent rester possibles.
   const v = {id: editId||uid(), date, quantite, prix, frais};
+  if (t.devise && t.devise!=='EUR' && estDeviseConnue(t.devise)) { const ch = lireTaux('pvChange'); if (ch) v.change = ch; }
   if (!Array.isArray(t.ventes)) t.ventes = [];
   const autres = t.ventes.filter(x=>x.id!==v.id);
   const essai = {...t, ventes:[...autres, v]};
@@ -727,7 +779,7 @@ function savePeaVente() {
   if (incoherente) { notify(`Cette vente rendrait impossible celle du ${fmtDateFr(incoherente.date)}`, true); return; }
   t.ventes = [...autres, v];
   const compteId = document.getElementById('pvCompte').value || null;
-  peaSyncBudget('_peaVenteId', v.id, compteId, {label:`Vente ${t.nom}`, categ:'Vente de titres', montant:Math.round((quantite*prix-frais)*100)/100,
+  peaSyncBudget('_peaVenteId', v.id, compteId, {label:`Vente ${t.nom}`, categ:'Vente de titres', montant:Math.round(peaVenteProduit(t, v)*100)/100,
     type:'virement', date, compteId:null, compteDestId:compteId});
   peaExpanded.add(t.id);
   closeModal('modalPeaVente');
@@ -801,8 +853,8 @@ function peaMouvementsRows(titres, parVenteParam, avecTitre=true) {
   return lignes.sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{
     const op = l.kind==='vente' ? peaOpLiee('_peaVenteId', l.v.id) : peaOpLiee('_peaDivId', l.d.id);
     const dest = op ? compteLabel(l.kind==='vente' ? op.compteDestId : op.compteId) : null;
-    const montant = l.kind==='vente' ? l.v.quantite*l.v.prix-(l.v.frais||0) : l.d.montant;
-    const detail = l.kind==='vente' ? `${fmtQte(l.v.quantite)} × ${fmt(l.v.prix)}${l.v.frais?` − ${fmt(l.v.frais)} de frais`:''}` : 'Net perçu';
+    const montant = l.kind==='vente' ? peaVenteProduit(l.t, l.v) : l.d.montant;
+    const detail = l.kind==='vente' ? `${fmtQte(l.v.quantite)} × ${fmtDevise(l.v.prix, l.t.devise)}${l.v.frais?` − ${fmt(l.v.frais)} de frais`:''}` : 'Net perçu';
     const edit = l.kind==='vente' ? `openPeaVente('${l.t.id}','${l.v.id}')` : `openPeaDividende('${l.t.id}','${l.d.id}')`;
     const del = l.kind==='vente' ? `deletePeaMouvement('ventes','${l.t.id}','${l.v.id}')` : `deletePeaMouvement('dividendes','${l.t.id}','${l.d.id}')`;
     return `<tr>

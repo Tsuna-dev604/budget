@@ -250,6 +250,9 @@ function renderPointsSurveiller() {
     points.push({icon:ic('alert','ic-warn'), text:`Dépenses du mois en cours supérieures d'environ ${fmtPct((epMois.dep/moyDepPrec-1)*100,0)} à la moyenne des 3 derniers mois.`});
   }
 
+  getPlafondsEnveloppes().forEach(l=>{ if (l.alerte) points.push({icon:ic('info','ic-info'), text:esc(l.alerte)}); }); // js/plafonds.js
+  getAlertesDecouvert().forEach(a=>points.unshift({icon:ic('alert-circle','ic-danger'), text:a})); // js/prevision.js
+
   const final = points.slice(0,5);
   document.getElementById('pointsSurveillerList').innerHTML = final.length
     ? final.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><span style="flex-shrink:0">${p.icon}</span><span style="color:var(--text2);font-size:13px;line-height:1.6">${p.text}</span></div>`).join('')
