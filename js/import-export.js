@@ -140,6 +140,14 @@ function validateStateShape(data) {
       errors.push('« budgetPrevisionnel » invalide.');
     }
   }
+  // Catégories personnalisées : {depense:[{nom, couleur, desc}], revenu:[…]} ou null (catégories par défaut).
+  if (data.categories!==undefined && data.categories!==null) {
+    const c = data.categories, okCat = x => x && typeof x==='object' && typeof x.nom==='string' && x.nom.trim().length>0 && x.nom.length<=40
+      && (x.couleur===undefined || /^#[0-9a-f]{6}$/i.test(x.couleur)) && (x.desc===undefined || typeof x.desc==='string');
+    if (typeof c!=='object' || Array.isArray(c) || ['depense','revenu'].some(t=>c[t]!==undefined && (!Array.isArray(c[t]) || !c[t].every(okCat)))) {
+      errors.push('« categories » invalide.');
+    }
+  }
   if (data.settings!==undefined && (!data.settings || typeof data.settings!=='object' || Array.isArray(data.settings))) errors.push('« settings » invalide.');
   if (data.salaire!==undefined && data.salaire!==null && (typeof data.salaire!=='object' || Array.isArray(data.salaire))) errors.push('« salaire » invalide.');
   return errors.slice(0,8);

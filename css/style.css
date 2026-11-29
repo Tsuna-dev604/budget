@@ -506,6 +506,46 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .accent-custom{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0;font-family:var(--font-body);margin:0}
 .accent-custom input{width:38px;height:30px;padding:2px;border-radius:8px;cursor:pointer}
 
+/* ── Paramètres : menu des rubriques à gauche, une rubrique à la fois ── */
+.settings-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.settings-nav{padding:10px;position:sticky;top:16px;display:flex;flex-direction:column;gap:2px}
+.settings-nav-group{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:12px 10px 6px}
+.settings-nav-group:first-child{padding-top:4px}
+.settings-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--text2);font-family:var(--font-body);font-size:13px;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.settings-nav-item .ic{width:16px;height:16px;stroke-width:1.8}
+.settings-nav-item:hover{background:var(--bg4);color:var(--text)}
+.settings-nav-item.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--gold)}
+.settings-panel{display:none}
+.settings-panel.active{display:block}
+.settings-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.settings-title{font-family:var(--font-body);font-size:18px;font-weight:600;color:var(--text)}
+.settings-sub{font-size:12px;color:var(--text3);margin-top:2px;max-width:620px}
+/* Lignes de liste (catégories, compte, import/export) */
+.set-list{display:flex;flex-direction:column}
+.set-row{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:background .15s;outline:none}
+.set-row:hover,.set-row:focus-visible{background:var(--bg4)}
+.set-row:focus-visible{box-shadow:0 0 0 2px var(--gold)}
+.set-row-static{cursor:default;padding:14px 4px;border-bottom:1px solid var(--border);border-radius:0}
+.set-row-static:last-child{border-bottom:none}
+.set-row-static:hover{background:none}
+.set-row-icon{display:flex;width:34px;height:34px;flex-shrink:0;align-items:center;justify-content:center;border-radius:9px;background:var(--bg4);color:var(--text2)}
+.set-row-icon .ic{width:16px;height:16px}
+.set-dot{display:inline-block;width:20px;height:20px;border-radius:50%;flex-shrink:0}
+.set-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.set-row-title{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.set-row-sub{font-size:12px;color:var(--text3);line-height:1.5}
+.set-row-usage{font-family:var(--font-mono);font-size:11px}
+.set-row-move{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.set-row:hover .set-row-move,.set-row:focus-within .set-row-move{opacity:1}
+.set-row-move .icon-btn:disabled{opacity:.3;cursor:default}
+.set-chevron{display:flex;color:var(--text3)}
+.set-chevron .ic{width:16px;height:16px}
+.seg-count{font-size:9px;opacity:.75;margin-left:4px}
+/* Puces de catégorie (formulaire d'opération) */
+.categ-chip{display:inline-flex;align-items:center;gap:6px}
+.categ-chip-edit{background:none;border-style:dashed}
+.categ-chip-edit .ic{width:11px;height:11px}
+
 /* ═══════ RESPONSIVE — sidebar devient un drawer mobile ═══════ */
 @media(max-width:900px){
   .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-100%);transition:transform .2s ease;z-index:130}
@@ -534,6 +574,11 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .page-block.has-h>.chart-wrap{height:220px!important}
   .page-head{flex-direction:column}
   .budget-filters{position:static}
+  .settings-layout{grid-template-columns:1fr}
+  .settings-nav{position:static;flex-direction:row;overflow-x:auto;padding:6px}
+  .settings-nav-group{display:none}
+  .settings-nav-item{width:auto;flex-shrink:0}
+  .set-row-move{opacity:1}
   .page-actions{width:100%}
   .layout-editing .layout-resize{display:none}
   .immo-metrics{grid-template-columns:repeat(2,1fr)}

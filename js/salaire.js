@@ -138,7 +138,7 @@ function renderRecurrentsList() {
 function recurrentCategOptions(type, selected) {
   const list = type==='virement' ? [CATEG_TRANSFERT] : type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
   const sel = document.getElementById('salCateg');
-  sel.innerHTML = list.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.innerHTML = list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   sel.value = list.includes(selected) ? selected : list[0];
 }
 function onRecurrentTypeChange() {

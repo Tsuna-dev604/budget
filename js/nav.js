@@ -49,6 +49,32 @@ function showSubTab(sectionId, tabId, el) {
   if (el) el.classList.add('active');
 }
 
+// ── Paramètres : une rubrique affichée à la fois (menu de gauche), mémorisée sur l'appareil ──
+function showSettingsPanel(id) {
+  const panels = [...document.querySelectorAll('#parametres [data-panel]')];
+  if (!panels.some(p=>p.dataset.panel===id)) id = panels[0]?.dataset.panel;
+  panels.forEach(p=>p.classList.toggle('active', p.dataset.panel===id));
+  document.querySelectorAll('#parametres [data-settings-panel]').forEach(b=>{
+    const on = b.dataset.settingsPanel===id;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  try { localStorage.setItem('settingsPanel', id); } catch {}
+}
+// Ouvre Paramètres directement sur une rubrique (ex. « Catégories » depuis le Budget).
+function openSettings(id) {
+  showSection('parametres', document.querySelector('.nav-item[data-section="parametres"]'));
+  showSettingsPanel(id);
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-settings-panel]');
+  if (b) showSettingsPanel(b.dataset.settingsPanel);
+});
+document.addEventListener('DOMContentLoaded', ()=>{
+  let id = null; try { id = localStorage.getItem('settingsPanel'); } catch {}
+  showSettingsPanel(id || 'apparence');
+});
+
 // ── Mode discret : masquer les montants ──
 function updatePrivacyUI() {
   document.documentElement.classList.toggle('amounts-hidden', amountsHidden);
@@ -57,6 +83,8 @@ function updatePrivacyUI() {
   btn.innerHTML = ic(amountsHidden ? 'eye-off' : 'eye');
   const t = amountsHidden ? 'Afficher les montants' : 'Masquer les montants';
   btn.title = t; btn.setAttribute('aria-label', t); btn.setAttribute('aria-pressed', String(amountsHidden));
+  const b2 = document.getElementById('privacyBtnSettings');
+  if (b2) { b2.innerHTML = `${ic(amountsHidden ? 'eye' : 'eye-off')} ${amountsHidden ? 'Afficher' : 'Masquer'}`; b2.classList.toggle('btn-gold', amountsHidden); }
 }
 function toggleAmountsHidden() {
   amountsHidden = !amountsHidden;

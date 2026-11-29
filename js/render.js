@@ -2,6 +2,7 @@
 //  Orchestrateur d'affichage : renderAllInner()
 // ═══════════════════════════════════════
 function renderAllInner() {
+  applyCategories();            // catégories modifiables (Paramètres › Catégories, js/categories.js)
   applyLayouts();               // ordre, taille et visibilité des blocs de chaque page (js/layout.js)
   recordPatrimoineSnapshot();
   renderBudgetTable();
@@ -27,6 +28,7 @@ function renderAllInner() {
   renderNavAdmin();
   renderSidebarAccounts();
   renderAppearanceSettings();
+  renderCategoriesSettings();
 }
 function renderAll() {
   // La sauvegarde cloud ne doit jamais dépendre du rendu : une erreur d'affichage ne doit pas faire perdre
