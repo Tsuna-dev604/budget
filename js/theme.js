@@ -7,7 +7,8 @@
 //
 //  Mémorisés dans localStorage (appliqués avant le premier affichage par le script inline de <head>,
 //  sans flash) et dans state.settings.theme / accent pour suivre l'utilisateur d'un appareil à l'autre.
-//  Le bouton de la barre latérale bascule entre le dernier thème clair et le dernier thème sombre utilisés.
+//  toggleTheme() (bascule entre le dernier thème clair et le dernier thème sombre) n'a plus de bouton dans la
+//  barre latérale : le thème se choisit dans Paramètres › Apparence. Les fonctions d'affichage tolèrent son absence.
 // ═══════════════════════════════════════
 const THEMES = [
   {id:'dark',  label:'Marine', mode:'dark',  swatch:['#0a0e1a','#141b2b','#5b8def']},
