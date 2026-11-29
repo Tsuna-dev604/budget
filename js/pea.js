@@ -405,8 +405,8 @@ function renderPeaAchatsDetail(r) {
       <td class="${x.pv>=0?'green':'red'}">${x.pv>=0?'+':''}${fmt(x.pv)}</td>
       <td class="${x.pvPct>=0?'green':'red'}">${x.pvPct>=0?'+':''}${fmtPct(x.pvPct,1)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="openEditPeaAchat('${t.id}','${x.a.id}')" title="Modifier l'achat">✎</button>
-        <button class="icon-btn del" onclick="deletePeaAchat('${t.id}','${x.a.id}')" title="Supprimer l'achat">✕</button>
+        <button class="icon-btn" onclick="openEditPeaAchat('${t.id}','${x.a.id}')" title="Modifier l'achat">${ic('pencil')}</button>
+        <button class="icon-btn del" onclick="deletePeaAchat('${t.id}','${x.a.id}')" title="Supprimer l'achat">${ic('x')}</button>
       </div></td>
     </tr>`).join('');
   return `<tr><td colspan="13" style="padding:4px 12px 14px;background:transparent">
@@ -414,8 +414,8 @@ function renderPeaAchatsDetail(r) {
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <span class="card-title">Achats — ${esc(t.nom)} (${r.achats.length})</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaVente('${t.id}')" ${r.quantite>0?'':'disabled'}>↘ Vente</button>
-          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaDividende('${t.id}')">💶 Dividende</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaVente('${t.id}')" ${r.quantite>0?'':'disabled'}>${ic('arrow-down-right')} Vente</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaDividende('${t.id}')">${ic('banknote')} Dividende</button>
           <button class="btn btn-gold" style="padding:6px 12px;font-size:10px" onclick="openAddPeaAchat('${t.id}')">+ Achat</button>
         </div>
       </div>
@@ -453,7 +453,7 @@ function renderPeaComptesList() {
       const open = peaExpanded.has(r.t.id);
       return `
       <tr style="cursor:pointer" onclick="togglePeaPosition('${r.t.id}')" title="Cliquer pour voir / ajouter des achats">
-        <td style="width:22px;color:var(--text3)">${open?'▾':'▸'}</td>
+        <td style="width:22px;color:var(--text3)">${ic(open?'chevron-down':'chevron-right')}</td>
         <td class="highlight" style="min-width:170px">${esc(r.t.nom)}<div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">${r.t.ticker?esc(r.t.ticker)+' · ':''}${r.t.devise!=='EUR'?esc(r.t.devise)+' · ':''}${r.achats.length} achat${r.achats.length>1?'s':''}${peaVentes(r.t).length?` · ${peaVentes(r.t).length} vente${peaVentes(r.t).length>1?'s':''}`:''}${r.dividendes>0?` · div. ${fmt(r.dividendes,0)}`:''}${r.solde?' · <span class="badge badge-gray">Soldée</span>':''}</div></td>
         <td style="${mono}">${fmtQte(r.quantite)}</td>
         <td style="${mono}">${fmt(r.pruBrut)}</td>
@@ -466,10 +466,10 @@ function renderPeaComptesList() {
         <td class="${r.pvPct>=0?'green':'red'}">${r.pvPct>=0?'+':''}${fmtPct(r.pvPct,1)}</td>
         <td style="${mono};color:var(--red)">${r.pv>0?'−'+fmt(r.impotEstime):'—'}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="event.stopPropagation();fetchPeaTitreCours('${r.t.id}')" title="Actualiser le cours (API)">🔄</button>
+          <button class="icon-btn" onclick="event.stopPropagation();fetchPeaTitreCours('${r.t.id}')" title="Actualiser le cours (API)">${ic('refresh')}</button>
 
-          <button class="icon-btn" onclick="event.stopPropagation();openEditPeaTitre('${r.t.id}')" title="Modifier la position / le cours">✎</button>
-          <button class="icon-btn del" onclick="event.stopPropagation();deletePeaTitre('${r.t.id}')" title="Supprimer la position">✕</button>
+          <button class="icon-btn" onclick="event.stopPropagation();openEditPeaTitre('${r.t.id}')" title="Modifier la position / le cours">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="event.stopPropagation();deletePeaTitre('${r.t.id}')" title="Supprimer la position">${ic('x')}</button>
         </div></td>
       </tr>${open?renderPeaAchatsDetail(r):''}`;
     }).join('') : '<tr><td colspan="13" style="text-align:center;color:var(--text3);padding:16px">Aucune position dans ce compte</td></tr>';
@@ -477,13 +477,13 @@ function renderPeaComptesList() {
     return `<div class="immo-card" data-acc="pea:${c.id}">
       <div class="immo-card-header">
         <div>
-          <div class="immo-prop-title">💼 ${esc(c.nom)} <span class="badge ${c.type==='CTO'?'badge-blue':'badge-gold'}" style="margin-left:6px">${compteTypeLabel(c.type)}</span></div>
-          ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">🏦 ${esc(c.banque)} · Courtage ${fmtPct(c.courtagePct||0)} · Garde ${fmtPct(c.gardePct||0)}/an</div>`:''}
+          <div class="immo-prop-title">${ic('briefcase')} ${esc(c.nom)} <span class="badge ${c.type==='CTO'?'badge-blue':'badge-gold'}" style="margin-left:6px">${compteTypeLabel(c.type)}</span></div>
+          ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">${ic('bank')} ${esc(c.banque)} · Courtage ${fmtPct(c.courtagePct||0)} · Garde ${fmtPct(c.gardePct||0)}/an</div>`:''}
         </div>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openAddPeaTitre('${c.id}')">+ Position</button>
-          <button class="icon-btn" onclick="openEditPeaCompte('${c.id}')">✎</button>
-          <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">✕</button>
+          <button class="icon-btn" onclick="openEditPeaCompte('${c.id}')" title="Modifier le compte">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
         </div>
       </div>
       <div class="immo-metrics" style="grid-template-columns:repeat(5,1fr)">
@@ -614,7 +614,7 @@ function renderPeaHistorique() {
   if (hist.length < 2) {
     wrap.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">▤</div>
+        <div class="empty-state-icon">${ic('history')}</div>
         <div class="empty-state-title">L'historique se construit</div>
         <div class="empty-state-text">Chaque ouverture de cette page enregistre la valeur du jour de votre portefeuille. Revenez régulièrement pour suivre son évolution réelle.</div>
       </div>`;
@@ -813,8 +813,8 @@ function peaMouvementsRows(titres, parVenteParam, avecTitre=true) {
       <td class="${l.kind==='vente'?'blue':'green'}">${fmt(montant)}</td>
       <td class="${l.kind==='vente' ? ((l.pv||0)>=0?'green':'red') : ''}">${l.kind==='vente' ? `${(l.pv||0)>=0?'+':''}${fmt(l.pv||0)}` : '—'}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="${edit}" title="Modifier">✎</button>
-        <button class="icon-btn del" onclick="${del}" title="Supprimer">✕</button>
+        <button class="icon-btn" onclick="${edit}" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" onclick="${del}" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;
   }).join('');
@@ -829,8 +829,8 @@ function renderPeaMouvements(rows) {
     list.innerHTML = corps ? `<div class="table-wrap" style="max-height:420px;overflow-y:auto"><table>
       <thead><tr><th>Date</th><th>Titre</th><th>Type</th><th>Détail</th><th>Montant</th><th>+/− réalisée</th><th></th></tr></thead>
       <tbody>${corps}</tbody></table></div>`
-      : `<div class="empty-state" style="padding:32px 16px"><div class="empty-state-icon">⇅</div>
-        <div class="empty-state-text">Aucune vente ni dividende. Dépliez une position (Comptes &amp; Positions) : les boutons « ↘ Vente » et « 💶 Dividende » s'y trouvent.</div></div>`;
+      : `<div class="empty-state" style="padding:32px 16px"><div class="empty-state-icon">${ic('arrow-up-down')}</div>
+        <div class="empty-state-text">Aucune vente ni dividende. Dépliez une position (Comptes &amp; Positions) : les boutons « Vente » et « Dividende » s'y trouvent.</div></div>`;
   }
   // Dividendes par année
   const wrap = document.getElementById('peaDivChartWrap'), empty = document.getElementById('peaDivEmpty');
@@ -899,7 +899,8 @@ function renderPeaEvolution() {
       plugins:{legend:{position:'bottom', labels:{color:cText3, boxWidth:10, font:mono}},
         tooltip:{callbacks:{title:items=>items.length?dateFr(items[0].parsed.x):'', label:ctx=>` ${ctx.dataset.label} : ${fmt(ctx.parsed.y)}`}}},
       scales:{
-        x:{type:'linear', grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, maxTicksLimit:8, callback:v=>dateFr(v)}},
+        x:{type:'linear', min:ts(investi[0].date), max:ts(today()), grid:{color:'rgba(127,127,127,.08)'},
+          ticks:{color:cText3, font:mono, maxTicksLimit:8, callback:v=>dateFr(v), includeBounds:true}},
         y:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, callback:v=>fmt(v,0)}}
       }}
   });

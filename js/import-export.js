@@ -278,8 +278,8 @@ async function importFromText(text) {
   const resume = `${n('budget')} opération(s), ${n('actifs')} actif(s), ${n('passifs')} passif(s), ${n('comptes')} compte(s), ${n('immoBiens')} bien(s), ${n('peaTitres')} position(s)`;
 
   const msg = `Importer cette sauvegarde ?\n\n${resume}\n${verified
-    ? '✔ Intégrité vérifiée (SHA-256).'
-    : '⚠ Empreinte absente ou différente : import autorisé.'}\n\n`
+    ? 'Intégrité vérifiée (SHA-256).'
+    : 'Attention : empreinte absente ou différente, import autorisé.'}\n\n`
     + `Cela REMPLACE vos données actuelles (${cur('budget')} opération(s), ${cur('actifs')} actif(s)…) et leur copie en ligne.\n`
     + `Une sauvegarde de vos données actuelles sera d'abord téléchargée.`;
 

@@ -69,7 +69,7 @@ function renderPatrimoineVariation() {
     wrap.innerHTML = `
       <div class="card">
         <div class="empty-state">
-          <div class="empty-state-icon">↕</div>
+          <div class="empty-state-icon">${ic('arrow-up-down')}</div>
           <div class="empty-state-title">L'historique se construit</div>
           <div class="empty-state-text">La décomposition de la variation du patrimoine nécessite un instantané enregistré avant le début du mois. Revenez dans quelques jours — chaque utilisation de l'application enregistre un instantané réel.</div>
         </div>
@@ -114,7 +114,7 @@ function renderPatrimoineHistorique() {
   if (hist.length < 2) {
     wrap.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">▤</div>
+        <div class="empty-state-icon">${ic('history')}</div>
         <div class="empty-state-title">L'historique se construit</div>
         <div class="empty-state-text">Chaque utilisation de l'application enregistre un instantané réel de votre patrimoine (un point par jour). Revenez régulièrement pour consulter votre évolution.</div>
       </div>`;

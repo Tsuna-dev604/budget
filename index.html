@@ -35,9 +35,12 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129b">
+<link rel="stylesheet" href="css/style.css?v=20261129d">
 </head>
 <body>
+<!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M22 17 13.5 8.5 8.5 13.5 2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-transfer" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-line-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol><symbol id="i-wine" viewBox="0 0 24 24"><path d="M8 22h8M7 10h10M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.37 8.37a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.91-1.91A2 2 0 0 1 19 8.17V7l-2.26-2.26a6 6 0 0 0-4.2-1.76L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.17a2 2 0 0 1 1.41.59L18.5 14.5"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M6 18v-7M18 18v-7M3 22h18M2 11h20M12 2l10 9H2z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-arrow-down-right" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></symbol><symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol><symbol id="i-pie-chart" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></symbol></svg>
+
 
 <!-- ═══════ ÉCRAN DE CONNEXION ═══════ -->
 <div id="authOverlay">
@@ -70,7 +73,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
       <div class="sidebar-logo">
-        <span class="logo-mark">◆</span>
+        <span class="logo-mark"><svg class="ic" aria-hidden="true"><use href="#i-logo"></use></svg></span>
         <span class="logo-text">
           <span class="logo-name">Patrimoine</span>
           <span class="logo-sub">Gestion Budget</span>
@@ -80,23 +83,28 @@
     </div>
 
     <nav class="sidebar-nav" id="sidebarNav">
-      <div class="nav-item active" data-section="synthese" title="Synthèse" onclick="showSection('synthese',this)"><span class="nav-icon">📊</span><span class="nav-label">Synthèse</span></div>
-      <div class="nav-item" data-section="budget" title="Budget" onclick="showSection('budget',this)"><span class="nav-icon">💳</span><span class="nav-label">Budget</span></div>
-      <div class="nav-item" data-section="comptes" title="Liquidités" onclick="showSection('comptes',this)"><span class="nav-icon">🏦</span><span class="nav-label">Liquidités</span></div>
-      <div class="nav-item" data-section="actifs" title="Patrimoine" onclick="showSection('actifs',this)"><span class="nav-icon">💼</span><span class="nav-label">Patrimoine</span></div>
-      <div class="nav-item" data-section="immobilier" title="Immobilier" onclick="showSection('immobilier',this)"><span class="nav-icon">🏠</span><span class="nav-label">Immobilier</span></div>
-      <div class="nav-item" data-section="simu_pea" title="Investissements" onclick="showSection('simu_pea',this)"><span class="nav-icon">📈</span><span class="nav-label">Investissements</span></div>
-      <div class="nav-item" data-section="simulations" title="Simulations" onclick="showSection('simulations',this)"><span class="nav-icon">🧮</span><span class="nav-label">Simulations</span></div>
-      <div class="nav-item" data-section="objectifs" title="Objectifs" onclick="showSection('objectifs',this)"><span class="nav-icon">🎯</span><span class="nav-label">Objectifs</span></div>
+      <div class="nav-item active" data-section="synthese" title="Synthèse" onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></div>
+      <div class="nav-item" data-section="budget" title="Budget" onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
+      <div class="nav-item" data-section="comptes" title="Liquidités" onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Liquidités</span></div>
+      <div class="nav-item" data-section="actifs" title="Patrimoine" onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></div>
+      <div class="nav-item" data-section="immobilier" title="Immobilier" onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
+      <div class="nav-item" data-section="simu_pea" title="Investissements" onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
+      <div class="nav-item" data-section="simulations" title="Simulations" onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
+      <div class="nav-item" data-section="objectifs" title="Objectifs" onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
       <div class="sidebar-accounts" id="sidebarAccounts"></div>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="nav-item" data-section="parametres" title="Paramètres" onclick="showSection('parametres',this)"><span class="nav-icon">⚙️</span><span class="nav-label">Paramètres</span></div>
+      <div class="nav-item" data-section="parametres" title="Paramètres" onclick="showSection('parametres',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="nav-label">Paramètres</span></div>
       <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">
-        <span id="themeIcon">🌙</span><span class="nav-label" id="themeLabel">Mode sombre</span>
+        <span id="themeIcon"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg></span><span class="nav-label" id="themeLabel">Mode sombre</span>
       </button>
+      <div class="sidebar-user">
+        <span class="sidebar-user-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
+        <span class="sidebar-user-email" id="sidebarUserEmail"></span>
+        <button type="button" class="privacy-btn" id="privacyBtn" onclick="toggleAmountsHidden()" title="Masquer les montants" aria-label="Masquer les montants" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+      </div>
     </div>
   </aside>
 
@@ -104,7 +112,7 @@
 
   <div class="main-area">
     <div class="mobile-topbar">
-      <button class="mobile-menu-btn" onclick="openSidebarMobile()" aria-label="Ouvrir le menu">☰</button>
+      <button class="mobile-menu-btn" onclick="openSidebarMobile()" aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       <span class="mobile-title" id="mobileTitle">Synthèse</span>
       <span class="user-badge" id="userBadge"></span>
     </div>
@@ -164,13 +172,13 @@
           </div>
         </div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--font-mono);font-size:11px">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" checked style="width:auto" onchange="toggleSerie('net')"> <span style="color:var(--gold)">● Patrimoine net</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" checked style="width:auto" onchange="toggleSerie('actifs')"> <span style="color:var(--green)">● Total actifs</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" checked style="width:auto" onchange="toggleSerie('passifs')"> <span style="color:var(--red)">● Total dettes</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-net" checked style="width:auto" onchange="toggleSerie('net')"> <span style="color:var(--gold)">● Patrimoine net</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-actifs" checked style="width:auto" onchange="toggleSerie('actifs')"> <span style="color:var(--green)">● Total actifs</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-passifs" style="width:auto" onchange="toggleSerie('passifs')"> <span style="color:var(--red)">● Total dettes</span></label>
         </div>
         <div id="patrimoineChartWrap" class="chart-wrap" style="height:260px"><canvas id="chartPatrimoineEvol"></canvas></div>
         <div id="patrimoineChartEmpty" class="empty-state" style="display:none">
-          <div class="empty-state-icon">📈</div>
+          <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-line-chart"></use></svg></div>
           <div class="empty-state-title">L'historique se construit</div>
           <div class="empty-state-text">Chaque utilisation de l'application enregistre un instantané réel de votre patrimoine. Revenez dans quelques jours pour voir apparaître une courbe de tendance.</div>
         </div>
@@ -197,7 +205,7 @@
         <div id="fluxMoisWrap"></div>
       </div>
       <div class="card page-block" data-block="physiques" data-span="6">
-            <div class="card-header"><span class="card-title">💎 Biens physiques</span><span class="badge badge-purple">Hors argent en banque</span></div>
+            <div class="card-header"><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-gem"></use></svg> Biens physiques</span><span class="badge badge-purple">Hors argent en banque</span></div>
             <div id="physiquesWidget"></div>
       </div>
       <div class="card page-block" data-block="points" data-span="6">
@@ -224,13 +232,13 @@
           <div class="layout-menu" id="budgetToolsMenu">
             <button class="btn" type="button" onclick="toggleBudgetToolsMenu(event)" title="Récurrents, échéances, import CSV">⋯ Outils</button>
             <div class="layout-menu-list">
-              <button type="button" onclick="closeLayoutMenus();openRecurrentsModal()">🔁 Opérations récurrentes</button>
+              <button type="button" onclick="closeLayoutMenus();openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Opérations récurrentes</button>
               <button type="button" onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute au Budget les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
               <div class="layout-menu-sep"></div>
-              <button type="button" onclick="closeLayoutMenus();openImportCsv()">↑ Importer un relevé CSV</button>
+              <button type="button" onclick="closeLayoutMenus();openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un relevé CSV</button>
             </div>
           </div>
-          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants">⇄ Virement</button>
+          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
           <button class="btn btn-gold" type="button" onclick="openAddBudget()">+ Opération</button>
         </div>
       </div>
@@ -242,13 +250,13 @@
           <div class="month-tabs month-tabs-scroll" id="monthTabs"></div>
         </div>
         <div class="budget-filters-row">
-          <div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="renderBudgetTable()" aria-label="Rechercher un libellé"></div>
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="renderBudgetTable()" aria-label="Rechercher un libellé"></div>
           <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="renderBudgetTable()">
             <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements</option>
           </select>
           <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="renderBudgetTable()"></select>
           <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="renderBudgetTable()"><option value="all">Toutes catégories</option></select>
-          <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres">✕ Filtres</button>
+          <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Filtres</button>
         </div>
       </div>
 
@@ -263,12 +271,12 @@
       <div class="card page-block" data-block="operations" data-span="12">
         <div class="card-header"><span class="card-title">Opérations</span><span id="budgetMonthLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span></div>
         <div id="budgetCategFilterInfo" class="table-banner" style="display:none">
-          <span style="color:var(--text2)">⏷ Filtre catégorie — <span id="budgetCategFilterText"></span></span>
-          <button class="icon-btn" onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories">✕ Retirer le filtre</button>
+          <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-filter"></use></svg> Filtre catégorie — <span id="budgetCategFilterText"></span></span>
+          <button class="icon-btn" onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Retirer le filtre</button>
         </div>
         <div id="depenseSelectionBar" class="table-banner table-banner-muted">
-          <span style="color:var(--text2)">☑ <span id="depenseSelectionCount">0</span> dépense(s) cochée(s) — Total : <span id="depenseSelectionTotal" style="color:var(--red);font-weight:600">0 €</span></span>
-          <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher">✕ Tout décocher</button>
+          <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-square-check"></use></svg> <span id="depenseSelectionCount">0</span> dépense(s) cochée(s) — Total : <span id="depenseSelectionTotal" style="color:var(--red);font-weight:600">0 €</span></span>
+          <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Tout décocher</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -285,7 +293,7 @@
         </div>
         <div id="revDep12Wrap" class="chart-wrap" style="height:280px"><canvas id="chartRevDep12"></canvas></div>
         <div id="revDep12Empty" class="empty-state" style="display:none">
-          <div class="empty-state-icon">📊</div>
+          <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg></div>
           <div class="empty-state-title">Pas encore d'opérations</div>
           <div class="empty-state-text">Les revenus et dépenses des 12 derniers mois apparaîtront ici, avec le taux d'épargne de chaque mois.</div>
         </div>
@@ -327,7 +335,7 @@
         </div>
         <div id="evolCategChartWrap" class="chart-wrap" style="height:300px"><canvas id="chartEvolCateg"></canvas></div>
         <div id="evolCategEmpty" class="empty-state" style="display:none">
-          <div class="empty-state-icon">📊</div>
+          <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg></div>
           <div class="empty-state-title">Pas encore de dépenses</div>
           <div class="empty-state-text">Les dépenses enregistrées sur les 12 derniers mois apparaîtront ici, catégorie par catégorie.</div>
         </div>
@@ -361,11 +369,11 @@
     <!-- ═══════ COMPTES COURANTS / LIQUIDITÉS ═══════ -->
     <section id="comptes" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">🏦 Liquidités</h2><p class="section-subtitle">Comptes courants · Trésorerie · Historique des soldes</p></div>
+        <div><h2 class="section-title">Liquidités</h2><p class="section-subtitle">Comptes courants · Trésorerie · Historique des soldes</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="comptes"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants">⇄ Virement</button>
+          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
           <button class="btn btn-gold" type="button" onclick="openAddCompte()">+ Nouveau compte</button>
         </div>
       </div>
@@ -399,7 +407,10 @@
       <div class="card page-block" data-block="transferts" data-span="6">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title">Virements entre comptes</span><div class="card-sub" id="transfertsSub"></div></div>
-          <button class="btn" type="button" onclick="openTransfert()">⇄ Nouveau virement</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" onclick="openTransfertRecurrentNouveau()" title="Virement automatique chaque mois"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Récurrent</button>
+            <button class="btn" type="button" onclick="openTransfert()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement</button>
+          </div>
         </div>
         <div id="transfertsList"></div>
       </div>
@@ -434,7 +445,7 @@
         <div id="liquiditesLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px"></div>
         <div id="liquiditesChartWrap" class="chart-wrap" style="height:240px"><canvas id="chartLiquidites"></canvas></div>
         <div id="liquiditesChartEmpty" class="empty-state" style="display:none">
-          <div class="empty-state-icon">🏦</div>
+          <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></div>
           <div class="empty-state-title">Pas encore d'historique</div>
           <div class="empty-state-text">L'historique est reconstruit à partir des opérations de Budget rattachées à vos comptes.</div>
         </div>
@@ -463,10 +474,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showPatrimoineTab('patr-vue',this)">▦ Vue d'ensemble</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-alloc',this)">◐ Allocation</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-variation',this)">↕ Variation du patrimoine</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-histo',this)">▤ Historique</div>
+        <div class="sub-tab active" onclick="showPatrimoineTab('patr-vue',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Vue d'ensemble</div>
+        <div class="sub-tab" onclick="showPatrimoineTab('patr-alloc',this)"><svg class="ic" aria-hidden="true"><use href="#i-pie-chart"></use></svg> Allocation</div>
+        <div class="sub-tab" onclick="showPatrimoineTab('patr-variation',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Variation du patrimoine</div>
+        <div class="sub-tab" onclick="showPatrimoineTab('patr-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
       </div>
 
       <!-- ── Vue d'ensemble : actifs & passifs ── -->
@@ -474,7 +485,7 @@
         <div class="page-blocks" data-layout="actifs.vue" data-layout-label="Vue d'ensemble">
         <div class="card page-block" data-block="liquides" data-span="12">
           <div class="card-header">
-            <span class="card-title">💧 Actifs Liquides — Livrets &amp; Cash</span>
+            <span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-droplet"></use></svg> Actifs Liquides — Livrets &amp; Cash</span>
             <span class="badge badge-green">Disponible immédiatement</span>
           </div>
           <div class="table-wrap">
@@ -487,7 +498,7 @@
 
         <div class="card page-block" data-block="semi" data-span="12">
           <div class="card-header">
-            <span class="card-title">🔒 Actifs Semi-liquides — PEL, Assurance-vie, Crypto</span>
+            <span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-lock"></use></svg> Actifs Semi-liquides — PEL, Assurance-vie, Crypto</span>
             <span class="badge badge-gold">Rachat sous conditions</span>
           </div>
           <div class="table-wrap">
@@ -500,7 +511,7 @@
 
         <div class="card page-block" data-block="immo" data-span="12">
           <div class="card-header">
-            <span class="card-title">🏠 Actifs Immobiliers</span>
+            <span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Actifs Immobiliers</span>
             <span class="badge badge-blue">Illiquide</span>
           </div>
           <div class="table-wrap">
@@ -513,7 +524,7 @@
 
         <div class="card page-block" data-block="physiques" data-span="12">
           <div class="card-header">
-            <span class="card-title">💎 Biens Physiques — Montres, Art, Voitures, Objets</span>
+            <span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-gem"></use></svg> Biens Physiques — Montres, Art, Voitures, Objets</span>
             <span class="badge badge-purple">Actifs de collection</span>
           </div>
           <div class="table-wrap">
@@ -525,7 +536,7 @@
         </div>
 
         <div class="card page-block" data-block="passifs" data-span="12">
-          <div class="card-header"><span class="card-title">📋 Passifs — Dettes &amp; Crédits</span></div>
+          <div class="card-header"><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> Passifs — Dettes &amp; Crédits</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Libellé</th><th>Capital Restant Dû</th><th>Mensualité</th><th>Taux</th><th>Échéance</th><th></th></tr></thead>
@@ -573,7 +584,7 @@
     <!-- ═══════ IMMOBILIER ═══════ -->
     <section id="immobilier" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">🏠 Gestion Immobilière</h2><p class="section-subtitle">Rendement · Charges · Locataires · ROI</p></div>
+        <div><h2 class="section-title">Gestion Immobilière</h2><p class="section-subtitle">Rendement · Charges · Locataires · ROI</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="immobilier"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
@@ -592,10 +603,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showImmoTab('bien-list',this)">▦ Mes Biens</div>
-        <div class="sub-tab" onclick="showImmoTab('locataires',this)">👤 Locataires</div>
-        <div class="sub-tab" onclick="showImmoTab('charges-tab',this)">💰 Charges &amp; Taxes</div>
-        <div class="sub-tab" onclick="showImmoTab('rendement',this)">📊 Rendement &amp; ROI</div>
+        <div class="sub-tab active" onclick="showImmoTab('bien-list',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Mes Biens</div>
+        <div class="sub-tab" onclick="showImmoTab('locataires',this)"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg> Locataires</div>
+        <div class="sub-tab" onclick="showImmoTab('charges-tab',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Charges &amp; Taxes</div>
+        <div class="sub-tab" onclick="showImmoTab('rendement',this)"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> Rendement &amp; ROI</div>
       </div>
 
       <div class="sub-section active" id="bien-list">
@@ -657,8 +668,8 @@
           <div class="layout-menu" id="peaToolsMenu">
             <button class="btn" type="button" onclick="togglePeaToolsMenu(event)">⋯ Outils</button>
             <div class="layout-menu-list">
-              <button type="button" onclick="closeLayoutMenus();refreshAllPeaCours()">🔄 Actualiser tous les cours</button>
-              <button type="button" onclick="closeLayoutMenus();openApiSettingsModal()">⚙ Clé API des cours</button>
+              <button type="button" onclick="closeLayoutMenus();refreshAllPeaCours()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser tous les cours</button>
+              <button type="button" onclick="closeLayoutMenus();openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Clé API des cours</button>
               <div class="layout-menu-sep"></div>
               <button type="button" onclick="closeLayoutMenus();openAddPeaCompte()">+ Ajouter un compte PEA / CTO</button>
             </div>
@@ -684,7 +695,7 @@
           </div>
           <div id="peaEvolWrap" class="chart-wrap" style="height:280px"><canvas id="chartPeaEvol"></canvas></div>
           <div id="peaEvolEmpty" class="empty-state" style="display:none">
-            <div class="empty-state-icon">📈</div>
+            <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-line-chart"></use></svg></div>
             <div class="empty-state-title">Aucun achat enregistré</div>
             <div class="empty-state-text">Le capital investi est reconstruit à partir de vos achats et ventes ; la valeur, à partir des cours enregistrés jour après jour.</div>
           </div>
@@ -701,10 +712,10 @@
       </div>
 
       <div class="sub-tabs" style="margin-top:20px">
-        <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)">💼 Comptes &amp; Positions</div>
-        <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)">⇅ Ventes &amp; dividendes</div>
-        <div class="sub-tab" onclick="showInvTab('inv-av',this)">🛡 Assurance-vie &amp; autres</div>
-        <div class="sub-tab" onclick="showInvTab('inv-histo',this)">▤ Historique</div>
+        <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
+        <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
+        <div class="sub-tab" onclick="showInvTab('inv-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie &amp; autres</div>
+        <div class="sub-tab" onclick="showInvTab('inv-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
       </div>
 
       <div class="sub-section active" id="inv-comptes">
@@ -723,8 +734,8 @@
           <div class="card-header"><span class="card-title">Dividendes par année</span></div>
           <div class="chart-wrap" style="height:220px" id="peaDivChartWrap"><canvas id="chartPeaDividendes"></canvas></div>
           <div id="peaDivEmpty" class="empty-state" style="display:none;padding:32px 16px">
-            <div class="empty-state-icon">💶</div>
-            <div class="empty-state-text">Aucun dividende enregistré. Utilisez le bouton 💶 d'une position.</div>
+            <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-banknote"></use></svg></div>
+            <div class="empty-state-text">Aucun dividende enregistré. Dépliez une position puis « Dividende ».</div>
           </div>
         </div>
         <div class="card page-block" data-block="journal" data-span="7" data-label="Journal des ventes et dividendes">
@@ -767,9 +778,9 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showSimuTab('simu-patr',this)">📈 Patrimoine</div>
-        <div class="sub-tab" onclick="showSimuTab('simu-immo',this)">🏠 Immobilier</div>
-        <div class="sub-tab" onclick="showSimuTab('simu-av',this)">🛡 Assurance-vie</div>
+        <div class="sub-tab active" onclick="showSimuTab('simu-patr',this)"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Patrimoine</div>
+        <div class="sub-tab" onclick="showSimuTab('simu-immo',this)"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Immobilier</div>
+        <div class="sub-tab" onclick="showSimuTab('simu-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</div>
       </div>
 
       <!-- ── Simulateur patrimonial (§19, §20) ── -->
@@ -867,7 +878,7 @@
       <div id="objectifsList">
         <div class="card">
           <div class="empty-state">
-            <div class="empty-state-icon">🎯</div>
+            <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></div>
             <div class="empty-state-title">Aucun objectif</div>
             <div class="empty-state-text">Définissez un objectif (sécurité financière, apport immobilier, patrimoine cible…) pour suivre sa progression et l'effort d'épargne mensuel nécessaire.</div>
           </div>
@@ -905,8 +916,8 @@
           <p style="font-size:12px;color:var(--text3);margin-bottom:10px">Vos données sont synchronisées automatiquement sur Supabase. Cette sauvegarde JSON locale sert de filet de secours : le fichier contient une empreinte SHA-256 qui permet de détecter toute corruption ou modification à l'import. La clé API n'y figure pas.</p>
           <p id="lastExportInfo" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:14px"></p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn" onclick="exportData()">↓ Exporter (JSON)</button>
-            <button class="btn" onclick="document.getElementById('importFile').click()">↑ Importer un fichier JSON</button>
+            <button class="btn" onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> Exporter (JSON)</button>
+            <button class="btn" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un fichier JSON</button>
             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
           </div>
         </div>
@@ -923,12 +934,12 @@
         <div class="card page-block" data-block="recurrents" data-span="6">
           <div class="card-header"><span class="card-title">Opérations récurrentes</span></div>
           <div id="salaryBadgeWrapSettings" style="margin-bottom:14px"></div>
-          <button class="btn btn-gold" onclick="openRecurrentsModal()">🔁 Gérer les salaires, virements &amp; dépenses récurrents</button>
+          <button class="btn btn-gold" onclick="openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Gérer les salaires, virements &amp; dépenses récurrents</button>
         </div>
         <div class="card page-block" data-block="api" data-span="6">
           <div class="card-header"><span class="card-title">Cours en temps réel (API)</span></div>
           <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Clé API Alpha Vantage utilisée pour actualiser les cours PEA / CTO.</p>
-          <button class="btn" onclick="openApiSettingsModal()">⚙ Paramètres API</button>
+          <button class="btn" onclick="openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Paramètres API</button>
         </div>
       </div>
     </section>
@@ -939,24 +950,54 @@
 
 <!-- ═══════════════════════ MODALS ═══════════════════════ -->
 
+<!-- Modal Détail d'un compte : évolution du solde / de la valeur (js/compte-detail.js) -->
+<div class="modal-overlay" id="modalCompteDetail">
+  <div class="modal modal-wide">
+    <div class="detail-head">
+      <div><div class="modal-title" id="cdTitle" style="margin-bottom:2px"></div><div class="card-sub" id="cdSub" style="margin:0"></div></div>
+      <div class="month-tabs" id="cdPeriodes" style="margin-bottom:0"></div>
+    </div>
+    <div class="mini-stats" id="cdStats" style="margin:16px 0 4px"></div>
+    <div id="cdChartWrap" class="chart-wrap" style="height:280px"><canvas id="chartCompteDetail"></canvas></div>
+    <div id="cdEmpty" class="empty-state" style="display:none;padding:32px 16px">
+      <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-line-chart"></use></svg></div>
+      <div class="empty-state-text">Pas encore de mouvement : la courbe apparaîtra au premier virement, versement ou opération.</div>
+    </div>
+    <p class="form-hint" id="cdNote" style="margin-top:4px"></p>
+    <div class="card-title" style="margin:18px 0 8px">Mouvements</div>
+    <div id="cdMouvements"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="ouvrirPageCompteDetail()"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg> Ouvrir la page</button>
+      <button class="btn btn-gold" onclick="closeModal('modalCompteDetail')">Fermer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Virement entre comptes courants -->
 <div class="modal-overlay" id="modalTransfert">
   <div class="modal">
     <div class="modal-title" id="trModalTitle">Virement entre comptes</div>
-    <input type="hidden" id="trEditId">
+    <input type="hidden" id="trEditId"><input type="hidden" id="trEditRecId">
     <div class="transfer-pair">
       <div class="form-group"><label for="trSource">Depuis</label><select id="trSource" onchange="updateTransfertInfo()"></select></div>
-      <button type="button" class="icon-btn transfer-swap" onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes">⇄</button>
+      <button type="button" class="icon-btn transfer-swap" onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg></button>
       <div class="form-group"><label for="trDest">Vers</label><select id="trDest" onchange="updateTransfertInfo()"></select></div>
     </div>
     <div class="grid-2">
       <div class="form-group"><label for="trMontant">Montant (€)</label><input type="number" id="trMontant" min="0" step="0.01" placeholder="0" oninput="updateTransfertInfo()"></div>
-      <div class="form-group"><label for="trDate">Date</label><input type="date" id="trDate"></div>
+      <div class="form-group"><label for="trDate" id="trDateLabel">Date</label><input type="date" id="trDate" onchange="onTransfertDateChange()"></div>
     </div>
     <div class="form-group"><label for="trLabel">Libellé</label><input type="text" id="trLabel" placeholder="ex: Alimentation compte joint"></div>
+    <div class="repeat-box" id="trRepeatBox">
+      <label class="check-row" id="trRepeatToggle"><input type="checkbox" id="trRepeat" onchange="toggleTransfertRepeat()"> <svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Répéter chaque mois</label>
+      <div class="grid-2" id="trRepeatFields" style="display:none;margin-top:12px">
+        <div class="form-group" style="margin-bottom:0"><label for="trJour">Jour du mois (1-31)</label><input type="number" id="trJour" min="1" max="31" oninput="updateTransfertInfo()"></div>
+        <div class="form-group" style="margin-bottom:0"><label for="trFin">Jusqu'à (vide = sans fin)</label><input type="month" id="trFin" oninput="updateTransfertInfo()"></div>
+      </div>
+    </div>
     <div id="trInfo" class="form-hint"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfert(document.getElementById('trEditId').value)">Supprimer</button>
+      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfertDepuisModale()">Supprimer</button>
       <button class="btn" onclick="closeModal('modalTransfert')">Annuler</button>
       <button class="btn btn-gold" onclick="saveTransfert()">Enregistrer</button>
     </div>
@@ -1062,10 +1103,10 @@
     <div class="form-group">
       <label for="aCategory">Catégorie d'actif</label>
       <select id="aCategory" onchange="toggleActifFields()">
-        <option value="liquide">💧 Liquide — Livret A, LDD, Cash</option>
-        <option value="semiliquide">🔒 Semi-liquide — PEL, Assurance-vie, Crypto</option>
-        <option value="immobilier">🏠 Immobilier</option>
-        <option value="physique">💎 Bien Physique — Montre, Art, Voiture...</option>
+        <option value="liquide">Liquide — Livret A, LDD, Cash</option>
+        <option value="semiliquide">Semi-liquide — PEL, Assurance-vie, Crypto</option>
+        <option value="immobilier">Immobilier</option>
+        <option value="physique">Bien Physique — Montre, Art, Voiture...</option>
       </select>
     </div>
 
@@ -1104,13 +1145,13 @@
       <div class="form-group">
         <label for="aSubtype">Sous-type</label>
         <select id="aSubtype">
-          <option value="montre">⌚ Montre</option>
-          <option value="art">🎨 Œuvre d'art</option>
-          <option value="voiture">🚗 Voiture</option>
-          <option value="moto">🏍 Moto</option>
-          <option value="bijou">💍 Bijou</option>
-          <option value="vin">🍷 Vin / Spiritueux</option>
-          <option value="autre">📦 Autre</option>
+          <option value="montre">Montre</option>
+          <option value="art">Œuvre d'art</option>
+          <option value="voiture">Voiture</option>
+          <option value="moto">Moto</option>
+          <option value="bijou">Bijou</option>
+          <option value="vin">Vin / Spiritueux</option>
+          <option value="autre">Autre</option>
         </select>
       </div>
       <div class="grid-2">
@@ -1135,11 +1176,11 @@
     <div class="form-group">
       <label for="opType">Type d'opération</label>
       <select id="opType">
-        <option value="versement">💰 Versement (ajout)</option>
-        <option value="retrait">💸 Retrait (diminution)</option>
-        <option value="revalorisation">📈 Revalorisation (nouvelle valeur)</option>
-        <option value="taux">📊 Changer le taux</option>
-        <option value="mensuel">🔄 Modifier versement mensuel</option>
+        <option value="versement">Versement (ajout)</option>
+        <option value="retrait">Retrait (diminution)</option>
+        <option value="revalorisation">Revalorisation (nouvelle valeur)</option>
+        <option value="taux">Changer le taux</option>
+        <option value="mensuel">Modifier versement mensuel</option>
       </select>
     </div>
     <div class="form-group"><label id="opMontantLabel" for="opMontant">Montant (€)</label><input type="number" id="opMontant" placeholder="0"></div>
@@ -1217,7 +1258,7 @@
 <!-- Modal Import CSV -->
 <div class="modal-overlay" id="modalImportCsv">
   <div class="modal modal-wide">
-    <div class="modal-title">↑ Importer des opérations (CSV)</div>
+    <div class="modal-title">Importer des opérations (CSV)</div>
     <div class="grid-2">
       <div class="form-group">
         <label for="csvFile">Fichier CSV (export de votre banque)</label>
@@ -1289,7 +1330,7 @@
 <!-- Modal Liste des opérations récurrentes -->
 <div class="modal-overlay" id="modalRecurrents">
   <div class="modal">
-    <div class="modal-title">🔁 Opérations récurrentes</div>
+    <div class="modal-title">Opérations récurrentes</div>
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Salaires, virements reçus, dépenses fixes… Chaque opération est ajoutée au Budget le jour choisi de chaque mois — jamais en avance.</p>
     <div id="recurrentsList"></div>
     <div class="modal-actions">
@@ -1398,7 +1439,7 @@
 <!-- Modal Locataire -->
 <div class="modal-overlay" id="modalLocataire">
   <div class="modal">
-    <div class="modal-title" id="locModalTitle">👤 Entrée / Sortie Locataire</div>
+    <div class="modal-title" id="locModalTitle">Entrée / Sortie Locataire</div>
     <input type="hidden" id="locEditId">
     <div class="form-group"><label for="locBienId">Bien immobilier</label>
       <select id="locBienId"></select>
@@ -1424,26 +1465,26 @@
 <!-- Modal Charge -->
 <div class="modal-overlay" id="modalCharge">
   <div class="modal">
-    <div class="modal-title" id="chargeModalTitle">💰 Ajouter une Charge</div>
+    <div class="modal-title" id="chargeModalTitle">Ajouter une Charge</div>
     <input type="hidden" id="chargeEditId">
     <div class="form-group"><label for="chargeBienId">Bien immobilier</label>
       <select id="chargeBienId"></select>
     </div>
     <div class="form-group"><label for="chargeType">Type de charge</label>
       <select id="chargeType" onchange="updateChargeLabel()">
-        <option value="taxe_fonciere">🏛 Taxe foncière</option>
-        <option value="assurance_pno">🛡 Assurance PNO (propriétaire non occupant)</option>
-        <option value="assurance_loyers">📋 Assurance loyers impayés</option>
-        <option value="eau">💧 Eau</option>
-        <option value="electricite">⚡ Électricité</option>
-        <option value="gaz">🔥 Gaz</option>
-        <option value="internet">📡 Internet / Box</option>
-        <option value="copropriete">🏢 Charges de copropriété</option>
-        <option value="gestion">🔑 Frais d'agence / gestion</option>
-        <option value="entretien">🔧 Entretien / réparations</option>
-        <option value="travaux">🏗 Travaux</option>
-        <option value="comptable">📊 Frais comptable</option>
-        <option value="autre">📦 Autre</option>
+        <option value="taxe_fonciere">Taxe foncière</option>
+        <option value="assurance_pno">Assurance PNO (propriétaire non occupant)</option>
+        <option value="assurance_loyers">Assurance loyers impayés</option>
+        <option value="eau">Eau</option>
+        <option value="electricite">Électricité</option>
+        <option value="gaz">Gaz</option>
+        <option value="internet">Internet / Box</option>
+        <option value="copropriete">Charges de copropriété</option>
+        <option value="gestion">Frais d'agence / gestion</option>
+        <option value="entretien">Entretien / réparations</option>
+        <option value="travaux">Travaux</option>
+        <option value="comptable">Frais comptable</option>
+        <option value="autre">Autre</option>
       </select>
     </div>
     <div class="form-group"><label for="chargeLabel">Libellé précis</label><input type="text" id="chargeLabel" placeholder="ex: Taxe foncière"></div>
@@ -1523,7 +1564,7 @@
     <div class="grid-2">
       <div class="form-group"><label for="ptCours">Cours actuel — optionnel</label><input type="number" id="ptCours" step="0.01" min="0" placeholder="Vide = dernier prix d'achat"></div>
       <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:10px">
-        <button type="button" class="btn btn-blue" style="width:100%" onclick="fetchPeaTitreCoursForm()">🔄 Récupérer le cours (API)</button>
+        <button type="button" class="btn btn-blue" style="width:100%" onclick="fetchPeaTitreCoursForm()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Récupérer le cours (API)</button>
       </div>
     </div>
     <div id="ptCoursMeta" style="font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-top:-8px;margin-bottom:12px"></div>
@@ -1573,7 +1614,7 @@
 <!-- Modal Paramètres API Cours -->
 <div class="modal-overlay" id="modalApiSettings">
   <div class="modal">
-    <div class="modal-title">⚙ Cours en Temps Réel — Paramètres API</div>
+    <div class="modal-title">Cours en Temps Réel — Paramètres API</div>
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Clé API personnelle Alpha Vantage (gratuite sur alphavantage.co). Utilisée uniquement dans ton navigateur, stockée dans le State exporté en JSON. Quota gratuit ≈ 25 requêtes/jour, 5/minute.</p>
     <div class="form-group"><label for="settApiKey">Clé API Alpha Vantage</label><input type="text" id="settApiKey" placeholder="ex: A1B2C3D4E5F6G7H8"></div>
     <div class="form-group"><label for="settCacheTtl">Durée du cache local (minutes)</label><input type="number" id="settCacheTtl" value="15" min="1" placeholder="15"></div>
@@ -1588,35 +1629,36 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129b"></script>
-<script src="js/state.js?v=20261129b"></script>
-<script src="js/utils.js?v=20261129b"></script>
-<script src="js/theme.js?v=20261129b"></script>
-<script src="js/auth.js?v=20261129b"></script>
-<script src="js/nav.js?v=20261129b"></script>
-<script src="js/budget.js?v=20261129b"></script>
-<script src="js/comptes.js?v=20261129b"></script>
-<script src="js/liquidites.js?v=20261129b"></script>
-<script src="js/epargne.js?v=20261129b"></script>
-<script src="js/actifs.js?v=20261129b"></script>
-<script src="js/passifs.js?v=20261129b"></script>
-<script src="js/patrimoine.js?v=20261129b"></script>
-<script src="js/synthese.js?v=20261129b"></script>
-<script src="js/layout.js?v=20261129b"></script>
-<script src="js/pea.js?v=20261129b"></script>
-<script src="js/market-data.js?v=20261129b"></script>
-<script src="js/salaire.js?v=20261129b"></script>
-<script src="js/transferts.js?v=20261129b"></script>
-<script src="js/recurrents-widget.js?v=20261129b"></script>
-<script src="js/immobilier.js?v=20261129b"></script>
-<script src="js/sidebar-accounts.js?v=20261129b"></script>
-<script src="js/render.js?v=20261129b"></script>
-<script src="js/import-export.js?v=20261129b"></script>
-<script src="js/import-csv.js?v=20261129b"></script>
-<script src="js/patrimoine-detail.js?v=20261129b"></script>
-<script src="js/simulations.js?v=20261129b"></script>
-<script src="js/objectifs.js?v=20261129b"></script>
-<script src="js/demo-data.js?v=20261129b"></script>
-<script src="js/main.js?v=20261129b"></script>
+<script src="js/config.js?v=20261129d"></script>
+<script src="js/state.js?v=20261129d"></script>
+<script src="js/utils.js?v=20261129d"></script>
+<script src="js/theme.js?v=20261129d"></script>
+<script src="js/auth.js?v=20261129d"></script>
+<script src="js/nav.js?v=20261129d"></script>
+<script src="js/budget.js?v=20261129d"></script>
+<script src="js/comptes.js?v=20261129d"></script>
+<script src="js/liquidites.js?v=20261129d"></script>
+<script src="js/epargne.js?v=20261129d"></script>
+<script src="js/actifs.js?v=20261129d"></script>
+<script src="js/passifs.js?v=20261129d"></script>
+<script src="js/patrimoine.js?v=20261129d"></script>
+<script src="js/synthese.js?v=20261129d"></script>
+<script src="js/layout.js?v=20261129d"></script>
+<script src="js/pea.js?v=20261129d"></script>
+<script src="js/market-data.js?v=20261129d"></script>
+<script src="js/salaire.js?v=20261129d"></script>
+<script src="js/transferts.js?v=20261129d"></script>
+<script src="js/compte-detail.js?v=20261129d"></script>
+<script src="js/recurrents-widget.js?v=20261129d"></script>
+<script src="js/immobilier.js?v=20261129d"></script>
+<script src="js/sidebar-accounts.js?v=20261129d"></script>
+<script src="js/render.js?v=20261129d"></script>
+<script src="js/import-export.js?v=20261129d"></script>
+<script src="js/import-csv.js?v=20261129d"></script>
+<script src="js/patrimoine-detail.js?v=20261129d"></script>
+<script src="js/simulations.js?v=20261129d"></script>
+<script src="js/objectifs.js?v=20261129d"></script>
+<script src="js/demo-data.js?v=20261129d"></script>
+<script src="js/main.js?v=20261129d"></script>
 </body>
 </html>

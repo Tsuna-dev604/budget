@@ -69,7 +69,7 @@ async function fetchPeaTitreCours(id) {
     notify(`Cours ${t.nom} mis à jour : ${fmt(price)}`);
     renderAll();
   } catch (e) {
-    if (e.message==='no_api_key') notify('Aucune clé API configurée (⚙ Cours API) — mets à jour le cours manuellement',true);
+    if (e.message==='no_api_key') notify('Aucune clé API configurée (Outils › Clé API des cours) — mets à jour le cours manuellement',true);
     else if (e.message==='quota') notify('Quota API atteint — mets à jour le cours manuellement en attendant',true);
     else if (e.message==='not_found') notify(`Ticker « ${t.ticker} » introuvable chez Alpha Vantage (format attendu : DCAM.PAR) — saisis le cours manuellement`,true);
     else notify(`Échec de récupération du cours (${e.message}) — mets-le à jour manuellement`,true);
@@ -84,7 +84,7 @@ async function fetchPeaTitreCoursForm() {
     document.getElementById('ptCoursMeta').textContent = `Cours récupéré : ${fmt(price)} (${cached?'cache':'Alpha Vantage'}) à l'instant`;
     notify('Cours récupéré, pense à Enregistrer');
   } catch (e) {
-    if (e.message==='no_api_key') notify('Aucune clé API configurée — clique sur ⚙ Cours API, ou saisis le cours manuellement ci-dessous',true);
+    if (e.message==='no_api_key') notify('Aucune clé API configurée — ouvre Outils › Clé API des cours, ou saisis le cours manuellement ci-dessous',true);
     else if (e.message==='quota') notify('Quota API atteint — saisis le cours manuellement',true);
     else if (e.message==='not_found') notify(`Ticker « ${ticker} » introuvable chez Alpha Vantage (format attendu : DCAM.PAR) — saisis le cours manuellement`,true);
     else notify(`Échec API (${e.message}) — saisis le cours manuellement`,true);
@@ -94,7 +94,7 @@ async function fetchPeaTitreCoursForm() {
 async function refreshAllPeaCours() {
   const titresAvecTicker = state.peaTitres.filter(t=>t.ticker);
   if (!titresAvecTicker.length) { notify('Aucune ligne avec ticker renseigné',true); return; }
-  if (!state.settings?.apiKeyAlpha) { notify('Configure une clé API (⚙ Cours API) pour actualiser automatiquement',true); return; }
+  if (!state.settings?.apiKeyAlpha) { notify('Configure une clé API (Outils › Clé API des cours) pour actualiser automatiquement',true); return; }
   notify(`Actualisation de ${titresAvecTicker.length} ligne(s)…`);
   for (let i=0; i<titresAvecTicker.length; i++) {
     const t = titresAvecTicker[i];

@@ -17,21 +17,21 @@ function getSidebarAccountGroups() {
   const peaSansCompte = (state.peaTitres||[]).filter(t=>!(state.peaComptes||[]).some(c=>c.id===t.compteId))
     .reduce((s,t)=>s + peaQte(t)*peaCoursActuel(t), 0);
   const groups = [
-    {key:'comptes', label:'Comptes courants', icon:'🏦', add:'compte',
+    {key:'comptes', label:'Comptes courants', icon:'bank', add:'compte',
       items: state.comptes.map(c=>({kind:'compte', id:c.id, label:c.label, value:getSoldeCompte(c.id),
         sub: compteHorsBudget(c) ? 'hors budget' : ''}))},
-    {key:'epargne', label:'Épargne', icon:'🐷', add:'epargne',
+    {key:'epargne', label:'Épargne', icon:'coins', add:'epargne',
       items: [...actifs('liquide'), ...actifs('semiliquide')].map(a=>({kind:'actif', id:a.id, label:a.label, value:a.valeur||0}))},
-    {key:'invest', label:'Investissements', icon:'📈', add:'pea',
+    {key:'invest', label:'Investissements', icon:'trending-up', add:'pea',
       items: (state.peaComptes||[]).map(c=>({kind:'pea', id:c.id, label:c.nom, value:peaValeur(c.id), sub:c.type||''}))
         .concat(peaSansCompte ? [{kind:'pea', id:'', label:'Positions sans compte', value:peaSansCompte}] : [])},
-    {key:'immo', label:'Immobilier', icon:'🏠', add:'immo',
+    {key:'immo', label:'Immobilier', icon:'home', add:'immo',
       items: actifs('immobilier').map(a=>a._immoRef
         ? {kind:'bien', id:a._immoRef, label:a.label, value:a.valeur||0}
         : {kind:'actif', id:a.id, label:a.label, value:a.valeur||0})},
-    {key:'biens', label:'Biens physiques', icon:'💎', add:'physique',
+    {key:'biens', label:'Biens physiques', icon:'gem', add:'physique',
       items: actifs('physique').map(a=>({kind:'actif', id:a.id, label:a.label, value:a.valeur||0}))},
-    {key:'dettes', label:'Dettes', icon:'📉', add:'passif',
+    {key:'dettes', label:'Dettes', icon:'trending-down', add:'passif',
       items: state.passifs.map(p=>({kind:'passif', id:p.id, label:p.label, value:-(p.crd||0)}))},
   ];
   groups.forEach(g=>{ g.total = g.items.reduce((s,i)=>s+i.value, 0); });
@@ -54,7 +54,7 @@ function renderSidebarAccounts() {
   const groups = getSidebarAccountGroups();
   if (!groups.length) {
     el.innerHTML = `<div class="sacc-head"><span>Comptes</span></div>
-      <button type="button" class="sacc-empty" data-add="compte">＋ Ajouter un premier compte</button>`;
+      <button type="button" class="sacc-empty" data-add="compte">${ic('plus')} Ajouter un premier compte</button>`;
     return;
   }
   const closed = sidebarAccClosed();
@@ -67,10 +67,10 @@ function renderSidebarAccounts() {
       return `<div class="sacc-group${open?' open':''}">
         <div class="sacc-group-row">
           <button type="button" class="sacc-group-toggle" data-toggle="${g.key}" aria-expanded="${open}">
-            <span class="sacc-chevron"></span><span class="sacc-icon">${g.icon}</span>
+            <span class="sacc-chevron"></span><span class="sacc-icon">${ic(g.icon)}</span>
             <span class="sacc-label">${esc(g.label)}</span>${money(g.total)}
           </button>
-          <button type="button" class="sacc-add" data-add="${g.add}" title="Ajouter : ${esc(g.label.toLowerCase())}">＋</button>
+          <button type="button" class="sacc-add" data-add="${g.add}" title="Ajouter : ${esc(g.label.toLowerCase())}">${ic('plus')}</button>
         </div>
         ${open ? `<div class="sacc-items">${g.items.map(i=>`
           <button type="button" class="sacc-item" data-kind="${i.kind}" data-id="${esc(i.id)}" title="${esc(i.label)} — ${esc(fmt(i.value))}">
@@ -88,6 +88,8 @@ document.addEventListener('click', e=>{
   if (!t) return;
   if (t.dataset.toggle) toggleSidebarAccGroup(t.dataset.toggle);
   else if (t.dataset.add) addSidebarAccount(t.dataset.add);
+  // Compte courant ou actif (livret, assurance-vie…) : courbe d'évolution ; les autres ouvrent leur page.
+  else if ((t.dataset.kind==='compte' || t.dataset.kind==='actif') && t.dataset.id) openCompteDetail(t.dataset.kind, t.dataset.id);
   else goToSidebarAccount(t.dataset.kind, t.dataset.id);
 });
 

@@ -92,6 +92,31 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── Icônes d'interface (sprite SVG de index.html, ic() en JS) ── */
+.ic{display:inline-block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex-shrink:0}
+.ic-warn{color:#f59e0b}
+.ic-danger{color:var(--red)}
+.ic-info{color:var(--blue)}
+.ic-muted{color:var(--text3)}
+.nav-icon{display:flex;align-items:center;justify-content:center}
+.nav-icon .ic,#themeIcon .ic{width:18px;height:18px;stroke-width:1.8}
+#themeIcon{display:flex;width:20px;justify-content:center}
+.logo-mark .ic{width:18px;height:18px;vertical-align:middle}
+.btn .ic{width:13px;height:13px;margin-right:6px;vertical-align:-2px}
+.icon-btn .ic{width:13px;height:13px;vertical-align:-2px}
+.icon-btn{line-height:1}
+.mobile-menu-btn .ic{width:18px;height:18px;vertical-align:middle}
+.card-title .ic,.sub-tab .ic{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+.immo-prop-title .ic{width:16px;height:16px;margin-right:2px}
+.empty-state-icon .ic{width:30px;height:30px;stroke-width:1.5}
+.sacc-icon{display:flex;color:var(--text3)}
+.sacc-icon .ic{width:14px;height:14px}
+.sacc-add .ic,.sacc-empty .ic{width:12px;height:12px}
+.layout-handle .ic{width:14px;height:14px}
+.layout-remove .ic{width:11px;height:11px}
+.layout-menu-list button .ic{width:13px;height:13px;margin-right:6px;vertical-align:-2px}
+.table-banner .ic,.rec-item .ic{width:12px;height:12px}
 html{background:var(--bg)}
 body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;transition:background .15s ease,color .15s ease}
 
@@ -146,6 +171,20 @@ html.sidebar-collapsed .theme-toggle:hover::after{opacity:1}
 .theme-toggle:hover{border-color:var(--gold);color:var(--gold)}
 html.sidebar-collapsed .theme-toggle{justify-content:center}
 html.sidebar-collapsed .theme-toggle .nav-label{display:none}
+
+/* Compte connecté + bouton « masquer les montants » (bas de la barre latérale) */
+.sidebar-user{display:flex;align-items:center;gap:8px;padding:6px 4px 2px 10px;min-width:0}
+.sidebar-user-icon{display:flex;color:var(--text3)}
+.sidebar-user-icon .ic{width:15px;height:15px}
+.sidebar-user-email{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);font-size:11px;color:var(--text3)}
+.privacy-btn{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.privacy-btn:hover{border-color:var(--gold);color:var(--gold)}
+.privacy-btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--gold);color:var(--gold)}
+.privacy-btn .ic{width:15px;height:15px}
+html.sidebar-collapsed .sidebar-user{justify-content:center;padding:6px 0 2px}
+html.sidebar-collapsed .sidebar-user-icon,html.sidebar-collapsed .sidebar-user-email{display:none}
+/* Montants masqués : les graphiques restent lisibles en forme, leurs axes sont masqués par fmt() */
+.amounts-hidden .sacc-amount,.amounts-hidden .card-value{letter-spacing:.06em}
 
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:110}
 .sidebar-overlay.show{display:block}
@@ -402,7 +441,7 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .month-tabs-scroll{flex-wrap:nowrap;overflow-x:auto;margin-bottom:0;flex:1;min-width:0;scrollbar-width:thin;padding-bottom:2px}
 .month-tabs-scroll .month-tab{flex-shrink:0}
 .search-wrap{position:relative;flex:1 1 220px;min-width:160px;max-width:340px}
-.search-wrap>span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.search-wrap>.ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);width:14px;height:14px;pointer-events:none}
 .search-wrap input{padding:7px 12px 7px 30px;font-size:12px}
 .table-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 -24px 8px;border-bottom:1px solid var(--border2);font-family:var(--font-mono);font-size:12px}
 .table-banner-muted{background:var(--bg4)}
@@ -412,7 +451,17 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .mini-stat-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
 .mini-stat-val{font-family:var(--font-mono);font-size:15px;font-weight:500;margin-top:2px}
 
+/* ── Détail d'un compte (modale) ── */
+.link-btn{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;text-align:left}
+.link-btn:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+
 /* ── Formulaires ── */
+.check-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-family:var(--font-body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--text)}
+.check-row input{width:auto}
+.check-row .ic{width:14px;height:14px;color:var(--gold)}
+.repeat-box{border:1px solid var(--border2);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.repeat-box.on{border-color:var(--gold);background:var(--accent-faint)}
 .form-hint{font-size:12px;color:var(--text3);line-height:1.6}
 .transfer-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
 .transfer-swap{margin-bottom:16px;height:40px;width:40px;font-size:15px}
@@ -469,6 +518,8 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   html.sidebar-collapsed .sidebar-top{flex-direction:row;justify-content:flex-start;gap:8px;padding:18px 14px}
   html.sidebar-collapsed .sidebar-logo{flex:1;justify-content:flex-start}
   html.sidebar-collapsed .sidebar .nav-item{justify-content:flex-start}
+  html.sidebar-collapsed .sidebar-user{justify-content:flex-start;padding:6px 4px 2px 10px}
+  html.sidebar-collapsed .sidebar-user-icon,html.sidebar-collapsed .sidebar-user-email{display:flex}
 
   .mobile-topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:90}
   .mobile-menu-btn{background:transparent;border:1px solid var(--border2);color:var(--text);width:36px;height:36px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0}

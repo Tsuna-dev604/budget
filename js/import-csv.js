@@ -309,7 +309,7 @@ function csvRulesRender() {
       <div><span style="font-family:var(--font-mono);font-size:12px;color:var(--text)">contient « ${esc(r.motif)} »</span>
         <span style="color:var(--text3);margin:0 8px">→</span>${esc(r.categ)}
         <span class="badge ${r.type==='revenu'?'badge-green':'badge-red'}" style="margin-left:8px">${r.type==='revenu'?'Revenu':'Dépense'}</span></div>
-      <button class="icon-btn del" onclick="csvDeleteRule('${r.id}')">✕</button>
+      <button class="icon-btn del" onclick="csvDeleteRule('${r.id}')">${ic('x')}</button>
     </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:6px 0">Aucune règle. Exemple : « CARREFOUR » → Alimentation.</div>';
 }
 function csvAddRule() {

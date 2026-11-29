@@ -4,7 +4,7 @@
 function openLocataireModal(id) {
   populateBienSelects();
   const l = id ? state.locataires.find(x=>x.id===id) : null;
-  document.getElementById('locModalTitle').textContent = l ? '👤 Modifier le locataire' : '👤 Entrée / Sortie Locataire';
+  document.getElementById('locModalTitle').textContent = l ? 'Modifier le locataire' : 'Entrée / sortie de locataire';
   document.getElementById('locEditId').value = l ? l.id : '';
   if (l) document.getElementById('locBienId').value = l.bienId;
   document.getElementById('locNom').value = l ? l.nom : '';
@@ -19,7 +19,7 @@ function openLocataireModal(id) {
 function openChargeModal(id) {
   populateBienSelects();
   const c = id ? state.charges.find(x=>x.id===id) : null;
-  document.getElementById('chargeModalTitle').textContent = c ? '💰 Modifier la charge' : '💰 Ajouter une Charge';
+  document.getElementById('chargeModalTitle').textContent = c ? 'Modifier la charge' : 'Ajouter une charge';
   document.getElementById('chargeEditId').value = c ? c.id : '';
   if (c) {
     document.getElementById('chargeBienId').value = c.bienId;
@@ -191,7 +191,7 @@ function majLoyerDepuisLocataires(bienId) {
 // ═══════════════════════════════════════
 //  IMMOBILIER — CHARGES
 // ═══════════════════════════════════════
-const CHARGE_ICONS = {taxe_fonciere:'🏛',assurance_pno:'🛡',assurance_loyers:'📋',eau:'💧',electricite:'⚡',gaz:'🔥',internet:'📡',copropriete:'🏢',gestion:'🔑',entretien:'🔧',travaux:'🏗',comptable:'📊',autre:'📦'};
+const CHARGE_ICONS = {taxe_fonciere:'landmark',assurance_pno:'shield',assurance_loyers:'file-text',eau:'droplet',electricite:'zap',gaz:'flame',internet:'wifi',copropriete:'building',gestion:'key',entretien:'wrench',travaux:'hammer',comptable:'bar-chart',autre:'package'}; // icônes du sprite (index.html)
 function updateChargeLabel() {
   const t = document.getElementById('chargeType').value;
   const labels = {taxe_fonciere:'Taxe foncière '+currentYear(),assurance_pno:'Assurance PNO',assurance_loyers:'GLI / Assurance loyers impayés',eau:'Eau & assainissement',electricite:'Electricité parties communes',gaz:'Gaz',internet:'Box Internet',copropriete:'Charges copropriété',gestion:'Commission agence',entretien:'Entretien chaudière',travaux:'Travaux rénovation',comptable:'Frais expert-comptable',autre:'Autre charge'};
@@ -299,14 +299,14 @@ function renderImmoBiensList() {
     return `<div class="immo-card" data-acc="bien:${b.id}">
       <div class="immo-card-header">
         <div>
-          <div class="immo-prop-title">🏠 ${esc(b.label)}</div>
-          ${b.adresse?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">📍 ${esc(b.adresse)}</div>`:''}
+          <div class="immo-prop-title">${ic('home')} ${esc(b.label)}</div>
+          ${b.adresse?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">${ic('map-pin')} ${esc(b.adresse)}</div>`:''}
         </div>
         <div style="display:flex;gap:6px">
           <span class="badge badge-gray">${getFiscalLabel(b.fiscal)}</span>
           <span class="badge ${locActifs.length?'badge-green':'badge-red'}">${locActifs.length?'Loué':'Vacant'}</span>
-          <button class="icon-btn" onclick="openEditImmoBien('${b.id}')">✎</button>
-          <button class="icon-btn del" onclick="deleteImmoBien('${b.id}')">✕</button>
+          <button class="icon-btn" onclick="openEditImmoBien('${b.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteImmoBien('${b.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       <div class="immo-metrics">
@@ -342,8 +342,8 @@ function renderLocatairesTable() {
         <td>${fmt(l.caution)}</td>
         <td><span class="badge ${locataireEnPlace(l)?'badge-green':'badge-gray'}">${locataireEnPlace(l)?'Actif':'Parti'}</span></td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openLocataireModal('${l.id}')" title="Modifier (date de sortie…)">✎</button>
-          <button class="icon-btn del" onclick="deleteLocataire('${l.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openLocataireModal('${l.id}')" title="Modifier (date de sortie…)">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteLocataire('${l.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Aucun locataire enregistré</td></tr>';
@@ -358,14 +358,14 @@ function renderChargesTable() {
   tbody.innerHTML = state.charges.length
     ? [...state.charges].sort((a,b)=>a.bienId.localeCompare(b.bienId)).map(c=>`<tr>
         <td class="highlight">${esc(bienMap[c.bienId]||'—')}</td>
-        <td>${CHARGE_ICONS[c.type]||'📦'} ${esc(c.label)}</td>
+        <td>${ic(CHARGE_ICONS[c.type]||'package')} ${esc(c.label)}</td>
         <td class="red">${fmt(c.montant)}</td>
         <td><span class="badge badge-gray">${esc(freqLabel[c.freq]||c.freq)}</span></td>
         <td class="gold">${fmt(c.montant*(freqMens[c.freq]||0))}/m</td>
         <td style="color:var(--text3)">${esc(c.date||'—')}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openChargeModal('${c.id}')" title="Modifier">✎</button>
-          <button class="icon-btn del" onclick="deleteCharge('${c.id}')" title="Supprimer">✕</button>
+          <button class="icon-btn" onclick="openChargeModal('${c.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" onclick="deleteCharge('${c.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Aucune charge enregistrée</td></tr>';
@@ -417,7 +417,7 @@ function renderRendement() {
     const roiColor = roiAnnuel>=0?'var(--green)':'var(--red)';
     return `<div class="card" style="margin-bottom:20px">
       <div class="card-header">
-        <span style="font-family:var(--font-display);font-size:18px;color:var(--gold)">📊 ${esc(b.label)}</span>
+        <span style="font-family:var(--font-display);font-size:18px;color:var(--gold)">${ic('bar-chart')} ${esc(b.label)}</span>
         <span class="badge badge-gray">${getFiscalLabel(b.fiscal)}</span>
       </div>
 
@@ -457,7 +457,7 @@ function renderRendement() {
           ${credit.moisRestants!==null?`
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Durée restante estimée</span><span style="font-family:var(--font-mono)">${Math.floor(credit.moisRestants/12)} ans ${credit.moisRestants%12} mois</span></div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Coût total restant</span><span style="font-family:var(--font-mono);color:var(--red)">${fmt(credit.coutTotalRestant)}</span></div>
-          `:`<div style="margin-top:6px;font-size:11px;color:var(--red)">⚠ La mensualité ne couvre pas les intérêts au taux renseigné : le capital ne diminue pas.</div>`}
+          `:`<div style="margin-top:6px;font-size:11px;color:var(--red)">${ic('alert')} La mensualité ne couvre pas les intérêts au taux renseigné : le capital ne diminue pas.</div>`}
         </div>`:''}
         <div>
           <div class="card-title" style="margin-bottom:8px">Charges annuelles détail</div>
@@ -465,7 +465,7 @@ function renderRendement() {
             state.charges.filter(c=>c.bienId===b.id).map(c=>{
               const freqMens={mensuel:1,trimestriel:1/3,annuel:1/12,ponctuel:0};
               const annuel = c.montant*(freqMens[c.freq]||0)*12;
-              return `<div class="alloc-row"><span style="color:var(--text3);font-size:12px">${CHARGE_ICONS[c.type]||'📦'} ${esc(c.label)}</span><span style="font-family:var(--font-mono);color:var(--red)">−${fmt(annuel)}/an</span></div>`;
+              return `<div class="alloc-row"><span style="color:var(--text3);font-size:12px">${ic(CHARGE_ICONS[c.type]||'package')} ${esc(c.label)}</span><span style="font-family:var(--font-mono);color:var(--red)">−${fmt(annuel)}/an</span></div>`;
             }).join('')+`<div class="alloc-row" style="border-top:1px solid var(--border2);margin-top:4px;padding-top:8px"><span style="font-weight:500">Total charges annuelles</span><span style="font-family:var(--font-mono);color:var(--red)">−${fmt(chargesM*12)}</span></div>`
             :'<div style="color:var(--text3);font-size:12px;padding:8px">Aucune charge enregistrée pour ce bien.</div>'
           }
