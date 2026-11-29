@@ -25,7 +25,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261127d">
+<link rel="stylesheet" href="css/style.css?v=20261129a">
 </head>
 <body>
 
@@ -151,10 +151,10 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Évolution du Patrimoine</span>
           <div class="month-tabs" style="margin-bottom:0" id="periodeButtons">
-            <div class="month-tab periode-btn active" data-periode="1m" onclick="selectPeriode('1m')">1 mois</div>
+            <div class="month-tab periode-btn" data-periode="1m" onclick="selectPeriode('1m')">1 mois</div>
             <div class="month-tab periode-btn" data-periode="3m" onclick="selectPeriode('3m')">3 mois</div>
             <div class="month-tab periode-btn" data-periode="6m" onclick="selectPeriode('6m')">6 mois</div>
-            <div class="month-tab periode-btn" data-periode="1a" onclick="selectPeriode('1a')">1 an</div>
+            <div class="month-tab periode-btn active" data-periode="1a" onclick="selectPeriode('1a')">1 an</div>
             <div class="month-tab periode-btn" data-periode="3a" onclick="selectPeriode('3a')">3 ans</div>
             <div class="month-tab periode-btn" data-periode="5a" onclick="selectPeriode('5a')">5 ans</div>
             <div class="month-tab periode-btn" data-periode="tout" onclick="selectPeriode('tout')">Tout</div>
@@ -872,8 +872,10 @@
           <label for="aFiscal">Régime fiscal</label>
           <select id="aFiscal">
             <option value="exonere">Exonéré (Livret A, LDD)</option>
-            <option value="ps">PS 17,2% (PEL>12 ans, PEA>5 ans)</option>
-            <option value="flat">Flat Tax 30% (CTO, PEL récent)</option>
+            <option value="ps">PS 17,2 % (assurance-vie, PEL/CEL anciens)</option>
+            <option value="flat">PFU 30 % (assurance-vie, PEL récent)</option>
+            <option value="ps186">PS 18,6 % (PEA &gt; 5 ans)</option>
+            <option value="flat314">PFU 31,4 % (CTO, compte à terme, livret fiscalisé)</option>
           </select>
         </div>
       </div>
@@ -944,7 +946,7 @@
       <div class="form-group"><label for="pTaux">Taux nominal (%)</label><input type="number" id="pTaux" step="0.01" placeholder="ex: 1.35"></div>
       <div class="form-group"><label for="pEcheance">Date d'échéance</label><input type="date" id="pEcheance"></div>
     </div>
-    <div class="form-group"><label for="pJour">Jour de prélèvement (1-28)</label><input type="number" id="pJour" min="1" max="28" value="1"></div>
+    <div class="form-group"><label for="pJour">Jour de prélèvement (1-31)</label><input type="number" id="pJour" min="1" max="31" value="1"></div>
     <div class="modal-actions">
       <button class="btn btn-danger" onclick="deletePassif(document.getElementById('pEditId').value)" id="pDeleteBtn" style="display:none">Supprimer</button>
       <button class="btn" onclick="closeModal('modalPassif')">Annuler</button>
@@ -1172,7 +1174,8 @@
 <!-- Modal Locataire -->
 <div class="modal-overlay" id="modalLocataire">
   <div class="modal">
-    <div class="modal-title">👤 Entrée / Sortie Locataire</div>
+    <div class="modal-title" id="locModalTitle">👤 Entrée / Sortie Locataire</div>
+    <input type="hidden" id="locEditId">
     <div class="form-group"><label for="locBienId">Bien immobilier</label>
       <select id="locBienId"></select>
     </div>
@@ -1187,6 +1190,7 @@
     </div>
     <div class="form-group"><label for="locNotes">Notes</label><textarea id="locNotes" rows="2" placeholder="État des lieux, remarques..."></textarea></div>
     <div class="modal-actions">
+      <button class="btn btn-danger" id="locDeleteBtn" style="display:none;margin-right:auto" onclick="deleteLocataire(document.getElementById('locEditId').value)">Supprimer</button>
       <button class="btn" onclick="closeModal('modalLocataire')">Annuler</button>
       <button class="btn btn-gold" onclick="saveLocataire()">Enregistrer</button>
     </div>
@@ -1196,7 +1200,8 @@
 <!-- Modal Charge -->
 <div class="modal-overlay" id="modalCharge">
   <div class="modal">
-    <div class="modal-title">💰 Ajouter une Charge</div>
+    <div class="modal-title" id="chargeModalTitle">💰 Ajouter une Charge</div>
+    <input type="hidden" id="chargeEditId">
     <div class="form-group"><label for="chargeBienId">Bien immobilier</label>
       <select id="chargeBienId"></select>
     </div>
@@ -1217,7 +1222,7 @@
         <option value="autre">📦 Autre</option>
       </select>
     </div>
-    <div class="form-group"><label for="chargeLabel">Libellé précis</label><input type="text" id="chargeLabel" placeholder="ex: Taxe foncière 2024"></div>
+    <div class="form-group"><label for="chargeLabel">Libellé précis</label><input type="text" id="chargeLabel" placeholder="ex: Taxe foncière"></div>
     <div class="grid-2">
       <div class="form-group"><label for="chargeMontant">Montant (€)</label><input type="number" id="chargeMontant" placeholder="0"></div>
       <div class="form-group"><label for="chargeFreq">Fréquence</label>
@@ -1231,6 +1236,7 @@
     </div>
     <div class="form-group"><label for="chargeDate">Date / Année de référence</label><input type="date" id="chargeDate"></div>
     <div class="modal-actions">
+      <button class="btn btn-danger" id="chargeDeleteBtn" style="display:none;margin-right:auto" onclick="deleteCharge(document.getElementById('chargeEditId').value)">Supprimer</button>
       <button class="btn" onclick="closeModal('modalCharge')">Annuler</button>
       <button class="btn btn-gold" onclick="saveCharge()">Enregistrer</button>
     </div>
@@ -1358,33 +1364,33 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261127d"></script>
-<script src="js/state.js?v=20261127d"></script>
-<script src="js/utils.js?v=20261127d"></script>
-<script src="js/theme.js?v=20261127d"></script>
-<script src="js/auth.js?v=20261127d"></script>
-<script src="js/nav.js?v=20261127d"></script>
-<script src="js/budget.js?v=20261127d"></script>
-<script src="js/comptes.js?v=20261127d"></script>
-<script src="js/liquidites.js?v=20261127d"></script>
-<script src="js/epargne.js?v=20261127d"></script>
-<script src="js/actifs.js?v=20261127d"></script>
-<script src="js/passifs.js?v=20261127d"></script>
-<script src="js/patrimoine.js?v=20261127d"></script>
-<script src="js/synthese.js?v=20261127d"></script>
-<script src="js/synthese-layout.js?v=20261127d"></script>
-<script src="js/pea.js?v=20261127d"></script>
-<script src="js/market-data.js?v=20261127d"></script>
-<script src="js/salaire.js?v=20261127d"></script>
-<script src="js/immobilier.js?v=20261127d"></script>
-<script src="js/sidebar-accounts.js?v=20261127d"></script>
-<script src="js/render.js?v=20261127d"></script>
-<script src="js/import-export.js?v=20261127d"></script>
-<script src="js/import-csv.js?v=20261127d"></script>
-<script src="js/patrimoine-detail.js?v=20261127d"></script>
-<script src="js/simulations.js?v=20261127d"></script>
-<script src="js/objectifs.js?v=20261127d"></script>
-<script src="js/demo-data.js?v=20261127d"></script>
-<script src="js/main.js?v=20261127d"></script>
+<script src="js/config.js?v=20261129a"></script>
+<script src="js/state.js?v=20261129a"></script>
+<script src="js/utils.js?v=20261129a"></script>
+<script src="js/theme.js?v=20261129a"></script>
+<script src="js/auth.js?v=20261129a"></script>
+<script src="js/nav.js?v=20261129a"></script>
+<script src="js/budget.js?v=20261129a"></script>
+<script src="js/comptes.js?v=20261129a"></script>
+<script src="js/liquidites.js?v=20261129a"></script>
+<script src="js/epargne.js?v=20261129a"></script>
+<script src="js/actifs.js?v=20261129a"></script>
+<script src="js/passifs.js?v=20261129a"></script>
+<script src="js/patrimoine.js?v=20261129a"></script>
+<script src="js/synthese.js?v=20261129a"></script>
+<script src="js/synthese-layout.js?v=20261129a"></script>
+<script src="js/pea.js?v=20261129a"></script>
+<script src="js/market-data.js?v=20261129a"></script>
+<script src="js/salaire.js?v=20261129a"></script>
+<script src="js/immobilier.js?v=20261129a"></script>
+<script src="js/sidebar-accounts.js?v=20261129a"></script>
+<script src="js/render.js?v=20261129a"></script>
+<script src="js/import-export.js?v=20261129a"></script>
+<script src="js/import-csv.js?v=20261129a"></script>
+<script src="js/patrimoine-detail.js?v=20261129a"></script>
+<script src="js/simulations.js?v=20261129a"></script>
+<script src="js/objectifs.js?v=20261129a"></script>
+<script src="js/demo-data.js?v=20261129a"></script>
+<script src="js/main.js?v=20261129a"></script>
 </body>
 </html>

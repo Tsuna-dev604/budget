@@ -30,7 +30,7 @@ function savePassif() {
   const mensualite = parseFloat(document.getElementById('pMensualite').value)||0;
   const taux       = parseFloat(document.getElementById('pTaux').value)||0;
   const echeance   = document.getElementById('pEcheance').value;
-  const jour       = Math.min(28, Math.max(1, parseInt(document.getElementById('pJour').value)||1));
+  const jour       = clampJourMois(document.getElementById('pJour').value); // 29-31 : dernier jour des mois courts
   if (!label||crd<=0){notify('Champs invalides',true);return;}
   if (editId) {
     const idx = state.passifs.findIndex(x=>x.id===editId);
@@ -102,8 +102,7 @@ function syncAmortissementCredits() {
   let changed = false;
   state.passifs.forEach(p=>{
     if (!(p.mensualite>0) || !(p.crd>0)) return;
-    const jour = Math.min(Math.max(p.jour||1,1),28);
-    const dateDuMois = ym => `${ym}-${pad2(Math.min(jour, daysInMonth(ym)))}`;
+    const dateDuMois = ym => dateEcheance(ym, p.jour||1); // même règle que les récurrents (1-31)
     if (!p.lastAmortYm) {
       p.lastAmortYm = dateDuMois(nowYm) <= now ? nowYm : prevYm(nowYm);
       changed = true;

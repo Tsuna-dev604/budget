@@ -28,7 +28,7 @@ function openAddActif() {
 }
 function openEditActif(id) {
   const a = state.actifs.find(x=>x.id===id);
-  if (!a) return;
+  if (!a || refuserMiroirImmo(a)) return;
   document.getElementById('actifModalTitle').textContent = 'Modifier l\'actif';
   document.getElementById('aEditId').value = id;
   document.getElementById('aCategory').value  = a.category||'liquide';
@@ -98,6 +98,7 @@ function saveActif() {
   renderAll();
 }
 function deleteActif(id) {
+  if (refuserMiroirImmo(state.actifs.find(a=>a.id===id))) return;
   if (!confirm('Supprimer cet actif ?')) return;
   state.actifs = state.actifs.filter(a=>a.id!==id);
   renderAll();
@@ -107,8 +108,9 @@ function deleteActif(id) {
 //  ACTIFS — OPÉRATION RAPIDE
 // ═══════════════════════════════════════
 function openActifOp(id) {
-  opActifId = id;
   const a = state.actifs.find(x=>x.id===id);
+  if (refuserMiroirImmo(a)) return;
+  opActifId = id;
   document.getElementById('opActifLabel').textContent = a?a.label:'';
   document.getElementById('opMontant').value = '';
   document.getElementById('opDate').value = today();
@@ -131,6 +133,8 @@ function applyActifOp() {
   const v = parseFloat(document.getElementById('opMontant').value)||0;
   if (!v){notify('Valeur requise',true);return;}
   const dateOp = document.getElementById('opDate').value || today();
+  if (dateOp > today()) { notify('Date dans le futur : saisissez le mouvement à sa date', true); return; }
+  const avantOp = a.valeur||0;
   switch(t) {
     case 'versement':    a.valeur = (a.valeur||0)+v; break;
     case 'retrait':      a.valeur = Math.max(0,(a.valeur||0)-v); break;
@@ -138,19 +142,44 @@ function applyActifOp() {
     case 'taux':         a.taux = v; break;
     case 'mensuel':      a.mensuel = v; break;
   }
-  // Enregistre un point d'historique pour versement/retrait/revalorisation
-  if (['versement','retrait','revalorisation'].includes(t)) {
-    recordPrice(a.id, a.valeur, dateOp);
+  if (t==='versement' || t==='retrait') {
+    // Un mouvement daté dans le passé décale aussi les points d'historique postérieurs : enregistrer la
+    // valeur ACTUELLE à la date passée faussait l'historique (le livret semblait déjà plein à cette date).
+    const delta = a.valeur - avantOp;
+    if (dateOp < today()) decalerHistorique(a.id, delta, dateOp);
+    recordPrice(a.id, a.valeur, today());
+  } else if (t==='revalorisation') {
+    recordPrice(a.id, a.valeur, today()); // une revalorisation constate la valeur du jour
   }
   closeModal('modalActifOp');
   notify('Opération appliquée');
   renderAll();
 }
 
+// Répercute un versement/retrait daté du passé sur l'historique de l'actif : chaque point à partir de
+// `date` est décalé de `delta`, et un point est créé à `date` si une valeur antérieure est connue.
+function decalerHistorique(actifId, delta, date) {
+  const pts = (state.priceHistory||[]).filter(p=>p.id===actifId).sort((x,y)=>x.date.localeCompare(y.date));
+  const avant = pts.filter(p=>p.date<date).pop();
+  pts.filter(p=>p.date>=date).forEach(p=>{ p.valeur = Math.max(0, p.valeur+delta); });
+  if (avant && !pts.some(p=>p.date===date)) recordPrice(actifId, Math.max(0, avant.valeur+delta), date);
+}
+
 // ═══════════════════════════════════════
 //  ACTIFS — RENDER
 // ═══════════════════════════════════════
+// Un bien géré dans Immobilier n'apparaît ici qu'en miroir : on le modifie depuis sa page, sinon
+// sa valeur dans le patrimoine net divergerait de celle de la page Immobilier.
+const estMiroirImmo = a => !!(a && a._immoRef);
+function refuserMiroirImmo(a) {
+  if (!estMiroirImmo(a)) return false;
+  notify('Ce bien se modifie depuis la page Immobilier', true);
+  return true;
+}
 function actifActions(a) {
+  if (estMiroirImmo(a)) return `<div class="row-actions">
+    <button class="icon-btn" data-ref="${esc(a._immoRef)}" onclick="goToSidebarAccount('bien', this.dataset.ref)" title="Géré dans Immobilier">🏠 Gérer</button>
+  </div>`;
   return `<div class="row-actions">
     <button class="icon-btn" onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">⚡</button>
     <button class="icon-btn" onclick="openEditActif('${a.id}')" title="Modifier">✎</button>

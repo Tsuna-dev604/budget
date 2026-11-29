@@ -19,7 +19,7 @@ let chartPatrClasses = null, chartPatrFiscal = null;
 function renderPatrimoineAllocation() {
   const {groups, total} = getAllocationClasses();
   const CAT_LABELS = {liquide:'Liquidités',semiliquide:'Financier (PEA/CTO/AV)',immobilier:'Immobilier',physique:'Biens physiques'};
-  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#3b82f6',physique:'#8b7cf6'};
+  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#f59e0b',physique:'#8b7cf6'}; // immobilier : ambre, distinct du bleu financier
   const labels=[], vals=[], bgs=[];
   Object.entries(groups).forEach(([k,v])=>{ if (v>0) { labels.push(CAT_LABELS[k]); vals.push(v); bgs.push(CAT_COLORS[k]); } });
 
@@ -39,7 +39,7 @@ function renderPatrimoineAllocation() {
 
   // Répartition fiscale
   const {map:fiscalMap, total:totalFiscal} = getAllocationFiscale();
-  const FISCAL_LABELS = {exonere:'Exonéré (livrets, comptes)',ps:'Prélèvements sociaux (17,2 %)',flat:'Flat Tax (30 %)',immobilier:'Immobilier (fiscalité foncière)'};
+  const FISCAL_LABELS = {exonere:'Exonéré (livrets, comptes)',ps:'Prélèvements sociaux seuls (17,2–18,6 %)',flat:'Flat tax (30–31,4 %)',immobilier:'Immobilier (fiscalité foncière)'};
   const FISCAL_COLORS = {exonere:'#22c55e',ps:'#3b82f6',flat:'#c9a84c',immobilier:'#8b7cf6'};
   const fLabels=[], fVals=[], fBgs=[];
   Object.entries(fiscalMap).forEach(([k,v])=>{ if (v>0) { fLabels.push(FISCAL_LABELS[k]); fVals.push(v); fBgs.push(FISCAL_COLORS[k]); } });

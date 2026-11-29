@@ -1,8 +1,41 @@
 // ═══════════════════════════════════════
 //  Immobilier : biens, locataires, charges, rendu
 // ═══════════════════════════════════════
-function openLocataireModal() { populateBienSelects(); document.getElementById('locEntree').value=today(); openModal('modalLocataire'); }
-function openChargeModal() { populateBienSelects(); document.getElementById('chargeDate').value=today(); updateChargeLabel(); openModal('modalCharge'); }
+function openLocataireModal(id) {
+  populateBienSelects();
+  const l = id ? state.locataires.find(x=>x.id===id) : null;
+  document.getElementById('locModalTitle').textContent = l ? '👤 Modifier le locataire' : '👤 Entrée / Sortie Locataire';
+  document.getElementById('locEditId').value = l ? l.id : '';
+  if (l) document.getElementById('locBienId').value = l.bienId;
+  document.getElementById('locNom').value = l ? l.nom : '';
+  document.getElementById('locEntree').value = l ? (l.entree||'') : today();
+  document.getElementById('locSortie').value = l ? (l.sortie||'') : '';
+  document.getElementById('locLoyer').value = l ? (l.loyer||'') : '';
+  document.getElementById('locCaution').value = l ? (l.caution||'') : '';
+  document.getElementById('locNotes').value = l ? (l.notes||'') : '';
+  document.getElementById('locDeleteBtn').style.display = l ? 'inline-block' : 'none';
+  openModal('modalLocataire');
+}
+function openChargeModal(id) {
+  populateBienSelects();
+  const c = id ? state.charges.find(x=>x.id===id) : null;
+  document.getElementById('chargeModalTitle').textContent = c ? '💰 Modifier la charge' : '💰 Ajouter une Charge';
+  document.getElementById('chargeEditId').value = c ? c.id : '';
+  if (c) {
+    document.getElementById('chargeBienId').value = c.bienId;
+    document.getElementById('chargeType').value = c.type;
+    document.getElementById('chargeLabel').value = c.label||'';
+    document.getElementById('chargeMontant').value = c.montant;
+    document.getElementById('chargeFreq').value = c.freq;
+    document.getElementById('chargeDate').value = c.date||'';
+  } else {
+    document.getElementById('chargeMontant').value = '';
+    document.getElementById('chargeDate').value = today();
+    updateChargeLabel();
+  }
+  document.getElementById('chargeDeleteBtn').style.display = c ? 'inline-block' : 'none';
+  openModal('modalCharge');
+}
 function openImmoActifModal() { document.getElementById('immoActifTitle').textContent='Nouveau Bien Immobilier'; document.getElementById('immoEditActifId').value=''; ['immoLabel','immoAdresse'].forEach(id=>document.getElementById(id).value=''); ['immoValeur','immoAcquisition','immoLoyer','immoCreditCRD','immoCreditMens','immoTauxCredit'].forEach(id=>document.getElementById(id).value=''); document.getElementById('immoApprec').value='2'; document.getElementById('immoFiscal').value='nu'; openModal('modalImmoActif'); }
 
 function saveImmoBien() {
@@ -21,7 +54,12 @@ function saveImmoBien() {
   const bien = {id:editId||uid(), label, valeur, acquisition, loyer, creditCRD, creditMens, tauxCredit, apprec, fiscal, adresse};
   if (editId) {
     const idx = state.immoBiens.findIndex(b=>b.id===editId);
-    if (idx>=0) state.immoBiens[idx] = bien;
+    if (idx>=0) {
+      // Montant emprunté à l'origine : fixé une fois (sert au calcul de l'apport), conservé aux modifications.
+      const prev = state.immoBiens[idx];
+      bien.creditInitial = prev.creditInitial!==undefined ? prev.creditInitial : creditCRD;
+      state.immoBiens[idx] = bien;
+    }
     // Le crédit du bien vit dans state.passifs (source de vérité unique de la dette) :
     // les champs du formulaire sont répercutés sur le passif lié.
     const pl = state.passifs.find(x=>x._immoRef===editId);
@@ -36,18 +74,40 @@ function saveImmoBien() {
     // Le bien a un miroir dans state.actifs (catégorie 'immobilier') pour être compté
     // dans le patrimoine net : il doit être resynchronisé à chaque modification, sinon
     // le patrimoine net reste figé sur l'ancienne valeur (incohérence corrigée).
-    const a = state.actifs.find(x=>x._immoRef===editId);
-    if (a) { a.label=label; a.valeur=valeur; a.loyer=loyer; a.taux=apprec; }
   } else {
+    bien.creditInitial = creditCRD;
     state.immoBiens.push(bien);
-    // Also create in actifs for portfolio visibility
-    state.actifs.push({id:bien.id+'_a', label, category:'immobilier', valeur, mensuel:0, loyer, taux:apprec, fiscal:'ps', _immoRef:bien.id});
   }
+  syncActifsFromBiens();  // crée / met à jour la ligne miroir dans state.actifs (patrimoine net)
   syncBiensFromPassifs(); // crée le passif d'un nouveau bien avec crédit (ou en adopte un déjà saisi)
   closeModal('modalImmoActif');
   document.getElementById('immoEditActifId').value='';
   notify(editId?'Bien modifié':'Bien enregistré');
   renderAll();
+}
+// Chaque bien (state.immoBiens, source de vérité) a une ligne miroir dans state.actifs (catégorie
+// 'immobilier', _immoRef = bien.id) pour être compté dans le patrimoine net, l'allocation et la Synthèse.
+// Ce miroir n'est jamais édité ailleurs : il est recréé s'il manque, réaligné sur le bien s'il diverge,
+// et retiré si son bien n'existe plus. Idempotent ; retourne true si l'état a changé.
+function syncActifsFromBiens() {
+  let changed = false;
+  state.immoBiens.forEach(b=>{
+    // Biens créés avant l'ajout de creditInitial : le capital restant dû actuel est la meilleure valeur connue.
+    if (b.creditInitial===undefined) { b.creditInitial = b.creditCRD||0; changed = true; }
+    let a = state.actifs.find(x=>x._immoRef===b.id);
+    if (!a) {
+      const idBase = b.id+'_a';
+      const id = state.actifs.some(x=>x.id===idBase) ? uid() : idBase;
+      a = {id, category:'immobilier', mensuel:0, fiscal:'ps', _immoRef:b.id};
+      state.actifs.push(a);
+      changed = true;
+    }
+    const miroir = {label:b.label, category:'immobilier', valeur:b.valeur||0, loyer:b.loyer||0, taux:b.apprec||0};
+    Object.entries(miroir).forEach(([k,v])=>{ if (a[k]!==v) { a[k] = v; changed = true; } });
+  });
+  const avant = state.actifs.length;
+  state.actifs = state.actifs.filter(a=>!a._immoRef || state.immoBiens.some(b=>b.id===a._immoRef));
+  return changed || state.actifs.length!==avant;
 }
 function openEditImmoBien(id) {
   const b = state.immoBiens.find(x=>x.id===id);
@@ -96,23 +156,36 @@ function saveLocataire() {
   const caution = parseFloat(document.getElementById('locCaution').value)||0;
   const notes = document.getElementById('locNotes').value.trim();
   if (!nom||!entree||!bienId){notify('Bien, nom et date d\'entrée requis',true);return;}
-  state.locataires.push({id:uid(),bienId,nom,entree,sortie,loyer,caution,notes});
-  // Update bien loyer if actif
-  if (!sortie) {
-    const b = state.immoBiens.find(x=>x.id===bienId);
-    if (b) b.loyer = loyer;
-    const a = state.actifs.find(x=>x._immoRef===bienId);
-    if (a) a.loyer = loyer;
-  }
+  if (sortie && sortie < entree){notify('La date de sortie précède la date d\'entrée',true);return;}
+  const editId = document.getElementById('locEditId').value;
+  const loc = {id:editId||uid(),bienId,nom,entree,sortie,loyer,caution,notes};
+  const ancien = editId ? state.locataires.find(l=>l.id===editId) : null;
+  if (ancien) Object.assign(ancien, loc); else state.locataires.push(loc);
+  majLoyerDepuisLocataires(bienId);
+  if (ancien && ancien.bienId!==bienId) majLoyerDepuisLocataires(ancien.bienId);
   closeModal('modalLocataire');
-  ['locNom','locEntree','locSortie','locLoyer','locCaution','locNotes'].forEach(id=>document.getElementById(id).value='');
-  notify('Locataire enregistré');
+  notify(editId?'Locataire modifié':'Locataire enregistré');
   renderAll();
 }
 function deleteLocataire(id) {
-  if (!confirm('Supprimer ce locataire ?')) return;
-  state.locataires = state.locataires.filter(l=>l.id!==id);
+  const l = state.locataires.find(x=>x.id===id);
+  if (!l || !confirm('Supprimer ce locataire ?')) return;
+  state.locataires = state.locataires.filter(x=>x.id!==id);
+  majLoyerDepuisLocataires(l.bienId);
+  closeModal('modalLocataire');
   renderAll();
+}
+// Loyer du bien = somme des loyers des locataires en place (sortie vide ou future). Un bien dont tous
+// les locataires sont partis est vacant : loyer 0, sinon loyers, cash-flow et rendements restaient
+// calculés sur un loyer qui n'est plus perçu. Appelé seulement quand on touche aux locataires du bien :
+// un loyer saisi à la main sur un bien sans suivi des locataires n'est jamais écrasé.
+const locataireEnPlace = (l, t=today()) => !l.sortie || l.sortie > t;
+function majLoyerDepuisLocataires(bienId) {
+  const b = state.immoBiens.find(x=>x.id===bienId);
+  if (!b) return;
+  const t = today();
+  b.loyer = state.locataires.filter(l=>l.bienId===bienId && locataireEnPlace(l, t)).reduce((s,l)=>s+(l.loyer||0),0);
+  syncActifsFromBiens();
 }
 
 // ═══════════════════════════════════════
@@ -121,7 +194,7 @@ function deleteLocataire(id) {
 const CHARGE_ICONS = {taxe_fonciere:'🏛',assurance_pno:'🛡',assurance_loyers:'📋',eau:'💧',electricite:'⚡',gaz:'🔥',internet:'📡',copropriete:'🏢',gestion:'🔑',entretien:'🔧',travaux:'🏗',comptable:'📊',autre:'📦'};
 function updateChargeLabel() {
   const t = document.getElementById('chargeType').value;
-  const labels = {taxe_fonciere:'Taxe foncière 2024',assurance_pno:'Assurance PNO',assurance_loyers:'GLI / Assurance loyers impayés',eau:'Eau & assainissement',electricite:'Electricité parties communes',gaz:'Gaz',internet:'Box Internet',copropriete:'Charges copropriété',gestion:'Commission agence',entretien:'Entretien chaudière',travaux:'Travaux rénovation',comptable:'Frais expert-comptable',autre:'Autre charge'};
+  const labels = {taxe_fonciere:'Taxe foncière '+currentYear(),assurance_pno:'Assurance PNO',assurance_loyers:'GLI / Assurance loyers impayés',eau:'Eau & assainissement',electricite:'Electricité parties communes',gaz:'Gaz',internet:'Box Internet',copropriete:'Charges copropriété',gestion:'Commission agence',entretien:'Entretien chaudière',travaux:'Travaux rénovation',comptable:'Frais expert-comptable',autre:'Autre charge'};
   document.getElementById('chargeLabel').value = labels[t]||'';
 }
 function saveCharge() {
@@ -132,14 +205,18 @@ function saveCharge() {
   const freq = document.getElementById('chargeFreq').value;
   const date = document.getElementById('chargeDate').value;
   if (!bienId||montant<=0){notify('Bien et montant requis',true);return;}
-  state.charges.push({id:uid(),bienId,type,label,montant,freq,date});
+  const editId = document.getElementById('chargeEditId').value;
+  const charge = {id:editId||uid(),bienId,type,label,montant,freq,date};
+  const ancienne = editId ? state.charges.find(c=>c.id===editId) : null;
+  if (ancienne) Object.assign(ancienne, charge); else state.charges.push(charge);
   closeModal('modalCharge');
-  ['chargeLabel','chargeMontant','chargeDate'].forEach(id=>document.getElementById(id).value='');
-  notify('Charge enregistrée');
+  notify(editId?'Charge modifiée':'Charge enregistrée');
   renderAll();
 }
 function deleteCharge(id) {
+  if (!id || !confirm('Supprimer cette charge ?')) return;
   state.charges = state.charges.filter(c=>c.id!==id);
+  closeModal('modalCharge');
   renderAll();
 }
 function chargesMensuelles(bienId) {
@@ -208,8 +285,8 @@ function renderImmoBiensList() {
     return;
   }
   container.innerHTML = state.immoBiens.map(b=>{
-    const locActifs = state.locataires.filter(l=>l.bienId===b.id&&!l.sortie);
-    const locHisto = state.locataires.filter(l=>l.bienId===b.id&&l.sortie);
+    const locActifs = state.locataires.filter(l=>l.bienId===b.id&&locataireEnPlace(l));
+    const locHisto = state.locataires.filter(l=>l.bienId===b.id&&!locataireEnPlace(l));
     const chargesM = chargesMensuelles(b.id);
     const netMens = (b.loyer||0) - chargesM - (b.creditMens||0);
     const taxRateBien = getTaxRate(b.fiscal||'nu');
@@ -263,8 +340,11 @@ function renderLocatairesTable() {
         <td ${!l.sortie?'class="green"':''}>${esc(l.sortie||'En cours')}</td>
         <td class="gold">${fmt(l.loyer)}/mois</td>
         <td>${fmt(l.caution)}</td>
-        <td><span class="badge ${l.sortie?'badge-gray':'badge-green'}">${l.sortie?'Parti':'Actif'}</span></td>
-        <td><button class="icon-btn del" onclick="deleteLocataire('${l.id}')">✕</button></td>
+        <td><span class="badge ${locataireEnPlace(l)?'badge-green':'badge-gray'}">${locataireEnPlace(l)?'Actif':'Parti'}</span></td>
+        <td><div class="row-actions">
+          <button class="icon-btn" onclick="openLocataireModal('${l.id}')" title="Modifier (date de sortie…)">✎</button>
+          <button class="icon-btn del" onclick="deleteLocataire('${l.id}')" title="Supprimer">✕</button>
+        </div></td>
       </tr>`).join('')
     : '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Aucun locataire enregistré</td></tr>';
 }
@@ -283,7 +363,10 @@ function renderChargesTable() {
         <td><span class="badge badge-gray">${esc(freqLabel[c.freq]||c.freq)}</span></td>
         <td class="gold">${fmt(c.montant*(freqMens[c.freq]||0))}/m</td>
         <td style="color:var(--text3)">${esc(c.date||'—')}</td>
-        <td><button class="icon-btn del" onclick="deleteCharge('${c.id}')">✕</button></td>
+        <td><div class="row-actions">
+          <button class="icon-btn" onclick="openChargeModal('${c.id}')" title="Modifier">✎</button>
+          <button class="icon-btn del" onclick="deleteCharge('${c.id}')" title="Supprimer">✕</button>
+        </div></td>
       </tr>`).join('')
     : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Aucune charge enregistrée</td></tr>';
 }
@@ -313,15 +396,17 @@ function renderRendement() {
     const cashflowBrut = loyer - chargesM;
     const cashflowNet = loyer*(1-taxRate) - chargesM - creditM;
 
-    // ROI (Return on Investment sur apport)
-    const apport = achat - creditCRD;
+    // ROI sur apport. L'apport = prix d'achat − montant emprunté À L'ORIGINE (fixe) ; avec le capital
+    // restant dû actuel, l'apport augmentait à chaque mensualité et le ROI baissait artificiellement.
+    const apport = achat - (b.creditInitial!==undefined ? b.creditInitial : creditCRD);
     const roiAnnuel = apport>0?(cashflowNet*12/apport*100):0;
 
     // Plus-value potentielle 10 ans
     const valeur10 = compound(valeur, b.apprec||2, 10);
     const pvPotentielle = valeur10 - valeur;
 
-    // TRI simplifié (cashflow + PV)
+    // Rendement annuel moyen simple sur 10 ans (cash-flow + plus-value) / apport — ce n'est PAS un TRI
+    // (pas d'actualisation des flux) : libellé corrigé en conséquence.
     const totalRetour10 = cashflowNet*12*10 + pvPotentielle;
     const tri = apport>0?(totalRetour10/apport/10*100):0;
 
@@ -350,10 +435,10 @@ function renderRendement() {
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Sur l'année</span><span style="font-family:var(--font-mono);color:${cfColor}">${cashflowNet>=0?'+':''}${fmt(cashflowNet*12)}</span></div>
         </div>
         <div style="background:var(--bg4);border-radius:6px;padding:14px">
-          <div class="card-title" style="margin-bottom:8px">ROI &amp; TRI</div>
+          <div class="card-title" style="margin-bottom:8px">ROI &amp; rendement</div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Apport initial</span><span style="font-family:var(--font-mono)">${fmt(apport)}</span></div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">ROI annuel</span><span style="font-family:var(--font-mono);color:${roiColor};font-weight:600">${fmtPct(roiAnnuel)}</span></div>
-          <div class="alloc-row"><span style="color:var(--text3);font-size:12px">TRI ~10 ans</span><span style="font-family:var(--font-mono);color:${tri>5?'var(--green)':'var(--text)'}">${fmtPct(tri)}</span></div>
+          <div class="alloc-row"><span style="color:var(--text3);font-size:12px" title="(cash-flow net sur 10 ans + plus-value potentielle) ÷ apport ÷ 10 — rendement simple, non actualisé">Rendement moyen 10 ans</span><span style="font-family:var(--font-mono);color:${tri>5?'var(--green)':'var(--text)'}">${fmtPct(tri)}</span></div>
         </div>
       </div>
 

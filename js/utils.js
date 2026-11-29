@@ -45,11 +45,22 @@ function fmtPct(v, dec=2) {
   if (v===undefined||v===null||isNaN(v)) return '—';
   return v.toFixed(dec)+' %';
 }
+// Régimes fiscaux des placements — taux en vigueur depuis le 1er janvier 2026 (LFSS 2026 : CSG +1,4 pt).
+// Prélèvements sociaux 18,6 % et PFU 31,4 % pour PEA, CTO, livrets fiscalisés, comptes à terme ;
+// l'assurance-vie et l'épargne logement (PEL/CEL) restent à 17,2 % / 30 %.
+// Les clés historiques 'ps' et 'flat' gardent leur taux (17,2 % / 30 %) : les données existantes ne changent pas.
+// `kind` regroupe les régimes pour la répartition par enveloppe fiscale.
+const FISCALITE = {
+  exonere: {rate:0,     kind:'exonere', badge:'badge-green', court:'Exonéré'},
+  ps:      {rate:0.172, kind:'ps',      badge:'badge-blue',  court:'PS 17,2 %'},
+  ps186:   {rate:0.186, kind:'ps',      badge:'badge-blue',  court:'PS 18,6 %'},
+  flat:    {rate:0.30,  kind:'flat',    badge:'badge-gold',  court:'PFU 30 %'},
+  flat314: {rate:0.314, kind:'flat',    badge:'badge-gold',  court:'PFU 31,4 %'},
+};
+const fiscalInfo = f => Object.prototype.hasOwnProperty.call(FISCALITE, f) ? FISCALITE[f] : null;
 function taxNet(brut, fiscal) {
-  if (fiscal==='exonere') return brut;
-  if (fiscal==='ps') return brut*(1-0.172);
-  if (fiscal==='flat') return brut*(1-0.30);
-  return brut;
+  const f = fiscalInfo(fiscal);
+  return f ? brut*(1-f.rate) : brut;
 }
 function compoundWithContrib(vi, rAnnuel, nAnnees, mensuel) {
   const rMois = rAnnuel/100/12, n = nAnnees*12;
@@ -93,8 +104,8 @@ function recordPrice(actifId, valeur, date) {
   state.priceHistory.push({id: actifId, date, valeur});
 }
 function fiscalLabel(f) {
-  const m = {exonere:'<span class="badge badge-green">Exonéré</span>',ps:'<span class="badge badge-blue">PS 17.2%</span>',flat:'<span class="badge badge-gold">Flat 30%</span>'};
-  return m[f]||'';
+  const i = fiscalInfo(f);
+  return i ? `<span class="badge ${i.badge}">${i.court}</span>` : '';
 }
 function notify(msg, err=false) {
   const n = document.getElementById('notif');

@@ -64,12 +64,14 @@ function peaAncienneteAns(compteId) {
   return (new Date() - new Date(firstDate)) / (1000*60*60*24*365.25);
 }
 function getCompteFiscalInfo(compte) {
-  if (!compte) return {rate:0.30, label:'—'};
-  if (compte.type==='CTO') return {rate:0.30, label:'Flat Tax (PFU) 30% dès le 1er €'};
+  // Taux 2026 (voir FISCALITE, js/utils.js) : PFU 31,4 % ; PEA > 5 ans : prélèvements sociaux seuls (18,6 %).
+  const pfu = FISCALITE.flat314, ps = FISCALITE.ps186;
+  if (!compte) return {rate:pfu.rate, kind:pfu.kind, label:'—'};
+  if (compte.type==='CTO') return {rate:pfu.rate, kind:pfu.kind, label:'Flat tax (PFU) 31,4 % dès le 1er €'};
   // PEA / PEA-PME
   const anciennete = peaAncienneteAns(compte.id);
-  if (anciennete>=5) return {rate:0.172, label:`PS 17,2% seul (PEA > 5 ans, ancienneté ${anciennete.toFixed(1)} ans)`};
-  return {rate:0.30, label:`Flat Tax 30% (PEA < 5 ans, ancienneté ${anciennete.toFixed(1)} ans — clôture = perte des avantages)`};
+  if (anciennete>=5) return {rate:ps.rate, kind:ps.kind, label:`PS 18,6 % seuls (PEA > 5 ans, ancienneté ${anciennete.toFixed(1)} ans)`};
+  return {rate:pfu.rate, kind:pfu.kind, label:`Flat tax 31,4 % (PEA < 5 ans, ancienneté ${anciennete.toFixed(1)} ans — clôture = perte des avantages)`};
 }
 
 function togglePcPlafondField() {
@@ -141,8 +143,8 @@ function savePeaCompte() {
   notify(editId?'Compte modifié':'Compte ajouté');
   renderAll();
 }
-function deletePeaCompte() {
-  const id = document.getElementById('pcEditId').value;
+function deletePeaCompte(idParam) {
+  const id = idParam || document.getElementById('pcEditId').value;
   if (!id) return;
   if (!confirm('Supprimer ce compte et toutes ses positions ?')) return;
   state.peaComptes = state.peaComptes.filter(c=>c.id!==id);
@@ -433,7 +435,7 @@ function renderPeaComptesList() {
         <div style="display:flex;gap:6px;align-items:center">
           <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openAddPeaTitre('${c.id}')">+ Position</button>
           <button class="icon-btn" onclick="openEditPeaCompte('${c.id}')">✎</button>
-          <button class="icon-btn del" onclick="openEditPeaCompte('${c.id}');deletePeaCompte()">✕</button>
+          <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">✕</button>
         </div>
       </div>
       <div class="immo-metrics" style="grid-template-columns:repeat(5,1fr)">
