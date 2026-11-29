@@ -76,6 +76,7 @@ async function onAuthReady(user) {
   document.getElementById('authFormWrap').style.display = 'none';
   document.getElementById('authLoading').style.display = '';
   await loadCloudState();
+  applySavedAppearance(); // thème et accent choisis sur un autre appareil
   if (cloudReady && runAutoSync()) scheduleCloudSave(); // salaires / versements échus depuis la dernière visite
   document.getElementById('userBadge').textContent = currentUser.email;
   const userBadgeSettings = document.getElementById('userBadgeSettings');

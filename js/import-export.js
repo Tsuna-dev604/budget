@@ -122,6 +122,18 @@ function validateStateShape(data) {
       if (!ok && errors.length<8) errors.push(`peaTitres[${i}].achats[${j}] invalide.`);
     });
   });
+  // Ventes et dividendes (facultatifs) : mêmes exigences d'identifiant et de nombres.
+  const num = v => typeof v==='number' && isFinite(v);
+  (data.peaTitres||[]).forEach((t, i)=>{
+    [['ventes', a=>num(a.quantite) && num(a.prix)], ['dividendes', a=>num(a.montant)]].forEach(([champ, test])=>{
+      if (errors.length>=8 || !t || t[champ]===undefined) return;
+      if (!Array.isArray(t[champ])) { errors.push(`peaTitres[${i}] : « ${champ} » doit être une liste.`); return; }
+      t[champ].forEach((a, j)=>{
+        const ok = a && typeof a==='object' && typeof a.id==='string' && ID_PATTERN.test(a.id) && test(a);
+        if (!ok && errors.length<8) errors.push(`peaTitres[${i}].${champ}[${j}] invalide.`);
+      });
+    });
+  });
   if (data.budgetPrevisionnel!==undefined) {
     const bp = data.budgetPrevisionnel;
     if (!bp || typeof bp!=='object' || Array.isArray(bp) || Object.values(bp).some(v=>typeof v!=='number'||!isFinite(v))) {

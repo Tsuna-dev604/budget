@@ -10,7 +10,6 @@ let syntheseSeries = { net:true, actifs:true, passifs:true };
 let syntheseDepPeriode = 'mois'; // 'mois' | 'trimestre' | 'annee'
 
 function renderSynthese() {
-  applySyntheseLayout(); // ordre, largeur et visibilité choisis dans Paramètres (js/synthese-layout.js)
   document.getElementById('lastUpdated').textContent = 'Dernière mise à jour : '+new Date().toLocaleString('fr-FR');
   renderSyntheseKpis();
   renderPatrimoineChart();
@@ -124,7 +123,7 @@ function renderAllocationWidget() {
   const total = Object.values(groups).reduce((a,v)=>a+v,0);
   const pea = getTotalPeaPortefeuille();
   const CAT_LABELS = {liquide:'Liquidités',semiliquide:'Financier (PEA/CTO, AV…)',immobilier:'Immobilier'};
-  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#f59e0b'}; // immobilier : ambre, distinct du bleu financier
+  const CAT_COLORS = {liquide:'#22c55e',semiliquide:cssVar('--gold','#5b8def'),immobilier:'#f59e0b'}; // immobilier : ambre, distinct du bleu financier
   const labels=[], vals=[], bgs=[], notes=[];
   Object.entries(groups).forEach(([k,v])=>{
     if (v>0) {

@@ -19,7 +19,7 @@ let chartPatrClasses = null, chartPatrFiscal = null;
 function renderPatrimoineAllocation() {
   const {groups, total} = getAllocationClasses();
   const CAT_LABELS = {liquide:'Liquidités',semiliquide:'Financier (PEA/CTO/AV)',immobilier:'Immobilier',physique:'Biens physiques'};
-  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#f59e0b',physique:'#8b7cf6'}; // immobilier : ambre, distinct du bleu financier
+  const CAT_COLORS = {liquide:'#22c55e',semiliquide:cssVar('--gold','#5b8def'),immobilier:'#f59e0b',physique:'#8b7cf6'}; // immobilier : ambre, distinct du bleu financier
   const labels=[], vals=[], bgs=[];
   Object.entries(groups).forEach(([k,v])=>{ if (v>0) { labels.push(CAT_LABELS[k]); vals.push(v); bgs.push(CAT_COLORS[k]); } });
 

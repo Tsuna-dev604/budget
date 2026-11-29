@@ -9,6 +9,8 @@ let liquiditesPeriod = '1a';
 let liquiditesComptesVisibles = new Set();
 let liquiditesComptesConnus = new Set(); // comptes déjà vus au moins une fois (pour ne pas re-cocher un compte décoché manuellement)
 const LIQ_PALETTE = ['#5b8def','#22c55e','#ef4444','#8b7cf6','#f59e0b','#06b6d4','#ec4899','#84cc16'];
+// 1er compte : couleur d'accent du thème (Paramètres › Apparence)
+const liqColor = i => i===0 ? cssVar('--gold', LIQ_PALETTE[0]) : LIQ_PALETTE[i%LIQ_PALETTE.length];
 
 function renderLiquidites() {
   renderTresorerieKpis();
@@ -37,7 +39,7 @@ function renderLiquiditesLegend() {
   legendWrap.innerHTML = state.comptes.map((c,i)=>`
     <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-mono);font-size:11px">
       <input type="checkbox" style="width:auto" ${liquiditesComptesVisibles.has(c.id)?'checked':''} onchange="toggleLiquiditeCompte('${c.id}', this.checked)">
-      <span style="color:${LIQ_PALETTE[i%LIQ_PALETTE.length]}">● ${esc(c.label)}</span>
+      <span style="color:${liqColor(i)}">● ${esc(c.label)}</span>
     </label>`).join('');
 }
 
@@ -77,7 +79,7 @@ function getComptesTotalMin() {
 // Reconstruit, pour chaque compte, le solde exact à la fin de chaque mois (ou à aujourd'hui pour le mois en cours).
 function getComptesHistoryPoints(periodKey) {
   if (!state.comptes.length) return [];
-  const datesAvecCompte = state.budget.filter(b=>b.compteId).map(b=>b.date);
+  const datesAvecCompte = state.budget.filter(b=>b.compteId||b.compteDestId).map(b=>b.date);
   let startDate = (datesAvecCompte.length ? datesAvecCompte.reduce((a,b)=>a<b?a:b) : today()).slice(0,7)+'-01';
 
   const periodeDef = PERIODES.find(p=>p.key===periodKey) || PERIODES[3];
@@ -140,7 +142,7 @@ function renderLiquiditesChart() {
 
   const labels = points.map(p=>new Date(p.date+'T00:00:00').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}));
   const datasets = state.comptes
-    .map((c,i)=>({c, color:LIQ_PALETTE[i%LIQ_PALETTE.length]}))
+    .map((c,i)=>({c, color:liqColor(i)}))
     .filter(({c})=>liquiditesComptesVisibles.has(c.id))
     .map(({c,color})=>({
       label:c.label,

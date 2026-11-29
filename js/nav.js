@@ -14,6 +14,7 @@ const SECTION_TITLES = {
 };
 
 function showSection(id, tab) {
+  if (typeof layoutEditingSection!=='undefined' && layoutEditingSection && layoutEditingSection!==id) toggleLayoutEdit(layoutEditingSection, false);
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active'));
   const target = document.getElementById(id);
@@ -117,8 +118,8 @@ function renderNavAdmin() {
     const id = el.dataset.section;
     const icon = el.querySelector('.nav-icon')?.textContent || '';
     const label = el.querySelector('.nav-label')?.textContent || id;
-    return `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px">
-      <input type="checkbox" ${hidden.has(id)?'':'checked'} onchange="toggleNavItem('${id}', this.checked)">
+    return `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text2);margin:0">
+      <input type="checkbox" style="width:auto" ${hidden.has(id)?'':'checked'} onchange="toggleNavItem('${id}', this.checked)">
       <span>${icon}</span><span>${esc(label)}</span>
     </label>`;
   }).join('');

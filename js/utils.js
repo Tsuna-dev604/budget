@@ -43,7 +43,7 @@ function fmt(v, dec=2) {
 }
 function fmtPct(v, dec=2) {
   if (v===undefined||v===null||isNaN(v)) return '—';
-  return v.toFixed(dec)+' %';
+  return v.toLocaleString('fr-FR',{minimumFractionDigits:dec, maximumFractionDigits:dec})+' %';
 }
 // Régimes fiscaux des placements — taux en vigueur depuis le 1er janvier 2026 (LFSS 2026 : CSG +1,4 pt).
 // Prélèvements sociaux 18,6 % et PFU 31,4 % pour PEA, CTO, livrets fiscalisés, comptes à terme ;
