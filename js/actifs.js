@@ -10,6 +10,8 @@ function toggleActifFields() {
   document.getElementById('fieldLoyer').style.display      = isImmo?'block':'none';
   const vo = document.getElementById('fieldVersementOpts');
   if (vo) vo.style.display = (cat==='liquide'||cat==='semiliquide')?'block':'none';
+  const fe = document.getElementById('fieldEnveloppe');
+  if (fe) fe.style.display = (cat==='liquide'||cat==='semiliquide')?'block':'none';
 }
 function openAddActif() {
   document.getElementById('actifModalTitle').textContent = 'Nouvel Actif';
@@ -23,6 +25,7 @@ function openAddActif() {
   document.getElementById('aCompteSource').value = '';
   document.getElementById('aCategory').value = 'liquide';
   document.getElementById('aFiscal').value = 'exonere';
+  document.getElementById('aEnveloppe').value = '';
   toggleActifFields();
   openModal('modalActif');
 }
@@ -47,6 +50,7 @@ function openEditActif(id) {
     populateCompteSelects();
     document.getElementById('aJourVersement').value = a.jourVersement||1;
     document.getElementById('aCompteSource').value = a.compteSourceId||'';
+    document.getElementById('aEnveloppe').value = ENVELOPPES[a.enveloppe] || a.enveloppe==='aucune' ? a.enveloppe : '';
   }
   toggleActifFields();
   openModal('modalActif');
@@ -74,6 +78,7 @@ function saveActif() {
     actif = {...actif, valeur, mensuel, loyer, taux, fiscal:document.getElementById('aFiscal').value,
       jourVersement: clampJourMois(document.getElementById('aJourVersement').value),
       compteSourceId: isEpargne ? (document.getElementById('aCompteSource').value||null) : null,
+      enveloppe: isEpargne ? document.getElementById('aEnveloppe').value : '', // '' = détection d'après le libellé (js/plafonds.js)
       // suivi des versements automatiques : conservé si un versement était déjà en place
       lastVersementYm: (prevA && prevA.mensuel>0) ? prevA.lastVersementYm : undefined,
       dernierVersementDate: prevA ? prevA.dernierVersementDate : undefined};

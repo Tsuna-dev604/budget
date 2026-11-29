@@ -11,6 +11,7 @@ function renderAllInner() {
   renderVirementsEpargne();
   renderTransferts();
   renderRecurrentsWidgets();
+  renderPrevision();             // js/prevision.js
   renderActifs();
   renderPassifs();
   renderPatrimoineAllocation();
@@ -29,6 +30,9 @@ function renderAllInner() {
   renderSidebarAccounts();
   renderAppearanceSettings();
   renderCategoriesSettings();
+  renderPlafonds();               // js/plafonds.js
+  renderDevisesSettings();       // js/devises.js
+  planifierMajTaux();            // taux BCE du jour, en arrière-plan
 }
 function renderAll() {
   // La sauvegarde cloud ne doit jamais dépendre du rendu : une erreur d'affichage ne doit pas faire perdre

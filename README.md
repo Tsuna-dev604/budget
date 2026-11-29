@@ -9,14 +9,14 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | Page | Contenu |
 |---|---|
 | **Synthèse** | Patrimoine net, dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année), paiements récurrents des 30 prochains jours |
-| **Budget** | Revenus, dépenses et virements, recherche et filtres (compte, catégorie, type), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, import CSV |
-| **Liquidités** | Comptes bancaires et soldes à ce jour, virements entre comptes, épargne automatique, historique des soldes |
-| **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, allocation, variation mensuelle |
+| **Budget** | Revenus, dépenses et virements, recherche et filtres (compte, catégorie, type), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, modification groupée (catégorie, compte, suppression), import CSV |
+| **Liquidités** | Comptes bancaires et soldes à ce jour, virements entre comptes, solde prévu à 30 / 60 / 90 jours avec alerte de découvert, épargne automatique, historique des soldes |
+| **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, plafonds des enveloppes (Livret A, LDDS, LEP, Livret Jeune, PEL, CEL, PEA, PEA-PME), allocation, variation mensuelle |
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
-| **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, fiscalité estimée, cours en ligne |
+| **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, performance réelle (TRI et rendement pondéré par le temps), rééquilibrage selon une allocation cible, conversion des devises (taux BCE), fiscalité estimée, cours en ligne |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Objectifs** | Suivi d'objectifs financiers |
-| **Paramètres** | Rubriques : Apparence (6 thèmes, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne |
+| **Paramètres** | Rubriques : Apparence (6 thèmes, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
 
 Points notables :
 
@@ -28,6 +28,10 @@ Points notables :
 - **Virements entre comptes courants** (ponctuels ou récurrents) : le compte source est débité, le compte destination crédité ; ni revenu ni dépense.
 - **Disposition personnalisable sur chaque page** : « ✎ Modifier la page » pour déplacer, redimensionner (grille de 12 colonnes) ou retirer les blocs ; « ＋ Ajouter » pour les réafficher. Enregistrée dans `settings.layouts` (js/layout.js).
 - **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
+- **Devises** : les positions en USD, GBP, CHF, JPY ou CAD sont converties en euros au taux de référence de la BCE (API publique Frankfurter, une mise à jour par jour), ou à un taux saisi dans Paramètres › Devises. Chaque achat et chaque vente garde le taux du jour de l'opération (pré-rempli avec le taux BCE de la date), ce qui intègre l'effet de change dans le prix de revient et la plus-value.
+- **Performance réelle** : TRI annualisé (flux datés : achats, ventes, dividendes, valeur actuelle), global et par compte ; rendement pondéré par le temps (méthode de Dietz modifiée, chaînée sur les relevés quotidiens de la valeur du portefeuille).
+- **Plafonds** : marge restante par enveloppe. Livrets et plans logement comparés sur le solde ; PEA / PEA-PME sur les versements reconstitués à partir des achats (les rachats financés par une vente ou un dividende restés dans le plan ne comptent pas), cumul PEA + PEA-PME limité à 225 000 €. L'enveloppe est détectée d'après le libellé ou choisie dans la fiche de l'actif.
+- **Solde prévu** : solde du jour + opérations futures saisies + échéances récurrentes non encore générées + épargne programmée, avec en option les dépenses courantes estimées (moyenne des 3 derniers mois complets). Un découvert prévu à 30 jours apparaît dans Synthèse › Points à surveiller.
 - Menu latéral rétractable, 6 thèmes et une couleur d'accent au choix, synchronisés avec le compte.
 
 ## Prérequis
@@ -109,6 +113,10 @@ js/
   patrimoine*.js      Patrimoine net, allocation, détail
   immobilier.js       Biens, crédits, loyers
   pea.js              PEA / CTO : positions et achats
+  devises.js          Taux de change (BCE / saisie manuelle) et conversion en euros
+  performance.js      TRI, rendement pondéré par le temps, rééquilibrage
+  plafonds.js         Plafonds des enveloppes réglementées
+  prevision.js        Solde prévu des comptes et alerte de découvert
   market-data.js      Cours en ligne (Alpha Vantage)
   simulations.js      Simulations
   objectifs.js        Objectifs

@@ -79,7 +79,7 @@ function deleteBudget(id) {
   if (!confirm('Supprimer cette opération ?')) return;
   if (cible && cible._versementActif) retirerVirementDuLivret(cible); // défait aussi l'effet sur le livret
   state.budget = state.budget.filter(b=>b.id!==id);
-  checkedDepenseIds.delete(id);
+  checkedOpIds.delete(id);
   renderAll();
 }
 
@@ -249,7 +249,7 @@ function renderBudgetTable() {
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
-      <td>${b.type==='depense'?`<input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedDepenseIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)">`:''}</td>
+      <td><input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedOpIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)" aria-label="Sélectionner"></td>
       <td class="highlight" style="white-space:nowrap">${esc(b.date)}</td>
       <td class="highlight">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
       <td><span class="badge categ-filter-badge" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" onclick="setBudgetCategFilter(this.dataset.type, this.dataset.categ)" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
@@ -272,12 +272,15 @@ function renderBudgetTable() {
 }
 
 // ═══════════════════════════════════════
-//  SÉLECTION DE DÉPENSES — total à la carte
+//  SÉLECTION D'OPÉRATIONS — total à la carte et modification groupée
+//  (catégorie, compte, suppression). Les opérations liées à un autre écran (ventes et dividendes de
+//  titres, virements d'épargne programmés) gardent leur compte et ne se suppriment que depuis cet écran.
 // ═══════════════════════════════════════
-let checkedDepenseIds = new Set();
+let checkedOpIds = new Set();
+const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._versementActif);
 
 function toggleDepenseCheck(id, checked) {
-  if (checked) checkedDepenseIds.add(id); else checkedDepenseIds.delete(id);
+  if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);
   updateDepenseSelectionBar();
   syncCheckAllDepensesState();
 }
@@ -286,13 +289,13 @@ function toggleAllVisibleDepenses(checked) {
   document.querySelectorAll('.budget-check').forEach(cb => {
     cb.checked = checked;
     const id = cb.dataset.id;
-    if (checked) checkedDepenseIds.add(id); else checkedDepenseIds.delete(id);
+    if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);
   });
   updateDepenseSelectionBar();
 }
 
 function clearDepenseSelection() {
-  checkedDepenseIds.clear();
+  checkedOpIds.clear();
   document.querySelectorAll('.budget-check').forEach(cb => cb.checked = false);
   updateDepenseSelectionBar();
   syncCheckAllDepensesState();
@@ -308,15 +311,67 @@ function syncCheckAllDepensesState() {
   all.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
 }
 
+const opsCochees = () => state.budget.filter(b => checkedOpIds.has(b.id));
 function updateDepenseSelectionBar() {
-  const items = state.budget.filter(b => checkedDepenseIds.has(b.id) && b.type==='depense');
-  const total = items.reduce((s,b) => s + b.montant, 0);
-  const countEl = document.getElementById('depenseSelectionCount');
-  const totalEl = document.getElementById('depenseSelectionTotal');
-  if (countEl) countEl.textContent = items.length;
+  // Ne garder que des opérations existantes (une opération supprimée ailleurs sort de la sélection).
+  const items = opsCochees();
+  checkedOpIds = new Set(items.map(b=>b.id));
   const bar = document.getElementById('depenseSelectionBar');
-  if (bar) bar.style.display = items.length ? 'flex' : 'none'; // visible seulement quand des dépenses sont cochées
-  if (totalEl) totalEl.textContent = fmt(total);
+  if (bar) bar.style.display = items.length ? 'flex' : 'none'; // visible seulement quand des opérations sont cochées
+  if (!items.length) return;
+  // Total signé : revenus − dépenses ; les virements déplacent de l'argent et ne comptent pas.
+  const total = items.reduce((s,b) => s + (b.type==='revenu' ? b.montant : b.type==='depense' ? -b.montant : 0), 0);
+  const nbVir = items.filter(b=>b.type==='virement').length;
+  document.getElementById('depenseSelectionCount').textContent =
+    `${items.length} opération${items.length>1?'s':''} cochée${items.length>1?'s':''}`;
+  const totalEl = document.getElementById('depenseSelectionTotal');
+  totalEl.textContent = (total>0?'+':total<0?'−':'') + fmt(Math.abs(total)) + (nbVir ? ` (hors ${nbVir} virement${nbVir>1?'s':''})` : '');
+  totalEl.style.color = total>=0 ? 'var(--green)' : 'var(--red)';
+  const types = new Set(items.map(b=>b.type));
+  const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
+  document.getElementById('bulkCateg').innerHTML = opt('', 'Catégorie…')
+    + (types.has('depense') ? `<optgroup label="Dépenses">${CATEG_DEPENSE.map(c=>opt('depense|'+c, c)).join('')}</optgroup>` : '')
+    + (types.has('revenu') ? `<optgroup label="Revenus">${CATEG_REVENU.map(c=>opt('revenu|'+c, c)).join('')}</optgroup>` : '');
+  document.getElementById('bulkCateg').disabled = !types.has('depense') && !types.has('revenu');
+  document.getElementById('bulkCompte').innerHTML = opt('', 'Compte…') + opt('__aucun__', '— Aucun compte —')
+    + state.comptes.map(c=>opt(c.id, c.label)).join('');
+}
+function bulkFin(msg, ignores, raison) {
+  notify(msg + (ignores ? ` · ${ignores} ignorée${ignores>1?'s':''} (${raison})` : ''));
+  renderAll();
+}
+// La catégorie choisie s'applique aux opérations de même type (une catégorie de dépense aux dépenses…).
+function bulkSetCateg(valeur) {
+  if (!valeur) return;
+  const [type, categ] = [valeur.slice(0, valeur.indexOf('|')), valeur.slice(valeur.indexOf('|')+1)];
+  const items = opsCochees(), cibles = items.filter(b=>b.type===type && !b._peaDivId);
+  cibles.forEach(b=>{ b.categ = categ; });
+  bulkFin(`Catégorie « ${categ} » appliquée à ${cibles.length} opération${cibles.length>1?'s':''}`, items.length-cibles.length, 'autre type ou opération liée');
+}
+function bulkSetCompte(valeur) {
+  if (!valeur) return;
+  const compteId = valeur==='__aucun__' ? null : valeur;
+  const items = opsCochees();
+  // Un virement ne peut avoir le même compte en source et en destination.
+  const cibles = items.filter(b=>!opLiee(b) && !(b.type==='virement' && b.compteDestId && b.compteDestId===compteId));
+  cibles.forEach(b=>{ b.compteId = compteId; });
+  bulkFin(`${cibles.length} opération${cibles.length>1?'s':''} rattachée${cibles.length>1?'s':''} à ${compteId ? '« '+compteLabel(compteId)+' »' : 'aucun compte'}`,
+    items.length-cibles.length, 'opération liée ou virement vers ce compte');
+}
+function bulkDelete() {
+  const items = opsCochees();
+  const liees = items.filter(b=>b._peaVenteId || b._peaDivId);
+  const cibles = items.filter(b=>!(b._peaVenteId || b._peaDivId));
+  if (!cibles.length) { notify('Ces opérations se suppriment depuis Investissements › Ventes & dividendes', true); return; }
+  const total = cibles.reduce((s,b)=>s+b.montant, 0);
+  if (!confirm(`Supprimer ${cibles.length} opération${cibles.length>1?'s':''} (${fmt(total)} au total) ?`
+    + (liees.length ? `\n\n${liees.length} opération${liees.length>1?'s':''} liée${liees.length>1?'s':''} à des titres ser${liees.length>1?'ont':'a'} conservée${liees.length>1?'s':''}.` : '')
+    + '\n\nCette action est définitive.')) return;
+  cibles.forEach(b=>{ if (b._versementActif) retirerVirementDuLivret(b); }); // défait aussi l'effet sur le livret
+  const ids = new Set(cibles.map(b=>b.id));
+  state.budget = state.budget.filter(b=>!ids.has(b.id));
+  ids.forEach(id=>checkedOpIds.delete(id));
+  bulkFin(`${cibles.length} opération${cibles.length>1?'s':''} supprimée${cibles.length>1?'s':''}`, liees.length, 'liées à des titres');
 }
 // Résout le "mois de référence" (AAAA-MM) à partir des filtres actuels de la page Budget :
 // le mois sélectionné s'il y en a un, sinon le dernier mois avec données de l'année

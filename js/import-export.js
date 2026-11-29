@@ -134,6 +134,20 @@ function validateStateShape(data) {
       });
     });
   });
+  // Devises : taux figés (€ pour 1 unité) et cibles d'allocation, facultatifs mais numériques s'ils sont présents.
+  (data.peaTitres||[]).forEach((t, i)=>{
+    if (errors.length>=8 || !t) return;
+    if (t.cible!==undefined && !(num(t.cible) && t.cible>=0 && t.cible<=100)) errors.push(`peaTitres[${i}] : « cible » invalide.`);
+    ['achats','ventes'].forEach(champ=>(Array.isArray(t[champ])?t[champ]:[]).forEach((a, j)=>{
+      if (a && a.change!==undefined && !(num(a.change) && a.change>0) && errors.length<8) errors.push(`peaTitres[${i}].${champ}[${j}] : taux de change invalide.`);
+    }));
+  });
+  if (data.settings && data.settings.fx!==undefined) {
+    const fx = data.settings.fx;
+    const okFx = fx && typeof fx==='object' && !Array.isArray(fx)
+      && Object.values(fx).every(r=>r && typeof r==='object' && num(r.eur) && r.eur>0);
+    if (!okFx) errors.push('« settings.fx » (taux de change) invalide.');
+  }
   if (data.budgetPrevisionnel!==undefined) {
     const bp = data.budgetPrevisionnel;
     if (!bp || typeof bp!=='object' || Array.isArray(bp) || Object.values(bp).some(v=>typeof v!=='number'||!isFinite(v))) {

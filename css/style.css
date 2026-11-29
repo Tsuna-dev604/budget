@@ -581,6 +581,34 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .set-row-move{opacity:1}
   .page-actions{width:100%}
   .layout-editing .layout-resize{display:none}
-  .immo-metrics{grid-template-columns:repeat(2,1fr)}
+  .immo-metrics,.immo-metrics.m6{grid-template-columns:repeat(2,1fr)}
   main{padding:16px}
+}
+
+/* ── Performance, rééquilibrage, plafonds, solde prévu, sélection groupée ── */
+.immo-metrics.m6{grid-template-columns:repeat(6,1fr)}
+.perf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.perf-kpis .mini-stat-val{font-size:20px}
+.mini-stat-sub{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4}
+.reeq-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:12px}
+.reeq-controls input[type=number]{width:160px}
+.reeq-input{width:78px;padding:6px 8px;font-size:12px}
+.plafond-row{display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr minmax(120px,auto);align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)}
+.plafond-row:last-child{border-bottom:none}
+.plafond-name{font-size:13px;color:var(--text)}
+.plafond-name small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-top:2px}
+.plafond-bar{height:8px;border-radius:99px;background:var(--bg4);overflow:hidden}
+.plafond-bar>span{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.plafond-bar>span.full{background:var(--green)}
+.plafond-bar>span.over{background:var(--red)}
+.plafond-meta{font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px}
+.plafond-reste{text-align:right;font-family:var(--font-mono);font-size:12px}
+.plafond-reste small{display:block;font-size:10px;color:var(--text3)}
+.prev-controls{display:flex;gap:6px;flex-wrap:wrap}
+.prev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.bulk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bulk-bar select{width:auto;padding:6px 10px;font-size:12px}
+@media(max-width:900px){
+  .plafond-row{grid-template-columns:1fr;gap:6px}
+  .plafond-reste{text-align:left}
 }
