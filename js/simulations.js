@@ -126,7 +126,7 @@ function renderSimuPatrimoine() {
       type:'line',
       data:{labels, datasets:[
         ds('prudent','#94a3b8','Prudent'),
-        ds('central','#5b8def','Central'),
+        ds('central',cssVar('--gold','#5b8def'),'Central'),
         ds('dynamique','#22c55e','Dynamique'),
       ]},
       options:{responsive:true, maintainAspectRatio:false,

@@ -8,15 +8,15 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 
 | Page | Contenu |
 |---|---|
-| **Synthèse** | Patrimoine net, dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année) |
-| **Budget** | Revenus et dépenses, filtres par compte et par catégorie, récapitulatifs par période, évolution des dépenses par catégorie sur 12 mois, import CSV |
-| **Liquidités** | Comptes bancaires et soldes à ce jour |
+| **Synthèse** | Patrimoine net, dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année), paiements récurrents des 30 prochains jours |
+| **Budget** | Revenus, dépenses et virements, recherche et filtres (compte, catégorie, type), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, import CSV |
+| **Liquidités** | Comptes bancaires et soldes à ce jour, virements entre comptes, épargne automatique, historique des soldes |
 | **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, allocation, variation mensuelle |
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
-| **Investissements** | PEA / PEA-PME / CTO : positions et achats, PRU, frais, fiscalité estimée, cours en ligne |
+| **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, fiscalité estimée, cours en ligne |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Objectifs** | Suivi d'objectifs financiers |
-| **Paramètres** | Opérations récurrentes, clé API de cours, export / import JSON, données de démonstration |
+| **Paramètres** | Thème (Marine, Noir, Ardoise, Blanc, Crème, Bleu) et couleur d'accent, opérations récurrentes, clé API de cours, export / import JSON |
 
 Points notables :
 
@@ -25,7 +25,10 @@ Points notables :
 - **Épargne automatique** (page Liquidités) : un virement mensuel programmé d'un compte vers un livret, un PEL ou une assurance-vie. Au jour choisi, le compte est débité et le livret crédité. L'opération est enregistrée dans le Budget comme un **virement** (badge « Épargne ») : ni dépense ni revenu, elle ne fausse ni les dépenses, ni le taux d'épargne, et le patrimoine net ne change pas. Supprimer un virement du Budget propose d'annuler aussi son effet sur le livret. Sans compte source, le livret est crédité sans débit (le patrimoine net augmente alors d'autant).
 - **PEA / CTO à deux niveaux** : une ligne par titre (quantité, PRU moyen, rendement), qui se déplie pour détailler les achats à prix et dates différents.
 - **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, règles de catégorisation, annulation du dernier import. Le fichier est lu localement dans le navigateur.
-- Menu latéral rétractable, thème clair et sombre.
+- **Virements entre comptes courants** (ponctuels ou récurrents) : le compte source est débité, le compte destination crédité ; ni revenu ni dépense.
+- **Disposition personnalisable sur chaque page** : « ✎ Modifier la page » pour déplacer, redimensionner (grille de 12 colonnes) ou retirer les blocs ; « ＋ Ajouter » pour les réafficher. Enregistrée dans `settings.layouts` (js/layout.js).
+- **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
+- Menu latéral rétractable, 6 thèmes et une couleur d'accent au choix, synchronisés avec le compte.
 
 ## Prérequis
 
@@ -112,7 +115,10 @@ js/
   import-csv.js       Import CSV de relevés
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma
   demo-data.js        Données de démonstration
-  nav.js, theme.js    Navigation latérale, thème
+  transferts.js       Virements entre comptes courants
+  recurrents-widget.js Paiements récurrents des 30 prochains jours
+  layout.js           Disposition des pages (ordre, taille, visibilité des blocs)
+  nav.js, theme.js    Navigation latérale, thèmes et couleur d'accent
   main.js             Initialisation
 ```
 
@@ -134,7 +140,7 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 
 ## Limites connues
 
-- Les **ventes** de titres (PEA/CTO) ne sont pas gérées, seulement les achats.
+- La valeur passée du portefeuille de titres n'est connue qu'à partir des jours où l'application a été ouverte (pas d'historique de cours rétroactif).
 - Le capital restant dû des crédits baisse chaque mois, mais le **paiement de la mensualité** reste à saisir dans le Budget (par exemple en dépense récurrente) : il n'est pas généré automatiquement.
 - Les intérêts des livrets ne sont pas capitalisés automatiquement : seul le virement mensuel l'est.
 - Les calculs fiscaux sont des **estimations indicatives**, pas un conseil fiscal ou financier.

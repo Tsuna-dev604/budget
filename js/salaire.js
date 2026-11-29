@@ -49,10 +49,12 @@ function syncRecurrents() {
       if (date > now) break; // pas encore échu : on attend le jour J
       if (!r.lastSyncYm || ym > r.lastSyncYm) {
         if (!state.budget.some(b=>b._recId===r.id && b._ym===ym)) {
-          state.budget.push({
+          const op = {
             id:uid(), label:r.label, categ:r.categ, compteId:r.compteId||null,
             montant:r.montant, type:r.type||'revenu', date, _recId:r.id, _ym:ym
-          });
+          };
+          if (op.type==='virement') op.compteDestId = r.compteDestId||null; // virement récurrent entre comptes
+          state.budget.push(op);
           lastSyncReport.recurrents.push({label:r.label, montant:r.montant, type:r.type||'revenu', date});
         }
         r.lastSyncYm = ym;
@@ -106,22 +108,23 @@ function renderRecurrentsList() {
     return;
   }
   el.innerHTML = recs.map(r=>{
-    const isRev = (r.type||'revenu')==='revenu';
+    const isRev = (r.type||'revenu')==='revenu', isVir = r.type==='virement';
     const depuis = `${REC_MOIS[r.fromMonth]||''} ${esc(r.fromYear||'')}`;
     const jusqua = (r.toYear && r.toMonth) ? ` → ${REC_MOIS[r.toMonth]||''} ${esc(r.toYear)}` : '';
     const prochaine = getRecurrentProchaineEcheance(r);
     // Sans compte rattaché, l'opération apparaît dans le Budget mais n'a aucun effet sur un solde de compte.
     const compteOk = r.compteId && state.comptes.some(c=>c.id===r.compteId);
-    const compteTxt = compteOk ? esc(compteLabel(r.compteId))
+    const compteTxt = isVir ? `${esc(compteLabel(r.compteId))} → ${esc(compteLabel(r.compteDestId))}`
+      : compteOk ? esc(compteLabel(r.compteId))
       : (state.comptes.length ? '<span style="color:var(--red)">⚠ sans compte : aucun solde mis à jour</span>' : 'sans compte');
     return `<div class="alloc-row" style="gap:12px">
       <div style="min-width:0">
-        <div style="color:var(--text);font-weight:500">${esc(r.label)} <span class="badge ${isRev?'badge-green':'badge-red'}" style="margin-left:6px">${isRev?'Revenu':'Dépense'}</span></div>
+        <div style="color:var(--text);font-weight:500">${esc(r.label)} <span class="badge ${isRev?'badge-green':isVir?'badge-blue':'badge-red'}" style="margin-left:6px">${isRev?'Revenu':isVir?'Virement':'Dépense'}</span></div>
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:2px">le ${esc(r.jour||1)} du mois · ${esc(r.categ||'—')} · ${compteTxt} · ${depuis}${jusqua}</div>
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:2px">${prochaine ? 'Prochaine échéance : '+fmtDateFr(prochaine) : 'Période terminée'}</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-        <span style="font-family:var(--font-mono);font-weight:600;color:${isRev?'var(--green)':'var(--red)'}">${isRev?'+':'−'}${fmt(r.montant)}</span>
+        <span style="font-family:var(--font-mono);font-weight:600;color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?'⇄ ':'−'}${fmt(r.montant)}</span>
         <div class="row-actions">
           <button class="icon-btn" onclick="openRecurrentForm('${r.id}')" title="Modifier">✎</button>
           <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">✕</button>
@@ -133,13 +136,24 @@ function renderRecurrentsList() {
 
 // ── Formulaire ──
 function recurrentCategOptions(type, selected) {
-  const list = type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
+  const list = type==='virement' ? [CATEG_TRANSFERT] : type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
   const sel = document.getElementById('salCateg');
   sel.innerHTML = list.map(c=>`<option value="${c}">${c}</option>`).join('');
   sel.value = list.includes(selected) ? selected : list[0];
 }
 function onRecurrentTypeChange() {
   recurrentCategOptions(document.getElementById('salType').value, '');
+  // Le libellé proposé par défaut (« Salaire net ») ne convient plus si le type change.
+  const lbl = document.getElementById('salLabel');
+  if (lbl.value==='Salaire net' && !document.getElementById('salEditId').value) lbl.value = '';
+  toggleRecurrentVirementFields();
+}
+// Virement entre comptes : pas de catégorie, un compte débité et un compte crédité.
+function toggleRecurrentVirementFields() {
+  const vir = document.getElementById('salType').value==='virement';
+  document.getElementById('salCategWrap').style.display = vir ? 'none' : '';
+  document.getElementById('salCompteDestWrap').style.display = vir ? '' : 'none';
+  document.getElementById('salCompteLabel').textContent = vir ? 'Compte débité' : 'Compte associé';
 }
 function openRecurrentForm(id) {
   populateCompteSelects();
@@ -155,6 +169,9 @@ function openRecurrentForm(id) {
   document.getElementById('salJour').value = r ? (r.jour||1) : 1;
   // Nouveau : on propose d'office le premier compte (sinon l'opération n'alimente aucun solde).
   document.getElementById('salCompte').value = r ? (r.compteId||'') : (state.comptes[0] ? state.comptes[0].id : '');
+  document.getElementById('salCompteDest').innerHTML = state.comptes.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+  document.getElementById('salCompteDest').value = r && r.compteDestId ? r.compteDestId : (state.comptes[1] ? state.comptes[1].id : '');
+  toggleRecurrentVirementFields();
   document.getElementById('salFromMonth').value = r ? r.fromMonth : now.getMonth()+1;
   document.getElementById('salFromYear').value = r ? r.fromYear : now.getFullYear();
   document.getElementById('salToMonth').value = r ? (r.toMonth||'') : '';
@@ -169,9 +186,15 @@ function saveRecurrent() {
   const fromY = parseInt(document.getElementById('salFromYear').value);
   if (!montant || montant<=0 || !fromY) { notify('Montant et date de départ requis', true); return; }
   const type = document.getElementById('salType').value;
+  const compteDestId = type==='virement' ? (document.getElementById('salCompteDest').value||null) : null;
+  if (type==='virement') {
+    const src = document.getElementById('salCompte').value;
+    if (!src || !compteDestId || src===compteDestId) { notify('Un virement récurrent demande deux comptes différents', true); return; }
+  }
   const rec = {
     id: editId || ('rec_'+uid()),
-    label: document.getElementById('salLabel').value.trim() || (type==='revenu' ? 'Revenu récurrent' : 'Dépense récurrente'),
+    label: document.getElementById('salLabel').value.trim() || (type==='revenu' ? 'Revenu récurrent' : type==='virement' ? `Virement vers ${compteLabel(compteDestId)}` : 'Dépense récurrente'),
+    compteDestId,
     type, montant,
     jour: clampJourMois(document.getElementById('salJour').value),
     categ: document.getElementById('salCateg').value,

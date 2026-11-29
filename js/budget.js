@@ -56,7 +56,9 @@ function saveBudget() {
 function editBudget(id) {
   const b = state.budget.find(x=>x.id===id);
   if (!b) return;
-  if (b.type==='virement') { notify('Ce virement d\'épargne se modifie depuis Liquidités › Épargne automatique', true); return; }
+  const origine = origineLiee(b);
+  if (origine) { notify(`Cette opération se modifie depuis ${origine}`, true); return; }
+  if (b.type==='virement') { openTransfert(id); return; }
   editBudgetId = id;
   document.getElementById('budgetModalTitle').textContent = 'Modifier l\'opération';
   document.getElementById('bType').value = b.type;
@@ -70,8 +72,9 @@ function editBudget(id) {
   openModal('modalBudget');
 }
 function deleteBudget(id) {
-  if (!confirm('Supprimer cette opération ?')) return;
   const cible = state.budget.find(b=>b.id===id);
+  if (cible && (cible._peaVenteId || cible._peaDivId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
+  if (!confirm('Supprimer cette opération ?')) return;
   if (cible && cible._versementActif) retirerVirementDuLivret(cible); // défait aussi l'effet sur le livret
   state.budget = state.budget.filter(b=>b.id!==id);
   checkedDepenseIds.delete(id);
@@ -124,7 +127,7 @@ function buildCompteFilter() {
 const CATEG_FILTER_GROUPS = [
   {type:'depense', label:'Dépenses', ordre:CATEG_DEPENSE},
   {type:'revenu', label:'Revenus', ordre:CATEG_REVENU},
-  {type:'virement', label:'Virements d\'épargne', ordre:[]},
+  {type:'virement', label:'Virements', ordre:[]},
 ];
 const categOf = b => b.categ || 'Autre';
 function buildCategFilter(items, typeFiltre) {
@@ -160,6 +163,14 @@ function setBudgetCategFilter(type, categ) {
   sel.value = (sel.value===v || !opt) ? 'all' : v;
   renderBudgetTable();
 }
+// Recherche insensible à la casse et aux accents.
+const normTxtBudget = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function resetBudgetFilters() {
+  ['filterBudgetType','filterBudgetCompte','filterBudgetCateg'].forEach(id=>{ const el = document.getElementById(id); if (el) el.value = 'all'; });
+  const q = document.getElementById('filterBudgetSearch'); if (q) q.value = '';
+  renderBudgetTable();
+}
+function toggleBudgetToolsMenu(e) { toggleSimpleMenu(e, 'budgetToolsMenu'); }
 function resetBudgetCategFilter() {
   const sel = document.getElementById('filterBudgetCateg');
   if (sel) sel.value = 'all';
@@ -179,7 +190,9 @@ function renderBudgetTable() {
   if (type!=='all') items = items.filter(b=>b.type===type);
   if (compteFiltre==='budget') items = items.filter(b=>compteDansBudget(b.compteId));
   else if (compteFiltre==='none') items = items.filter(b=>!b.compteId);
-  else if (compteFiltre!=='all') items = items.filter(b=>b.compteId===compteFiltre);
+  else if (compteFiltre!=='all') items = items.filter(b=>b.compteId===compteFiltre || b.compteDestId===compteFiltre);
+  const recherche = normTxtBudget(document.getElementById('filterBudgetSearch')?.value||'');
+  if (recherche) items = items.filter(b=>normTxtBudget(`${b.label} ${b.categ||''}`).includes(recherche));
   const categFiltre = buildCategFilter(items, type);
   if (categFiltre) items = items.filter(b=>b.type===categFiltre.type && categOf(b)===categFiltre.categ);
   // Un compte (ou « sans compte ») choisi explicitement est totalisé tel quel, même hors budget.
@@ -188,7 +201,9 @@ function renderBudgetTable() {
   // Un virement d'épargne n'est ni un revenu ni une dépense : il est exclu du solde net et du taux d'épargne.
   // Les opérations des comptes « hors budget » restent listées (grisées) mais ne sont pas totalisées.
   let rev=0, dep=0, vir=0;
-  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement')vir+=b.montant;else dep+=b.montant;});
+  // Seuls les virements d'épargne (sans compte destination) sont signalés : un virement entre deux comptes
+  // courants ne fait que déplacer de l'argent.
+  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
   const solde = rev-dep;
@@ -205,7 +220,11 @@ function renderBudgetTable() {
   if (virEl) virEl.textContent = vir>0 ? `dont ${fmt(vir)} virés vers l'épargne` : '';
 
   const lbl = month==='all'?`Année ${year}`:`${MOIS[parseInt(month)]} ${year}`;
-  document.getElementById('budgetMonthLabel').textContent = lbl + (categFiltre ? ` · ${categFiltre.categ}` : '');
+  document.getElementById('budgetMonthLabel').textContent = lbl + (categFiltre ? ` · ${categFiltre.categ}` : '') + (recherche ? ` · « ${document.getElementById('filterBudgetSearch').value.trim()} »` : '');
+  const kpiLbl = document.getElementById('budgetMonthLabelKpi');
+  if (kpiLbl) kpiLbl.textContent = lbl;
+  const resetBtn = document.getElementById('budgetFiltersReset');
+  if (resetBtn) resetBtn.style.visibility = (type!=='all' || compteFiltre!=='all' || categFiltre || recherche) ? 'visible' : 'hidden';
   const categInfo = document.getElementById('budgetCategFilterInfo');
   if (categInfo) {
     categInfo.style.display = categFiltre ? 'flex' : 'none';
@@ -217,25 +236,35 @@ function renderBudgetTable() {
   }
 
   const tbody = document.getElementById('budgetTbody');
-  tbody.innerHTML = items.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>`
+  tbody.innerHTML = items.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{
+    const transfert = b.type==='virement' && b.compteDestId;
+    const compteCell = transfert
+      ? `<span class="transfer-cell">${b.compteId?esc(compteLabel(b.compteId)):'Titres'} <span style="color:var(--text3)">→</span> ${esc(compteLabel(b.compteDestId))}</span>`
+      : b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>';
+    const typeBadge = b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
+      : b.type==='virement' ? (transfert?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
+      : '<span class="badge badge-red">Dépense</span>';
+    const signe = b.type==='revenu' ? '+' : transfert ? '⇄ ' : '−';
+    return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
       <td>${b.type==='depense'?`<input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedDepenseIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)">`:''}</td>
-      <td class="highlight">${esc(b.date)}</td>
+      <td class="highlight" style="white-space:nowrap">${esc(b.date)}</td>
       <td class="highlight">${(b._recId||b._versementActif)?'🔁 ':''}${esc(b.label)}</td>
       <td><span class="badge categ-filter-badge" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" onclick="setBudgetCategFilter(this.dataset.type, this.dataset.categ)" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
-      <td>${b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>'}</td>
-      <td>${b.type==='revenu'?'<span class="badge badge-green">Revenu</span>':b.type==='virement'?'<span class="badge badge-blue">Épargne</span>':'<span class="badge badge-red">Dépense</span>'}</td>
-      <td class="${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}">${b.type==='revenu'?'+':'−'}${fmt(b.montant)}</td>
+      <td>${compteCell}</td>
+      <td>${typeBadge}</td>
+      <td class="${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
       <td><div class="row-actions">
         <button class="icon-btn" onclick="editBudget('${b.id}')">✎</button>
         <button class="icon-btn del" onclick="deleteBudget('${b.id}')">✕</button>
       </div></td>
-    </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
+    </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
 
   renderCategRecap(year);
   renderPrevisionWidget();
   renderAnomaliesWidget();
   renderEvolutionCategories();
+  renderRevDep12();
   updateDepenseSelectionBar();
   syncCheckAllDepensesState();
 }
@@ -283,6 +312,8 @@ function updateDepenseSelectionBar() {
   const countEl = document.getElementById('depenseSelectionCount');
   const totalEl = document.getElementById('depenseSelectionTotal');
   if (countEl) countEl.textContent = items.length;
+  const bar = document.getElementById('depenseSelectionBar');
+  if (bar) bar.style.display = items.length ? 'flex' : 'none'; // visible seulement quand des dépenses sont cochées
   if (totalEl) totalEl.textContent = fmt(total);
 }
 // Résout le "mois de référence" (AAAA-MM) à partir des filtres actuels de la page Budget :
@@ -565,4 +596,87 @@ function renderEvolutionCategories() {
       </tr>
     </tbody>
     <caption style="caption-side:bottom;text-align:left;padding:10px 12px 0;font-size:11px;color:var(--text3)">Moyenne : mois complets depuis le premier mois de dépenses. Tendance : 3 derniers mois complets comparés aux 3 précédents (affichée à partir de 6 mois complets d'historique).</caption>`;
+}
+
+// ═══════════════════════════════════════
+//  REVENUS, DÉPENSES & TAUX D'ÉPARGNE — 12 derniers mois
+//  Fenêtre glissante terminée au mois en cours (indépendante des filtres de la page), comptes du budget
+//  uniquement. Les virements (épargne, entre comptes) ne sont ni des revenus ni des dépenses.
+//  Taux d'épargne du mois = (revenus − dépenses) / revenus. Les moyennes ne portent que sur les mois
+//  COMPLETS depuis le premier mois avec des opérations : le mois en cours, inachevé, les fausserait.
+// ═══════════════════════════════════════
+let chartRevDep12 = null;
+function getRevDep12(nbMois=12) {
+  const months = [];
+  let ym = today().slice(0,7);
+  for (let i=0;i<nbMois;i++) { months.unshift(ym); ym = prevYm(ym); }
+  const idx = new Map(months.map((m,i)=>[m,i]));
+  const rev = months.map(()=>0), dep = months.map(()=>0);
+  getBudgetOps().forEach(b=>{
+    const i = idx.get(b.date.slice(0,7));
+    if (i===undefined) return;
+    if (b.type==='revenu') rev[i] += b.montant;
+    else if (b.type==='depense') dep[i] += b.montant;
+  });
+  const taux = months.map((_,i)=>rev[i]>0 ? (rev[i]-dep[i])/rev[i]*100 : null);
+  return {months, rev, dep, taux};
+}
+function renderRevDep12() {
+  const wrap = document.getElementById('revDep12Wrap');
+  if (!wrap) return;
+  const empty = document.getElementById('revDep12Empty');
+  const stats = document.getElementById('revDep12Stats');
+  const {months, rev, dep, taux} = getRevDep12(12);
+  const lbl = document.getElementById('revDep12Label');
+  if (lbl) lbl.textContent = formatPeriodeMois(months[0], months[months.length-1]) + ' · mois en cours partiel';
+  if (chartRevDep12) { chartRevDep12.destroy(); chartRevDep12 = null; }
+  if (!rev.some(v=>v>0) && !dep.some(v=>v>0)) {
+    wrap.style.display = 'none'; empty.style.display = 'block'; stats.innerHTML = '';
+    return;
+  }
+  wrap.style.display = 'block'; empty.style.display = 'none';
+
+  const labels = months.map(m=>new Date(m+'-01T00:00:00').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}));
+  const cText3 = cssVar('--text3','#8b93a8'), cGreen = cssVar('--green','#22c55e'), cRed = cssVar('--red','#ef4444'), cAccent = cssVar('--gold','#5b8def');
+  const mono = {family:'DM Mono', size:10};
+  chartRevDep12 = new Chart(document.getElementById('chartRevDep12').getContext('2d'), {
+    data:{labels, datasets:[
+      {type:'bar', label:'Revenus', data:rev, backgroundColor:cGreen, borderRadius:3, yAxisID:'y', order:2},
+      {type:'bar', label:'Dépenses', data:dep, backgroundColor:cRed, borderRadius:3, yAxisID:'y', order:2},
+      {type:'line', label:'Taux d\'épargne', data:taux, borderColor:cAccent, backgroundColor:cAccent, yAxisID:'y1',
+        tension:.3, borderWidth:2, pointRadius:3, spanGaps:true, order:1},
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{position:'bottom', labels:{color:cText3, boxWidth:10, font:mono}},
+        tooltip:{callbacks:{
+          label:ctx=>ctx.dataset.yAxisID==='y1' ? ` ${ctx.dataset.label} : ${ctx.raw===null?'—':fmtPct(ctx.raw,1)}` : ` ${ctx.dataset.label} : ${fmt(ctx.raw,0)}`,
+          footer:items=>{ const i = items[0].dataIndex; return `Solde : ${fmt(rev[i]-dep[i],0)}${i===months.length-1?' (mois en cours)':''}`; }
+        }}
+      },
+      scales:{
+        x:{grid:{display:false}, ticks:{color:cText3, font:mono}},
+        y:{beginAtZero:true, grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, callback:v=>fmt(v,0)}},
+        y1:{position:'right', grid:{display:false}, ticks:{color:cAccent, font:mono, callback:v=>v+' %'}, suggestedMin:0, suggestedMax:50}
+      }
+    }
+  });
+
+  // Moyennes sur les mois complets depuis le premier mois actif
+  const complets = months.length-1;
+  const premier = months.findIndex((_,i)=>i<complets && (rev[i]>0 || dep[i]>0));
+  const n = premier<0 ? 0 : complets-premier;
+  const somme = arr => arr.slice(premier, complets).reduce((a,v)=>a+v,0);
+  const revMoy = n ? somme(rev)/n : null, depMoy = n ? somme(dep)/n : null;
+  const tauxMoy = n && somme(rev)>0 ? (somme(rev)-somme(dep))/somme(rev)*100 : null;
+  const tauxComplets = taux.slice(0, complets).map((t,i)=>({t,i})).filter(x=>x.t!==null && x.i>=Math.max(premier,0));
+  const best = tauxComplets.length ? tauxComplets.reduce((a,b)=>b.t>a.t?b:a) : null;
+  const stat = (label, val, color) => `<div class="mini-stat"><div class="mini-stat-label">${label}</div><div class="mini-stat-val" style="color:${color}">${val}</div></div>`;
+  stats.innerHTML = n ? [
+    stat('Revenus moyens / mois', fmt(revMoy,0), 'var(--green)'),
+    stat('Dépenses moyennes / mois', fmt(depMoy,0), 'var(--red)'),
+    stat('Taux d\'épargne moyen', tauxMoy===null?'—':fmtPct(tauxMoy,1), tauxMoy===null?'var(--text3)':tauxMoy>=0?'var(--gold)':'var(--red)'),
+    stat('Meilleur mois', best ? `${labels[best.i]} · ${fmtPct(best.t,0)}` : '—', 'var(--text)'),
+  ].join('') + `<div class="form-hint" style="grid-column:1/-1">Moyennes sur ${n} mois complet${n>1?'s':''} (mois en cours exclu).</div>` : '';
 }

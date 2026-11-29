@@ -18,9 +18,37 @@ function compteTypeLabel(t) {
 
 // ── Accès tolérants (une ancienne ligne sans `achats` reste lisible avant migration) ──
 function peaAchats(t) { return Array.isArray(t.achats) ? t.achats : []; }
+function peaVentes(t) { return Array.isArray(t.ventes) ? t.ventes : []; }
+function peaDividendes(t) { return Array.isArray(t.dividendes) ? t.dividendes : []; }
 function peaQte(t) {
   if (!Array.isArray(t.achats)) return t.quantite||0;
-  return t.achats.reduce((s,a)=>s+(a.quantite||0),0);
+  return peaCalc(t).qty;
+}
+
+// Rejoue les achats et ventes d'une position dans l'ordre chronologique (achats avant ventes le même jour).
+// Méthode du prix moyen pondéré (PMP, règle fiscale française pour les titres) : une vente retire du prix de
+// revient la quantité vendue × PMP ; la plus-value réalisée = produit net de la vente − ce coût.
+// jusqua (AAAA-MM-JJ, facultatif) : état à cette date ; ignorerVenteId : pour valider une vente en modification.
+// Retourne {qty, base (prix de revient restant, frais inclus), baseBrute (hors frais), realise, parVente:{id: pv}}.
+function peaCalc(t, jusqua, ignorerVenteId) {
+  const ev = [];
+  peaAchats(t).forEach(a=>{ const c = peaAchatCout(t, a); ev.push({date:a.date||'', k:0, q:a.quantite||0, cout:c.investi, brut:c.brut}); });
+  peaVentes(t).forEach(v=>{ if (v.id!==ignorerVenteId) ev.push({date:v.date||'', k:1, q:v.quantite||0, produit:(v.quantite||0)*(v.prix||0)-(v.frais||0), id:v.id}); });
+  ev.sort((a,b)=>a.date.localeCompare(b.date) || a.k-b.k);
+  let qty=0, base=0, baseBrute=0, realise=0;
+  const parVente = {};
+  for (const e of ev) {
+    if (jusqua && e.date > jusqua) break;
+    if (e.k===0) { qty += e.q; base += e.cout; baseBrute += e.brut; continue; }
+    const qS = Math.min(e.q, qty);
+    const part = qty>0 ? qS/qty : 0;
+    const coutSorti = base*part;
+    const pv = (e.q>0 ? e.produit*qS/e.q : 0) - coutSorti;
+    base -= coutSorti; baseBrute -= baseBrute*part; qty -= qS; realise += pv;
+    parVente[e.id] = pv;
+  }
+  if (qty < 1e-9) { qty = 0; base = 0; baseBrute = 0; }
+  return {qty, base, baseBrute, realise, parVente};
 }
 function peaCoursActuel(t) {
   if (t.cours!==null && t.cours!==undefined) return t.cours;
@@ -148,6 +176,7 @@ function deletePeaCompte(idParam) {
   if (!id) return;
   if (!confirm('Supprimer ce compte et toutes ses positions ?')) return;
   state.peaComptes = state.peaComptes.filter(c=>c.id!==id);
+  state.peaTitres.filter(t=>t.compteId===id).forEach(peaDelierBudget);
   state.peaTitres  = state.peaTitres.filter(t=>t.compteId!==id);
   closeModal('modalPeaCompte');
   notify('Compte supprimé');
@@ -230,7 +259,9 @@ function savePeaTitre() {
   renderAll();
 }
 function deletePeaTitre(id) {
-  if (!confirm('Supprimer cette position et tous ses achats ?')) return;
+  if (!confirm('Supprimer cette position et tous ses achats, ventes et dividendes ?')) return;
+  const t = state.peaTitres.find(x=>x.id===id);
+  if (t) peaDelierBudget(t);
   state.peaTitres = state.peaTitres.filter(t=>t.id!==id);
   peaExpanded.delete(id);
   renderAll();
@@ -335,15 +366,21 @@ function peaPositionRow(t) {
     return {a, ...c, valeur, pv, pvPct:c.investi>0?pv/c.investi*100:0};
   });
   const sum = k => achats.reduce((s,x)=>s+x[k],0);
-  const quantite = achats.reduce((s,x)=>s+x.a.quantite,0);
-  const montantBrut = sum('brut'), investi = sum('investi');
-  const fxFrais = sum('fx'), ttfFrais = sum('ttf'), fraisCourtage = sum('courtage'), totalFrais = sum('frais');
+  // Quantité et prix de revient après ventes (PMP) : voir peaCalc().
+  const calc = peaCalc(t);
+  const quantite = calc.qty, montantBrut = calc.baseBrute, investi = calc.base;
+  const totalAchete = sum('investi');
+  const fxFrais = sum('fx'), ttfFrais = sum('ttf'), fraisCourtage = sum('courtage');
+  const fraisVentes = peaVentes(t).reduce((s,v)=>s+(v.frais||0),0);
+  const totalFrais = sum('frais') + fraisVentes;
   const valeur = quantite*coursActuel;
   const pv = valeur - investi;
   const pvPct = investi>0 ? pv/investi*100 : 0;
+  const dividendes = peaDividendes(t).reduce((s,d)=>s+(d.montant||0),0);
   const fiscal = getCompteFiscalInfo(compte);
   const impotEstime = Math.max(0,pv)*fiscal.rate;
-  return {t, compte, achats, quantite, montantBrut, fxFrais, ttfFrais, fraisCourtage, totalFrais, investi,
+  return {t, compte, achats, quantite, montantBrut, fxFrais, ttfFrais, fraisCourtage, fraisVentes, totalFrais, investi, totalAchete,
+    realise: calc.realise, parVente: calc.parVente, dividendes, solde: quantite===0 && peaVentes(t).length>0,
     pruBrut: quantite>0?montantBrut/quantite:0, pruNet: quantite>0?investi/quantite:0,
     coursActuel, valeur, terAnnuel:valeur*((t.ter||0)/100), pv, pvPct, fiscal, impotEstime,
     pvNetteFiscale: pv - (pv>0?impotEstime:0)};
@@ -376,12 +413,23 @@ function renderPeaAchatsDetail(r) {
     <div style="background:var(--bg4);border-radius:8px;padding:12px 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <span class="card-title">Achats — ${esc(t.nom)} (${r.achats.length})</span>
-        <button class="btn btn-gold" style="padding:6px 12px;font-size:10px" onclick="openAddPeaAchat('${t.id}')">+ Achat</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaVente('${t.id}')" ${r.quantite>0?'':'disabled'}>↘ Vente</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaDividende('${t.id}')">💶 Dividende</button>
+          <button class="btn btn-gold" style="padding:6px 12px;font-size:10px" onclick="openAddPeaAchat('${t.id}')">+ Achat</button>
+        </div>
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Date</th><th>Qté</th><th>Prix</th><th>Courtage</th><th>Change</th><th>TTF</th><th>Investi</th><th>Valeur</th><th>+/−</th><th>%</th><th></th></tr></thead>
         <tbody>${lignes}</tbody>
       </table></div>
+      ${(peaVentes(t).length || peaDividendes(t).length) ? `
+      <div class="card-title" style="margin:14px 0 6px">Ventes &amp; dividendes</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Détail</th><th>Montant</th><th>+/− réalisée</th><th></th></tr></thead>
+        <tbody>${peaMouvementsRows([t], r.parVente, false)}</tbody>
+      </table></div>` : ''}
+      ${r.achats.length>1 && peaVentes(t).length ? '<p class="form-hint" style="margin-top:8px">Après une vente, la valeur et la plus-value par achat ci-dessus portent sur les quantités achetées ; le total de la position suit la méthode du prix moyen pondéré.</p>' : ''}
     </div>
   </td></tr>`;
 }
@@ -406,7 +454,7 @@ function renderPeaComptesList() {
       return `
       <tr style="cursor:pointer" onclick="togglePeaPosition('${r.t.id}')" title="Cliquer pour voir / ajouter des achats">
         <td style="width:22px;color:var(--text3)">${open?'▾':'▸'}</td>
-        <td class="highlight">${esc(r.t.nom)}<div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">${r.t.ticker?esc(r.t.ticker)+' · ':''}${r.t.devise!=='EUR'?esc(r.t.devise)+' · ':''}${r.achats.length} achat${r.achats.length>1?'s':''}</div></td>
+        <td class="highlight" style="min-width:170px">${esc(r.t.nom)}<div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">${r.t.ticker?esc(r.t.ticker)+' · ':''}${r.t.devise!=='EUR'?esc(r.t.devise)+' · ':''}${r.achats.length} achat${r.achats.length>1?'s':''}${peaVentes(r.t).length?` · ${peaVentes(r.t).length} vente${peaVentes(r.t).length>1?'s':''}`:''}${r.dividendes>0?` · div. ${fmt(r.dividendes,0)}`:''}${r.solde?' · <span class="badge badge-gray">Soldée</span>':''}</div></td>
         <td style="${mono}">${fmtQte(r.quantite)}</td>
         <td style="${mono}">${fmt(r.pruBrut)}</td>
         <td style="${mono};color:var(--gold)" title="Courtage ${fmt(r.fraisCourtage)} + Change ${fmt(r.fxFrais)} + TTF ${fmt(r.ttfFrais)}">${fmt(r.pruNet)}</td>
@@ -419,7 +467,7 @@ function renderPeaComptesList() {
         <td style="${mono};color:var(--red)">${r.pv>0?'−'+fmt(r.impotEstime):'—'}</td>
         <td><div class="row-actions">
           <button class="icon-btn" onclick="event.stopPropagation();fetchPeaTitreCours('${r.t.id}')" title="Actualiser le cours (API)">🔄</button>
-          <button class="icon-btn" onclick="event.stopPropagation();openAddPeaAchat('${r.t.id}')" title="Ajouter un achat">＋</button>
+
           <button class="icon-btn" onclick="event.stopPropagation();openEditPeaTitre('${r.t.id}')" title="Modifier la position / le cours">✎</button>
           <button class="icon-btn del" onclick="event.stopPropagation();deletePeaTitre('${r.t.id}')" title="Supprimer la position">✕</button>
         </div></td>
@@ -460,20 +508,40 @@ function renderPeaComptesList() {
 }
 
 function renderPeaPortefeuille() {
-  const rows = (state.peaTitres||[]).map(peaPositionRow);
+  const toutes = (state.peaTitres||[]).map(peaPositionRow);
+  const rows = toutes.filter(r=>r.quantite>0); // positions soldées : hors répartition, mais comptées dans le réalisé
   const totalInvesti = rows.reduce((s,r)=>s+r.investi,0);
   const totalValeur  = rows.reduce((s,r)=>s+r.valeur,0);
+  const totalRealise = toutes.reduce((s,r)=>s+r.realise,0);
+  const totalDiv     = toutes.reduce((s,r)=>s+r.dividendes,0);
+  const totalAchete  = toutes.reduce((s,r)=>s+r.totalAchete,0);
+  const signe = v => (v>=0?'+':'')+fmt(v);
+  const colorer = (el, v) => { el.className = 'card-value '+(v>=0?'green':'red'); };
 
   document.getElementById('pkpi-investi').textContent = fmt(totalInvesti);
   document.getElementById('pkpi-valeur').textContent  = fmt(totalValeur);
   const pvTotal = totalValeur-totalInvesti;
   const pvEl = document.getElementById('pkpi-pv');
-  pvEl.textContent = (pvTotal>=0?'+':'')+fmt(pvTotal);
-  pvEl.className = 'card-value '+(pvTotal>=0?'green':'red');
+  pvEl.textContent = signe(pvTotal); colorer(pvEl, pvTotal);
+  const pvSub = document.getElementById('pkpi-perf-sub');
+  if (pvSub) pvSub.textContent = totalInvesti>0 ? `${pvTotal>=0?'+':''}${fmtPct(pvTotal/totalInvesti*100,1)} · brute de fiscalité` : 'Brute de fiscalité';
+  const realEl = document.getElementById('pkpi-realise');
+  if (realEl) { realEl.textContent = signe(totalRealise); colorer(realEl, totalRealise); }
+  const divEl = document.getElementById('pkpi-dividendes');
+  if (divEl) divEl.textContent = fmt(totalDiv);
+  const divSub = document.getElementById('pkpi-dividendes-sub');
+  if (divSub) {
+    const an = String(currentYear());
+    const cetteAnnee = (state.peaTitres||[]).reduce((s,t)=>s+peaDividendes(t).filter(d=>(d.date||'').startsWith(an)).reduce((a,d)=>a+(d.montant||0),0),0);
+    divSub.textContent = `dont ${fmt(cetteAnnee)} en ${an}`;
+  }
+  // Performance totale = (latente + réalisée + dividendes) / tout ce qui a été investi (achats, frais inclus).
   const perfEl = document.getElementById('pkpi-perf');
-  const perfPct = totalInvesti>0?(pvTotal/totalInvesti*100):0;
+  const gainTotal = pvTotal + totalRealise + totalDiv;
+  const perfPct = totalAchete>0 ? gainTotal/totalAchete*100 : 0;
   perfEl.textContent = (perfPct>=0?'+':'')+fmtPct(perfPct,1);
-  perfEl.className = 'card-value '+(perfPct>=0?'green':'red');
+  perfEl.title = `Gain total : ${signe(gainTotal)} sur ${fmt(totalAchete)} investis depuis le début`;
+  colorer(perfEl, perfPct);
 
   // Un instantané par jour de la valeur totale du portefeuille — base de l'historique.
   recordPrice('__pea_portefeuille__', totalValeur, today());
@@ -481,7 +549,7 @@ function renderPeaPortefeuille() {
   // Donut allocation par position (tous comptes confondus)
   if (chartPeaTitres){chartPeaTitres.destroy();chartPeaTitres=null;}
   const ctx = document.getElementById('chartPeaTitres');
-  const palette = ['#c9a84c','#4caf78','#4c8fc9','#9b59b6','#e8c97a','#c94c4c','#6ba3d6','#e74c3c','#16a085','#f39c12'];
+  const palette = [cssVar('--gold','#5b8def'),'#22c55e','#f59e0b','#8b7cf6','#06b6d4','#ec4899','#84cc16','#ef4444','#14b8a6','#f97316'];
   if (ctx && rows.length) {
     chartPeaTitres = new Chart(ctx.getContext('2d'),{
       type:'doughnut',
@@ -510,6 +578,8 @@ function renderPeaPortefeuille() {
   renderPeaComptesList();
   renderInvAv();
   renderPeaHistorique();
+  renderPeaEvolution();
+  renderPeaMouvements(toutes);
 }
 
 // ── Sous-onglets de la page Investissements ──
@@ -567,4 +637,270 @@ function renderPeaHistorique() {
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+}
+
+// ═══════════════════════════════════════
+//  VENTES & DIVIDENDES
+//  position.ventes[]     = {id, date, quantite, prix, frais}
+//  position.dividendes[] = {id, date, montant}  (montant net perçu)
+//  Facultativement crédités sur un compte courant :
+//    - vente    → virement entrant (compteId null, compteDestId = compte) : ni revenu ni dépense,
+//                 le compte monte de ce que les titres valaient → patrimoine net cohérent ;
+//    - dividende → revenu « Dividendes » du Budget.
+//  L'opération de Budget liée porte _peaVenteId / _peaDivId et ne se modifie que depuis ici.
+// ═══════════════════════════════════════
+function togglePeaToolsMenu(e) { toggleSimpleMenu(e, 'peaToolsMenu'); }
+
+const peaOpLiee = (champ, id) => state.budget.find(b=>b[champ]===id);
+function peaCompteOptions(selected) {
+  return '<option value="">— Aucun (espèces du compte-titres, non suivies) —</option>'
+    + state.comptes.map(c=>`<option value="${esc(c.id)}"${c.id===selected?' selected':''}>${esc(c.label)}</option>`).join('');
+}
+// Crée, met à jour ou retire l'opération de Budget liée à un mouvement.
+function peaSyncBudget(champ, id, compteId, op) {
+  const existante = peaOpLiee(champ, id);
+  if (!compteId) { if (existante) state.budget = state.budget.filter(b=>b!==existante); return; }
+  const data = {...op, [champ]:id};
+  if (existante) Object.assign(existante, data); else state.budget.push({id:uid(), ...data});
+}
+// Position supprimée : les opérations déjà passées sur les comptes restent (l'argent a bien été versé),
+// mais redeviennent des opérations ordinaires, modifiables dans le Budget.
+function peaDelierBudget(t) {
+  const ids = new Set([...peaVentes(t).map(v=>v.id), ...peaDividendes(t).map(d=>d.id)]);
+  state.budget.forEach(b=>{
+    if (ids.has(b._peaVenteId)) delete b._peaVenteId;
+    if (ids.has(b._peaDivId)) delete b._peaDivId;
+  });
+}
+
+function openPeaVente(posId, venteId) {
+  const t = state.peaTitres.find(x=>x.id===posId);
+  if (!t) return;
+  const v = venteId ? peaVentes(t).find(x=>x.id===venteId) : null;
+  const op = v ? peaOpLiee('_peaVenteId', v.id) : null;
+  document.getElementById('pvModalTitle').textContent = v ? 'Modifier la vente' : 'Vente de titres';
+  document.getElementById('pvTitreId').value = posId;
+  document.getElementById('pvEditId').value = v ? v.id : '';
+  document.getElementById('pvTitreLabel').textContent = t.nom + (t.ticker?` · ${t.ticker}`:'');
+  document.getElementById('pvDate').value = v ? v.date : today();
+  document.getElementById('pvQte').value = v ? v.quantite : '';
+  document.getElementById('pvPrix').value = v ? v.prix : (peaCoursActuel(t)||'');
+  document.getElementById('pvFrais').value = v ? (v.frais||0) : 0;
+  document.getElementById('pvCompte').innerHTML = peaCompteOptions(op ? op.compteDestId : (v ? '' : (state.comptes[0]?.id||'')));
+  document.getElementById('pvDeleteBtn').style.display = v ? 'inline-block' : 'none';
+  updatePeaVenteInfo();
+  openModal('modalPeaVente');
+}
+function updatePeaVenteInfo() {
+  const t = state.peaTitres.find(x=>x.id===document.getElementById('pvTitreId').value);
+  const info = document.getElementById('pvInfo');
+  if (!t || !info) return;
+  const editId = document.getElementById('pvEditId').value;
+  const date = document.getElementById('pvDate').value || today();
+  const avant = peaCalc(t, date, editId);
+  const q = parseFloat(document.getElementById('pvQte').value)||0;
+  const prix = parseFloat(document.getElementById('pvPrix').value)||0;
+  const frais = parseFloat(document.getElementById('pvFrais').value)||0;
+  const pmp = avant.qty>0 ? avant.base/avant.qty : 0;
+  const produit = q*prix - frais, pv = produit - pmp*Math.min(q, avant.qty);
+  info.innerHTML = `Détenus à cette date : <strong>${fmtQte(avant.qty)}</strong> · prix de revient moyen ${fmt(pmp)}`
+    + (q>0 ? `<br>Produit net : <strong>${fmt(produit)}</strong> · plus-value réalisée : <strong style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</strong>` : '')
+    + (q > avant.qty + 1e-9 ? '<br><span style="color:var(--red)">Quantité supérieure aux titres détenus à cette date.</span>' : '');
+}
+function savePeaVente() {
+  const t = state.peaTitres.find(x=>x.id===document.getElementById('pvTitreId').value);
+  if (!t) return;
+  const editId = document.getElementById('pvEditId').value;
+  const date = document.getElementById('pvDate').value;
+  const quantite = parseFloat(document.getElementById('pvQte').value)||0;
+  const prix = parseFloat(document.getElementById('pvPrix').value)||0;
+  const frais = parseFloat(document.getElementById('pvFrais').value)||0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { notify('Date invalide', true); return; }
+  if (quantite<=0 || prix<=0) { notify('Quantité et prix de vente requis', true); return; }
+  if (quantite > peaCalc(t, date, editId).qty + 1e-9) { notify('Quantité supérieure aux titres détenus à cette date', true); return; }
+  // Les ventes déjà saisies APRÈS cette date doivent rester possibles.
+  const v = {id: editId||uid(), date, quantite, prix, frais};
+  if (!Array.isArray(t.ventes)) t.ventes = [];
+  const autres = t.ventes.filter(x=>x.id!==v.id);
+  const essai = {...t, ventes:[...autres, v]};
+  const incoherente = autres.find(x=>x.date>date && x.quantite > peaCalc(essai, x.date, x.id).qty + 1e-9);
+  if (incoherente) { notify(`Cette vente rendrait impossible celle du ${fmtDateFr(incoherente.date)}`, true); return; }
+  t.ventes = [...autres, v];
+  const compteId = document.getElementById('pvCompte').value || null;
+  peaSyncBudget('_peaVenteId', v.id, compteId, {label:`Vente ${t.nom}`, categ:'Vente de titres', montant:Math.round((quantite*prix-frais)*100)/100,
+    type:'virement', date, compteId:null, compteDestId:compteId});
+  peaExpanded.add(t.id);
+  closeModal('modalPeaVente');
+  notify(editId ? 'Vente modifiée' : 'Vente enregistrée');
+  renderAll();
+}
+
+function openPeaDividende(posId, divId) {
+  const t = state.peaTitres.find(x=>x.id===posId);
+  if (!t) return;
+  const d = divId ? peaDividendes(t).find(x=>x.id===divId) : null;
+  const op = d ? peaOpLiee('_peaDivId', d.id) : null;
+  document.getElementById('pdModalTitle').textContent = d ? 'Modifier le dividende' : 'Dividende';
+  document.getElementById('pdTitreId').value = posId;
+  document.getElementById('pdEditId').value = d ? d.id : '';
+  document.getElementById('pdTitreLabel').textContent = t.nom + (t.ticker?` · ${t.ticker}`:'');
+  document.getElementById('pdDate').value = d ? d.date : today();
+  document.getElementById('pdMontant').value = d ? d.montant : '';
+  // PEA : les dividendes restent en général dans le plan ; CTO : souvent versés sur le compte courant.
+  const compte = state.peaComptes.find(c=>c.id===t.compteId);
+  const defaut = compte && compte.type==='CTO' ? (state.comptes[0]?.id||'') : '';
+  document.getElementById('pdCompte').innerHTML = peaCompteOptions(op ? op.compteId : (d ? '' : defaut));
+  document.getElementById('pdDeleteBtn').style.display = d ? 'inline-block' : 'none';
+  openModal('modalPeaDividende');
+}
+function savePeaDividende() {
+  const t = state.peaTitres.find(x=>x.id===document.getElementById('pdTitreId').value);
+  if (!t) return;
+  const editId = document.getElementById('pdEditId').value;
+  const date = document.getElementById('pdDate').value;
+  const montant = parseFloat(document.getElementById('pdMontant').value)||0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { notify('Date invalide', true); return; }
+  if (montant<=0) { notify('Montant requis', true); return; }
+  if (!Array.isArray(t.dividendes)) t.dividendes = [];
+  const d = {id: editId||uid(), date, montant};
+  t.dividendes = [...t.dividendes.filter(x=>x.id!==d.id), d];
+  const compteId = document.getElementById('pdCompte').value || null;
+  peaSyncBudget('_peaDivId', d.id, compteId, {label:`Dividende ${t.nom}`, categ:'Dividendes', montant, type:'revenu', date, compteId});
+  peaExpanded.add(t.id);
+  closeModal('modalPeaDividende');
+  notify(editId ? 'Dividende modifié' : 'Dividende enregistré');
+  renderAll();
+}
+function deletePeaMouvement(liste, posId, id) {
+  const t = state.peaTitres.find(x=>x.id===posId);
+  if (!t || !id) return;
+  const champ = liste==='ventes' ? '_peaVenteId' : '_peaDivId';
+  const op = peaOpLiee(champ, id);
+  if (liste==='ventes') {
+    const essai = {...t, ventes: peaVentes(t).filter(v=>v.id!==id)};
+    // Sans cette vente, rien ne change pour les ventes suivantes (on détient plus de titres) : toujours possible.
+    if (!confirm('Supprimer cette vente ?' + (op ? `\n\nLe crédit de ${fmt(op.montant)} sur « ${compteLabel(op.compteDestId)} » sera aussi retiré.` : ''))) return;
+    t.ventes = essai.ventes;
+  } else {
+    if (!confirm('Supprimer ce dividende ?' + (op ? `\n\nLe revenu de ${fmt(op.montant)} sur « ${compteLabel(op.compteId)} » sera aussi retiré du Budget.` : ''))) return;
+    t.dividendes = peaDividendes(t).filter(d=>d.id!==id);
+  }
+  if (op) state.budget = state.budget.filter(b=>b!==op);
+  closeModal('modalPeaVente'); closeModal('modalPeaDividende');
+  renderAll();
+}
+
+// Lignes « ventes & dividendes » d'une ou plusieurs positions, plus récentes d'abord.
+function peaMouvementsRows(titres, parVenteParam, avecTitre=true) {
+  const lignes = [];
+  titres.forEach(t=>{
+    const parVente = parVenteParam || peaCalc(t).parVente;
+    peaVentes(t).forEach(v=>lignes.push({t, date:v.date, kind:'vente', v, pv:parVente[v.id]}));
+    peaDividendes(t).forEach(d=>lignes.push({t, date:d.date, kind:'div', d}));
+  });
+  return lignes.sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{
+    const op = l.kind==='vente' ? peaOpLiee('_peaVenteId', l.v.id) : peaOpLiee('_peaDivId', l.d.id);
+    const dest = op ? compteLabel(l.kind==='vente' ? op.compteDestId : op.compteId) : null;
+    const montant = l.kind==='vente' ? l.v.quantite*l.v.prix-(l.v.frais||0) : l.d.montant;
+    const detail = l.kind==='vente' ? `${fmtQte(l.v.quantite)} × ${fmt(l.v.prix)}${l.v.frais?` − ${fmt(l.v.frais)} de frais`:''}` : 'Net perçu';
+    const edit = l.kind==='vente' ? `openPeaVente('${l.t.id}','${l.v.id}')` : `openPeaDividende('${l.t.id}','${l.d.id}')`;
+    const del = l.kind==='vente' ? `deletePeaMouvement('ventes','${l.t.id}','${l.v.id}')` : `deletePeaMouvement('dividendes','${l.t.id}','${l.d.id}')`;
+    return `<tr>
+      <td style="white-space:nowrap">${esc(fmtDateFr(l.date))}</td>
+      ${avecTitre ? `<td class="highlight">${esc(l.t.nom)}</td>` : ''}
+      <td>${l.kind==='vente' ? '<span class="badge badge-blue">Vente</span>' : '<span class="badge badge-green">Dividende</span>'}</td>
+      <td style="font-family:var(--font-mono);font-size:12px">${detail}${dest?`<div style="font-size:10px;color:var(--text3)">→ ${esc(dest)}</div>`:''}</td>
+      <td class="${l.kind==='vente'?'blue':'green'}">${fmt(montant)}</td>
+      <td class="${l.kind==='vente' ? ((l.pv||0)>=0?'green':'red') : ''}">${l.kind==='vente' ? `${(l.pv||0)>=0?'+':''}${fmt(l.pv||0)}` : '—'}</td>
+      <td><div class="row-actions">
+        <button class="icon-btn" onclick="${edit}" title="Modifier">✎</button>
+        <button class="icon-btn del" onclick="${del}" title="Supprimer">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+let chartPeaDividendes = null;
+function renderPeaMouvements(rows) {
+  const list = document.getElementById('peaMouvementsList');
+  if (list) {
+    const titres = state.peaTitres||[];
+    const corps = peaMouvementsRows(titres);
+    list.innerHTML = corps ? `<div class="table-wrap" style="max-height:420px;overflow-y:auto"><table>
+      <thead><tr><th>Date</th><th>Titre</th><th>Type</th><th>Détail</th><th>Montant</th><th>+/− réalisée</th><th></th></tr></thead>
+      <tbody>${corps}</tbody></table></div>`
+      : `<div class="empty-state" style="padding:32px 16px"><div class="empty-state-icon">⇅</div>
+        <div class="empty-state-text">Aucune vente ni dividende. Dépliez une position (Comptes &amp; Positions) : les boutons « ↘ Vente » et « 💶 Dividende » s'y trouvent.</div></div>`;
+  }
+  // Dividendes par année
+  const wrap = document.getElementById('peaDivChartWrap'), empty = document.getElementById('peaDivEmpty');
+  if (!wrap) return;
+  const parAn = {};
+  (state.peaTitres||[]).forEach(t=>peaDividendes(t).forEach(d=>{ const a = (d.date||'').slice(0,4); if (a) parAn[a] = (parAn[a]||0)+(d.montant||0); }));
+  const annees = Object.keys(parAn).sort();
+  if (chartPeaDividendes) { chartPeaDividendes.destroy(); chartPeaDividendes = null; }
+  if (!annees.length) { wrap.style.display='none'; empty.style.display='block'; return; }
+  wrap.style.display='block'; empty.style.display='none';
+  const cText3 = cssVar('--text3','#8b93a8'), mono = {family:'DM Mono', size:10};
+  chartPeaDividendes = new Chart(document.getElementById('chartPeaDividendes').getContext('2d'), {
+    type:'bar',
+    data:{labels:annees, datasets:[{label:'Dividendes', data:annees.map(a=>parAn[a]), backgroundColor:cssVar('--green','#22c55e'), borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)}`}}},
+      scales:{x:{grid:{display:false}, ticks:{color:cText3, font:mono}}, y:{beginAtZero:true, grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, callback:v=>fmt(v,0)}}}}
+  });
+}
+
+// ═══════════════════════════════════════
+//  CAPITAL INVESTI vs VALEUR DU PORTEFEUILLE
+//  - Capital investi : prix de revient des titres détenus (achats, frais inclus, moins le coût des titres
+//    vendus), reconstruit EXACTEMENT à chaque date d'achat ou de vente : courbe en escalier.
+//  - Valeur : instantanés réels enregistrés chaque jour d'utilisation (priceHistory '__pea_portefeuille__')
+//    et la valeur du jour. Aucune valeur passée n'est inventée : la courbe commence au premier instantané.
+// ═══════════════════════════════════════
+let chartPeaEvol = null;
+function getPeaCapitalInvestiSerie() {
+  const titres = state.peaTitres||[];
+  const dates = new Set();
+  titres.forEach(t=>{ peaAchats(t).forEach(a=>a.date&&dates.add(a.date)); peaVentes(t).forEach(v=>v.date&&dates.add(v.date)); });
+  const triees = [...dates].sort();
+  if (!triees.length) return [];
+  const pts = triees.map(d=>({date:d, investi:titres.reduce((s,t)=>s+peaCalc(t, d).base, 0)}));
+  const t0 = today();
+  if (pts[pts.length-1].date < t0) pts.push({date:t0, investi:pts[pts.length-1].investi});
+  return pts;
+}
+function renderPeaEvolution() {
+  const wrap = document.getElementById('peaEvolWrap');
+  if (!wrap) return;
+  const empty = document.getElementById('peaEvolEmpty');
+  const sub = document.getElementById('peaEvolSub');
+  const investi = getPeaCapitalInvestiSerie();
+  if (chartPeaEvol) { chartPeaEvol.destroy(); chartPeaEvol = null; }
+  if (!investi.length) { wrap.style.display='none'; empty.style.display='block'; if (sub) sub.textContent=''; return; }
+  wrap.style.display='block'; empty.style.display='none';
+  const valeurs = (state.priceHistory||[]).filter(p=>p.id==='__pea_portefeuille__').sort((a,b)=>a.date.localeCompare(b.date));
+  if (sub) sub.textContent = valeurs.length
+    ? `Valeur enregistrée depuis le ${fmtDateFr(valeurs[0].date)} · ${valeurs.length} relevé${valeurs.length>1?'s':''}`
+    : 'La valeur s\'enregistre chaque jour où vous ouvrez l\'application';
+  const ts = iso => new Date(iso+'T00:00:00').getTime();
+  const dateFr = v => new Date(v).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'2-digit'});
+  const cText3 = cssVar('--text3','#8b93a8'), cAccent = cssVar('--gold','#5b8def'), cBlue = cssVar('--blue','#3b82f6');
+  const mono = {family:'DM Mono', size:10};
+  chartPeaEvol = new Chart(document.getElementById('chartPeaEvol').getContext('2d'), {
+    type:'line',
+    data:{datasets:[
+      {label:'Capital investi', data:investi.map(p=>({x:ts(p.date), y:Math.round(p.investi*100)/100})), stepped:'before',
+        borderColor:cText3, backgroundColor:'transparent', borderWidth:2, borderDash:[5,4], pointRadius:0},
+      {label:'Valeur du portefeuille', data:valeurs.map(p=>({x:ts(p.date), y:p.valeur})), borderColor:cAccent,
+        backgroundColor:'color-mix(in srgb, '+cAccent+' 12%, transparent)', fill:false, tension:.25, borderWidth:2.5,
+        pointRadius:valeurs.length<40?2:0},
+    ]},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false, axis:'x'},
+      plugins:{legend:{position:'bottom', labels:{color:cText3, boxWidth:10, font:mono}},
+        tooltip:{callbacks:{title:items=>items.length?dateFr(items[0].parsed.x):'', label:ctx=>` ${ctx.dataset.label} : ${fmt(ctx.parsed.y)}`}}},
+      scales:{
+        x:{type:'linear', grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, maxTicksLimit:8, callback:v=>dateFr(v)}},
+        y:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:mono, callback:v=>fmt(v,0)}}
+      }}
+  });
 }

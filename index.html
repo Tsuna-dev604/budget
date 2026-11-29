@@ -14,9 +14,19 @@
 <script>
 (function(){
   try {
+    var themes = ['dark','black','slate','light','cream','blue'];
     var theme = localStorage.getItem('theme');
-    if (!theme) theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
+    if (themes.indexOf(theme) < 0) theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    var root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    // Couleur d'accent personnalisée (même calcul que applyAccentVars, js/theme.js)
+    var a = localStorage.getItem('accent');
+    if (a && /^#[0-9a-f]{6}$/i.test(a)) {
+      var lum = [1,3,5].map(function(i){ var v = parseInt(a.slice(i,i+2),16)/255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+      root.style.setProperty('--gold', a);
+      root.style.setProperty('--gold2', 'color-mix(in srgb, '+a+' 80%, white)');
+      root.style.setProperty('--on-accent', (0.2126*lum[0]+0.7152*lum[1]+0.0722*lum[2]) > 0.45 ? '#111111' : '#ffffff');
+    }
     if (localStorage.getItem('sidebarCollapsed') === '1') document.documentElement.classList.add('sidebar-collapsed');
   } catch(e) {}
 })();
@@ -25,7 +35,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129a">
+<link rel="stylesheet" href="css/style.css?v=20261129b">
 </head>
 <body>
 
@@ -103,51 +113,44 @@
 
     <!-- ═══════ SYNTHÈSE ═══════ -->
     <section id="synthese" class="section active">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="page-head">
         <div><h2 class="section-title">Vue d'ensemble du Patrimoine</h2>
         <p class="section-subtitle" id="lastUpdated">Dernière mise à jour : —</p></div>
-        <div class="synthese-toolbar">
-          <div class="layout-menu" id="syntheseAddMenu">
-            <button class="btn" onclick="toggleSyntheseAddMenu(event)" title="Réafficher un indicateur ou un bloc retiré">＋ Ajouter</button>
-            <div class="layout-menu-list" id="syntheseAddMenuList"></div>
-          </div>
-          <button class="btn" id="syntheseEditBtn" onclick="toggleSyntheseEdit()" title="Déplacer, redimensionner ou retirer les blocs">✎ Modifier la page</button>
-        </div>
+        <div class="page-actions"><div class="layout-toolbar" data-layout-section="synthese"></div></div>
       </div>
-      <div class="layout-edit-hint" id="syntheseEditHint">Glissez un bloc pour le déplacer · coin ↘ pour le redimensionner (double-clic : taille par défaut) · ✕ pour le retirer</div>
 
       <!-- Ligne 1 : 5 KPI essentiels -->
-      <div class="kpi-grid kpi-grid-auto" id="kpiGrid">
-        <div class="card card-sm" data-kpi="net">
+      <div class="kpi-grid kpi-grid-auto" id="kpiGrid" data-layout="synthese.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="net">
           <div class="card-title">Patrimoine Net</div>
           <div class="card-value gold" id="kpi-net">—</div>
           <div class="card-sub" id="kpi-net-sub">—</div>
         </div>
-        <div class="card card-sm" data-kpi="var12">
+        <div class="card card-sm" data-block="var12">
           <div class="card-title">Variation 12 mois</div>
           <div class="card-value" id="kpi-var12">—</div>
           <div class="card-sub" id="kpi-var12-sub">—</div>
         </div>
-        <div class="card card-sm" data-kpi="epargne">
+        <div class="card card-sm" data-block="epargne">
           <div class="card-title">Capacité d'Épargne</div>
           <div class="card-value green" id="kpi-epargne">—</div>
           <div class="card-sub">Ce mois-ci</div>
         </div>
-        <div class="card card-sm" data-kpi="liquid">
+        <div class="card card-sm" data-block="liquid">
           <div class="card-title">Liquidités Disponibles</div>
           <div class="card-value blue" id="kpi-liquid2">—</div>
           <div class="card-sub">Livrets, cash, comptes</div>
         </div>
-        <div class="card card-sm" data-kpi="dette">
+        <div class="card card-sm" data-block="dette">
           <div class="card-title">Dettes Restantes</div>
           <div class="card-value red" id="kpi-dette">—</div>
           <div class="card-sub">Capital restant dû</div>
         </div>
       </div>
 
-      <!-- Blocs : ordre, largeur et visibilité réglables (Paramètres › Page Synthèse, voir js/synthese-layout.js) -->
-      <div class="synthese-blocks" id="syntheseBlocks">
-      <div class="card synthese-block span-full" data-block="evolution">
+      <!-- Blocs : ordre, largeur et visibilité réglables (« ✎ Modifier la page », voir js/layout.js) -->
+      <div class="page-blocks" id="syntheseBlocks" data-layout="synthese.blocks" data-layout-label="Blocs">
+      <div class="card page-block" data-block="evolution" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Évolution du Patrimoine</span>
           <div class="month-tabs" style="margin-bottom:0" id="periodeButtons">
@@ -173,7 +176,7 @@
         </div>
       </div>
 
-      <div class="card synthese-block" data-block="depenses">
+      <div class="card page-block" data-block="depenses" data-span="6">
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <div><span class="card-title">Où va mon argent ?</span><div id="depensesPeriodeLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-top:4px"></div></div>
             <div class="month-tabs" style="margin-bottom:0">
@@ -184,66 +187,86 @@
           </div>
           <div id="depensesWidgetList"></div>
       </div>
-      <div class="card synthese-block" data-block="allocation">
+      <div class="card page-block" data-block="allocation" data-span="6">
             <div class="card-header"><span class="card-title">Où est mon argent ?</span></div>
             <div class="chart-wrap" style="height:180px"><canvas id="chartAlloc"></canvas></div>
             <div id="allocList" style="margin-top:12px"></div>
       </div>
-      <div class="card synthese-block span-full" data-block="flux">
+      <div class="card page-block" data-block="flux" data-span="12">
         <div class="card-header"><span class="card-title">Flux du mois</span></div>
         <div id="fluxMoisWrap"></div>
       </div>
-      <div class="card synthese-block" data-block="physiques">
+      <div class="card page-block" data-block="physiques" data-span="6">
             <div class="card-header"><span class="card-title">💎 Biens physiques</span><span class="badge badge-purple">Hors argent en banque</span></div>
             <div id="physiquesWidget"></div>
       </div>
-      <div class="card synthese-block" data-block="points">
+      <div class="card page-block" data-block="points" data-span="6">
         <div class="card-header"><span class="card-title">Points à surveiller</span></div>
         <div id="pointsSurveillerList"></div>
       </div>
+      <div class="card page-block" data-block="recurrents" data-span="6" data-label="Paiements récurrents">
+        <div class="recurrents-widget" id="recurrentsWidgetSynthese"></div>
       </div>
-      <div class="layout-empty" id="syntheseBlocksEmpty">Aucun bloc affiché — utilisez « ＋ Ajouter » en haut à droite.</div>
+      </div>
     </section>
 
     <!-- ═══════ BUDGET ═══════ -->
     <section id="budget" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
-        <div><h2 class="section-title">Gestion du Budget</h2><p class="section-subtitle">Suivi mensuel · Récap annuel · Analyse par catégorie</p></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="page-head">
+        <div>
+          <h2 class="section-title">Budget</h2>
+          <p class="section-subtitle">Revenus, dépenses et virements · suivi mensuel et analyse par catégorie</p>
           <div id="salaryBadgeWrap"></div>
-          <button class="btn" onclick="applyEcheancesNow()" title="Ajoute au Budget les salaires et virements arrivés à échéance">⟳ Appliquer les échéances</button>
-          <button class="btn" onclick="openRecurrentsModal()">🔁 Récurrents</button>
-          <button class="btn" onclick="openImportCsv()">↑ Importer un CSV</button>
-          <button class="btn btn-gold" onclick="openAddBudget()">+ Nouvelle opération</button>
+        </div>
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="budget"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <div class="layout-menu" id="budgetToolsMenu">
+            <button class="btn" type="button" onclick="toggleBudgetToolsMenu(event)" title="Récurrents, échéances, import CSV">⋯ Outils</button>
+            <div class="layout-menu-list">
+              <button type="button" onclick="closeLayoutMenus();openRecurrentsModal()">🔁 Opérations récurrentes</button>
+              <button type="button" onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute au Budget les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
+              <div class="layout-menu-sep"></div>
+              <button type="button" onclick="closeLayoutMenus();openImportCsv()">↑ Importer un relevé CSV</button>
+            </div>
+          </div>
+          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants">⇄ Virement</button>
+          <button class="btn btn-gold" type="button" onclick="openAddBudget()">+ Opération</button>
         </div>
       </div>
 
-      <div class="grid-4" style="margin-bottom:24px">
-        <div class="card card-sm"><div class="card-title">Revenus (mois sélect.)</div><div class="card-value green" id="bRevenu">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Dépenses (mois sélect.)</div><div class="card-value red" id="bDepense">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Solde Net</div><div class="card-value" id="bSolde">0 €</div><div class="card-sub" id="bVirements"></div></div>
-        <div class="card card-sm"><div class="card-title">Taux d'Épargne</div><div class="card-value" id="bTauxEpargne">—</div></div>
+      <!-- Barre de filtres : période sur la 1re ligne, critères sur la 2e -->
+      <div class="card card-sm budget-filters">
+        <div class="budget-filters-row">
+          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();renderBudgetTable()"></select>
+          <div class="month-tabs month-tabs-scroll" id="monthTabs"></div>
+        </div>
+        <div class="budget-filters-row">
+          <div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="renderBudgetTable()" aria-label="Rechercher un libellé"></div>
+          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="renderBudgetTable()">
+            <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements</option>
+          </select>
+          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="renderBudgetTable()"></select>
+          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="renderBudgetTable()"><option value="all">Toutes catégories</option></select>
+          <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres">✕ Filtres</button>
+        </div>
       </div>
 
-      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
-        <select id="filterBudgetType" style="width:auto;padding:6px 12px;font-size:12px" onchange="renderBudgetTable()">
-          <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements d'épargne</option>
-        </select>
-        <select id="filterBudgetYear" style="width:auto;padding:6px 12px;font-size:12px" onchange="buildMonthTabs();renderBudgetTable()">
-        </select>
-        <select id="filterBudgetCompte" title="Filtrer les opérations par compte" style="width:auto;padding:6px 12px;font-size:12px" onchange="renderBudgetTable()"></select>
-        <select id="filterBudgetCateg" title="Filtrer les opérations par catégorie" style="width:auto;padding:6px 12px;font-size:12px" onchange="renderBudgetTable()"><option value="all">Toutes catégories</option></select>
+      <div class="kpi-grid kpi-grid-auto" data-layout="budget.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="revenus"><div class="card-title">Revenus</div><div class="card-value green" id="bRevenu">0 €</div><div class="card-sub" id="budgetMonthLabelKpi"></div></div>
+        <div class="card card-sm" data-block="depenses"><div class="card-title">Dépenses</div><div class="card-value red" id="bDepense">0 €</div></div>
+        <div class="card card-sm" data-block="solde"><div class="card-title">Solde net</div><div class="card-value" id="bSolde">0 €</div><div class="card-sub" id="bVirements"></div></div>
+        <div class="card card-sm" data-block="taux"><div class="card-title">Taux d'épargne</div><div class="card-value" id="bTauxEpargne">—</div></div>
       </div>
 
-      <div class="month-tabs" id="monthTabs"></div>
-
-      <div class="card" style="margin-bottom:24px">
+      <div class="page-blocks" data-layout="budget.blocks" data-layout-label="Blocs">
+      <div class="card page-block" data-block="operations" data-span="12">
         <div class="card-header"><span class="card-title">Opérations</span><span id="budgetMonthLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span></div>
-        <div id="budgetCategFilterInfo" style="display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border2);font-family:var(--font-mono);font-size:12px">
+        <div id="budgetCategFilterInfo" class="table-banner" style="display:none">
           <span style="color:var(--text2)">⏷ Filtre catégorie — <span id="budgetCategFilterText"></span></span>
           <button class="icon-btn" onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories">✕ Retirer le filtre</button>
         </div>
-        <div id="depenseSelectionBar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--bg4);border-bottom:1px solid var(--border2);font-family:var(--font-mono);font-size:12px">
+        <div id="depenseSelectionBar" class="table-banner table-banner-muted">
           <span style="color:var(--text2)">☑ <span id="depenseSelectionCount">0</span> dépense(s) cochée(s) — Total : <span id="depenseSelectionTotal" style="color:var(--red);font-weight:600">0 €</span></span>
           <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher">✕ Tout décocher</button>
         </div>
@@ -255,12 +278,30 @@
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-header">
+      <div class="card page-block" data-block="revdep12" data-span="8">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+          <span class="card-title">Revenus, dépenses &amp; taux d'épargne — 12 mois</span>
+          <span id="revDep12Label" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
+        </div>
+        <div id="revDep12Wrap" class="chart-wrap" style="height:280px"><canvas id="chartRevDep12"></canvas></div>
+        <div id="revDep12Empty" class="empty-state" style="display:none">
+          <div class="empty-state-icon">📊</div>
+          <div class="empty-state-title">Pas encore d'opérations</div>
+          <div class="empty-state-text">Les revenus et dépenses des 12 derniers mois apparaîtront ici, avec le taux d'épargne de chaque mois.</div>
+        </div>
+        <div id="revDep12Stats" class="mini-stats"></div>
+      </div>
+
+      <div class="card page-block" data-block="recurrents" data-span="4" data-label="Paiements récurrents">
+        <div class="recurrents-widget" id="recurrentsWidgetBudget"></div>
+      </div>
+
+      <div class="card page-block" data-block="recap" data-span="12">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Dépenses &amp; Revenus par Catégorie</span>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="recapPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
-            <div style="display:flex;border:1px solid var(--border2);border-radius:20px;overflow:hidden">
+            <div class="segmented">
               <div id="recapToggleMois" class="recap-toggle active" onclick="setRecapView('mois')">Mois</div>
               <div id="recapToggleTrimestre" class="recap-toggle" onclick="setRecapView('trimestre')">Trimestre</div>
               <div id="recapToggleAnnee" class="recap-toggle" onclick="setRecapView('annee')">Année</div>
@@ -279,7 +320,7 @@
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:16px">
+      <div class="card page-block" data-block="evolcateg" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Évolution des Dépenses par Catégorie</span>
           <span id="evolCategPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
@@ -293,68 +334,82 @@
         <div class="table-wrap" style="margin-top:12px"><table id="evolCategTable"></table></div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:16px">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Budget Prévisionnel vs Réel</span>
-            <span id="previsionRefLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Catégorie</th><th>Prévu / mois</th><th>Réel</th><th>Écart</th></tr></thead>
-              <tbody id="previsionTbody"></tbody>
-              <tfoot id="previsionTfoot"></tfoot>
-            </table>
-          </div>
-          <div style="margin-top:12px">
-            <select id="previsionAddCateg" onchange="addPrevisionCateg()" style="max-width:320px"></select>
-          </div>
+      <div class="card page-block" data-block="prevision" data-span="6">
+        <div class="card-header">
+          <span class="card-title">Budget Prévisionnel vs Réel</span>
+          <span id="previsionRefLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
         </div>
-        <div class="card">
-          <div class="card-header"><span class="card-title">Anomalies de Dépenses</span></div>
-          <p style="font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-bottom:14px">Comparaison simple avec la moyenne des 6 derniers mois — aucune donnée n'est envoyée à un service externe.</p>
-          <div id="anomaliesList"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Catégorie</th><th>Prévu / mois</th><th>Réel</th><th>Écart</th></tr></thead>
+            <tbody id="previsionTbody"></tbody>
+            <tfoot id="previsionTfoot"></tfoot>
+          </table>
+        </div>
+        <div style="margin-top:12px">
+          <select id="previsionAddCateg" onchange="addPrevisionCateg()" style="max-width:320px"></select>
         </div>
       </div>
-
+      <div class="card page-block" data-block="anomalies" data-span="6">
+        <div class="card-header"><span class="card-title">Anomalies de Dépenses</span></div>
+        <p style="font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-bottom:14px">Comparaison simple avec la moyenne des 6 derniers mois — aucune donnée n'est envoyée à un service externe.</p>
+        <div id="anomaliesList"></div>
+      </div>
+      </div>
     </section>
 
     <!-- ═══════ COMPTES COURANTS / LIQUIDITÉS ═══════ -->
     <section id="comptes" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="page-head">
         <div><h2 class="section-title">🏦 Liquidités</h2><p class="section-subtitle">Comptes courants · Trésorerie · Historique des soldes</p></div>
-        <button class="btn btn-gold" onclick="openAddCompte()">+ Nouveau compte</button>
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="comptes"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants">⇄ Virement</button>
+          <button class="btn btn-gold" type="button" onclick="openAddCompte()">+ Nouveau compte</button>
+        </div>
       </div>
 
-      <div class="grid-3" style="margin-bottom:16px">
-        <div class="card card-sm"><div class="card-title">Solde Total (comptes)</div><div class="card-value gold" id="cpt-total">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Nombre de comptes</div><div class="card-value" id="cpt-count">0</div></div>
-        <div class="card card-sm"><div class="card-title">Solde le plus bas (compte)</div><div class="card-value" id="cpt-min">—</div></div>
-      </div>
-
-      <!-- Trésorerie — §12 -->
-      <div class="grid-3" style="margin-bottom:24px">
-        <div class="card card-sm">
+      <div class="kpi-grid kpi-grid-auto" data-layout="comptes.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="total"><div class="card-title">Solde Total (comptes)</div><div class="card-value gold" id="cpt-total">0 €</div></div>
+        <div class="card card-sm" data-block="count"><div class="card-title">Nombre de comptes</div><div class="card-value" id="cpt-count">0</div></div>
+        <div class="card card-sm" data-block="min"><div class="card-title">Solde le plus bas (compte)</div><div class="card-value" id="cpt-min">—</div><div class="card-sub" id="cpt-min-sub"></div></div>
+        <div class="card card-sm" data-block="liquidites">
           <div class="card-title">Liquidités Totales</div>
           <div class="card-value blue" id="liq-total">—</div>
           <div class="card-sub">Comptes + livrets (actifs liquides)</div>
         </div>
-        <div class="card card-sm">
+        <div class="card card-sm" data-block="mois">
           <div class="card-title">Mois de Dépenses Couverts</div>
           <div class="card-value" id="liq-mois-couverts">—</div>
           <div class="card-sub" id="liq-mois-couverts-sub">—</div>
         </div>
-        <div class="card card-sm">
+        <div class="card card-sm" data-block="minhisto">
           <div class="card-title">Solde Minimum Historique</div>
           <div class="card-value" id="liq-min-histo">—</div>
           <div class="card-sub" id="liq-min-histo-sub">—</div>
         </div>
       </div>
 
-      <div id="comptesList" class="grid-3"></div>
+      <div class="page-blocks" data-layout="comptes.blocks" data-layout-label="Blocs">
+      <div class="page-block" data-block="comptes" data-span="12" data-label="Comptes courants">
+        <div id="comptesList" class="grid-3"></div>
+      </div>
+
+      <div class="card page-block" data-block="transferts" data-span="6">
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+          <div><span class="card-title">Virements entre comptes</span><div class="card-sub" id="transfertsSub"></div></div>
+          <button class="btn" type="button" onclick="openTransfert()">⇄ Nouveau virement</button>
+        </div>
+        <div id="transfertsList"></div>
+      </div>
+
+      <div class="card page-block" data-block="recurrents" data-span="6" data-label="Paiements récurrents">
+        <div class="recurrents-widget" id="recurrentsWidgetComptes"></div>
+      </div>
 
       <!-- Épargne automatique : virements programmés compte → livret -->
-      <div class="card" style="margin-top:16px">
+      <div class="card page-block" data-block="epargne" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div>
             <span class="card-title">Épargne automatique</span>
@@ -366,7 +421,7 @@
       </div>
 
       <!-- Historique des soldes — §11 -->
-      <div class="card" style="margin-top:16px">
+      <div class="card page-block" data-block="historique" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Historique des Soldes</span>
           <div class="month-tabs" style="margin-bottom:0">
@@ -383,25 +438,28 @@
           <div class="empty-state-title">Pas encore d'historique</div>
           <div class="empty-state-text">L'historique est reconstruit à partir des opérations de Budget rattachées à vos comptes.</div>
         </div>
-        </div>
+      </div>
+      </div>
     </section>
 
     <!-- ═══════ ACTIFS & PASSIFS (Patrimoine) ═══════ -->
     <section id="actifs" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="page-head">
         <div><h2 class="section-title">Patrimoine — Actifs &amp; Passifs</h2><p class="section-subtitle">Inventaire patrimonial complet</p></div>
-        <div style="display:flex;gap:10px">
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="actifs"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
           <button class="btn" onclick="openAddPassif()">+ Passif</button>
           <button class="btn btn-gold" onclick="openAddActif()">+ Actif</button>
         </div>
       </div>
 
-      <div class="grid-5" style="margin-bottom:16px">
-        <div class="card card-sm"><div class="card-title">Total Actifs</div><div class="card-value gold" id="totalActifs">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Comptes Courants</div><div class="card-value blue" id="totalComptesActifs">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Total Dettes</div><div class="card-value red" id="totalPassifs">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Patrimoine Net</div><div class="card-value" id="totalNet2">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Loyers / mois</div><div class="card-value" id="totalLoyers2">0 €</div></div>
+      <div class="kpi-grid kpi-grid-auto" data-layout="actifs.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="actifs"><div class="card-title">Total Actifs</div><div class="card-value gold" id="totalActifs">0 €</div></div>
+        <div class="card card-sm" data-block="comptes"><div class="card-title">Comptes Courants</div><div class="card-value blue" id="totalComptesActifs">0 €</div></div>
+        <div class="card card-sm" data-block="dettes"><div class="card-title">Total Dettes</div><div class="card-value red" id="totalPassifs">0 €</div></div>
+        <div class="card card-sm" data-block="net"><div class="card-title">Patrimoine Net</div><div class="card-value" id="totalNet2">0 €</div></div>
+        <div class="card card-sm" data-block="loyers"><div class="card-title">Loyers / mois</div><div class="card-value" id="totalLoyers2">0 €</div></div>
       </div>
 
       <div class="sub-tabs">
@@ -413,7 +471,8 @@
 
       <!-- ── Vue d'ensemble : actifs & passifs ── -->
       <div class="sub-section active" id="patr-vue">
-        <div class="card" style="margin-bottom:16px">
+        <div class="page-blocks" data-layout="actifs.vue" data-layout-label="Vue d'ensemble">
+        <div class="card page-block" data-block="liquides" data-span="12">
           <div class="card-header">
             <span class="card-title">💧 Actifs Liquides — Livrets &amp; Cash</span>
             <span class="badge badge-green">Disponible immédiatement</span>
@@ -426,7 +485,7 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
+        <div class="card page-block" data-block="semi" data-span="12">
           <div class="card-header">
             <span class="card-title">🔒 Actifs Semi-liquides — PEL, Assurance-vie, Crypto</span>
             <span class="badge badge-gold">Rachat sous conditions</span>
@@ -439,7 +498,7 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
+        <div class="card page-block" data-block="immo" data-span="12">
           <div class="card-header">
             <span class="card-title">🏠 Actifs Immobiliers</span>
             <span class="badge badge-blue">Illiquide</span>
@@ -452,7 +511,7 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
+        <div class="card page-block" data-block="physiques" data-span="12">
           <div class="card-header">
             <span class="card-title">💎 Biens Physiques — Montres, Art, Voitures, Objets</span>
             <span class="badge badge-purple">Actifs de collection</span>
@@ -465,8 +524,8 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title" style="margin-bottom:16px">📋 Passifs — Dettes &amp; Crédits</div>
+        <div class="card page-block" data-block="passifs" data-span="12">
+          <div class="card-header"><span class="card-title">📋 Passifs — Dettes &amp; Crédits</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Libellé</th><th>Capital Restant Dû</th><th>Mensualité</th><th>Taux</th><th>Échéance</th><th></th></tr></thead>
@@ -474,17 +533,18 @@
             </table>
           </div>
         </div>
+        </div>
       </div>
 
       <!-- ── Allocation : répartition factuelle, sans score arbitraire (§14) ── -->
       <div class="sub-section" id="patr-alloc">
-        <div class="grid-2">
-          <div class="card">
+        <div class="page-blocks" data-layout="actifs.alloc" data-layout-label="Allocation">
+          <div class="card page-block" data-block="classes" data-span="6">
             <div class="card-header"><span class="card-title">Répartition par classe d'actif</span></div>
             <div class="chart-wrap" style="height:220px"><canvas id="chartPatrClasses"></canvas></div>
             <div id="patrClassesList" style="margin-top:12px"></div>
           </div>
-          <div class="card">
+          <div class="card page-block" data-block="fiscal" data-span="6">
             <div class="card-header"><span class="card-title">Répartition par enveloppe fiscale</span></div>
             <div class="chart-wrap" style="height:220px"><canvas id="chartPatrFiscal"></canvas></div>
             <div id="patrFiscalList" style="margin-top:12px"></div>
@@ -494,35 +554,41 @@
 
       <!-- ── Variation du patrimoine : décomposition du mois en cours (§6) ── -->
       <div class="sub-section" id="patr-variation">
-        <div id="patrVariationWrap"></div>
+        <div class="page-blocks" data-layout="actifs.variation" data-layout-label="Variation">
+          <div class="page-block" data-block="variation" data-span="12" data-label="Variation du patrimoine"><div id="patrVariationWrap"></div></div>
+        </div>
       </div>
 
       <!-- ── Historique : base réelle des instantanés du patrimoine (§15) ── -->
       <div class="sub-section" id="patr-histo">
-        <div class="card">
+        <div class="page-blocks" data-layout="actifs.histo" data-layout-label="Historique">
+        <div class="card page-block" data-block="instantanes" data-span="12">
           <div class="card-header"><span class="card-title">Instantanés enregistrés</span></div>
           <div id="patrHistoWrap"></div>
+        </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════ IMMOBILIER ═══════ -->
     <section id="immobilier" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="page-head">
         <div><h2 class="section-title">🏠 Gestion Immobilière</h2><p class="section-subtitle">Rendement · Charges · Locataires · ROI</p></div>
-        <div style="display:flex;gap:10px">
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="immobilier"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
           <button class="btn" onclick="openLocataireModal()">+ Locataire</button>
           <button class="btn" onclick="openChargeModal()">+ Charge</button>
           <button class="btn btn-gold" onclick="openImmoActifModal()">+ Bien immobilier</button>
         </div>
       </div>
 
-      <div class="grid-5" style="margin-bottom:20px" id="immoKpiGrid">
-        <div class="card card-sm"><div class="card-title">Loyers Bruts/mois</div><div class="card-value gold" id="ikpi-loyers">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Charges Totales/mois</div><div class="card-value red" id="ikpi-charges">0 €</div></div>
-        <div class="card card-sm"><div class="card-title">Net avant impôts/mois</div><div class="card-value green" id="ikpi-net">0 €</div><div class="card-sub">Hors fiscalité IR</div></div>
-        <div class="card card-sm"><div class="card-title">Net après impôts/mois</div><div class="card-value" id="ikpi-net-apres">0 €</div><div class="card-sub">PS + IR estimés</div></div>
-        <div class="card card-sm"><div class="card-title">Valeur Patrimoine</div><div class="card-value gold" id="ikpi-valeur">0 €</div></div>
+      <div class="kpi-grid kpi-grid-auto" id="immoKpiGrid" data-layout="immobilier.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="loyers"><div class="card-title">Loyers Bruts/mois</div><div class="card-value gold" id="ikpi-loyers">0 €</div></div>
+        <div class="card card-sm" data-block="charges"><div class="card-title">Charges Totales/mois</div><div class="card-value red" id="ikpi-charges">0 €</div></div>
+        <div class="card card-sm" data-block="net"><div class="card-title">Net avant impôts/mois</div><div class="card-value green" id="ikpi-net">0 €</div><div class="card-sub">Hors fiscalité IR</div></div>
+        <div class="card card-sm" data-block="netapres"><div class="card-title">Net après impôts/mois</div><div class="card-value" id="ikpi-net-apres">0 €</div><div class="card-sub">PS + IR estimés</div></div>
+        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur Patrimoine</div><div class="card-value gold" id="ikpi-valeur">0 €</div></div>
       </div>
 
       <div class="sub-tabs">
@@ -533,13 +599,18 @@
       </div>
 
       <div class="sub-section active" id="bien-list">
+        <div class="page-blocks" data-layout="immobilier.biens" data-layout-label="Mes biens">
+        <div class="page-block" data-block="biens" data-span="12" data-label="Mes biens">
         <div id="immoBiensList">
           <div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono)">Aucun bien immobilier. Ajoutez-en un ci-dessus ou ils apparaîtront ici depuis vos actifs.</div>
+        </div>
+        </div>
         </div>
       </div>
 
       <div class="sub-section" id="locataires">
-        <div class="card">
+        <div class="page-blocks" data-layout="immobilier.locataires" data-layout-label="Locataires">
+        <div class="card page-block" data-block="locataires" data-span="12">
           <div class="card-header"><span class="card-title">Historique Locataires</span></div>
           <div class="table-wrap">
             <table>
@@ -548,10 +619,12 @@
             </table>
           </div>
         </div>
+        </div>
       </div>
 
       <div class="sub-section" id="charges-tab">
-        <div class="card">
+        <div class="page-blocks" data-layout="immobilier.charges" data-layout-label="Charges">
+        <div class="card page-block" data-block="charges" data-span="12">
           <div class="card-header"><span class="card-title">Toutes les Charges par Bien</span></div>
           <div class="table-wrap">
             <table>
@@ -560,60 +633,110 @@
             </table>
           </div>
         </div>
+        </div>
       </div>
 
       <div class="sub-section" id="rendement">
+        <div class="page-blocks" data-layout="immobilier.rendement" data-layout-label="Rendement">
+        <div class="page-block" data-block="rendement" data-span="12" data-label="Rendement &amp; ROI">
         <div id="rendementList">
           <div style="text-align:center;padding:40px;color:var(--text3)">Ajoutez des biens pour voir les calculs de rendement.</div>
+        </div>
+        </div>
         </div>
       </div>
     </section>
 
     <!-- ═══════ PEA (Investissements) ═══════ -->
     <section id="simu_pea" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO, assurance-vie et autres investissements · Enveloppes fiscales · Cours en temps réel (API)</p></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" onclick="openApiSettingsModal()">⚙ Cours API</button>
-          <button class="btn btn-blue" onclick="refreshAllPeaCours()">🔄 Actualiser tous les cours</button>
-          <button class="btn" onclick="openAddPeaCompte()">+ Ajouter un compte</button>
-          <button class="btn btn-gold" onclick="openAddPeaTitre()">+ Ajouter une position</button>
+      <div class="page-head">
+        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO, assurance-vie · Achats, ventes et dividendes · Cours en ligne</p></div>
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="simu_pea"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <div class="layout-menu" id="peaToolsMenu">
+            <button class="btn" type="button" onclick="togglePeaToolsMenu(event)">⋯ Outils</button>
+            <div class="layout-menu-list">
+              <button type="button" onclick="closeLayoutMenus();refreshAllPeaCours()">🔄 Actualiser tous les cours</button>
+              <button type="button" onclick="closeLayoutMenus();openApiSettingsModal()">⚙ Clé API des cours</button>
+              <div class="layout-menu-sep"></div>
+              <button type="button" onclick="closeLayoutMenus();openAddPeaCompte()">+ Ajouter un compte PEA / CTO</button>
+            </div>
+          </div>
+          <button class="btn btn-gold" type="button" onclick="openAddPeaTitre()">+ Position</button>
         </div>
       </div>
 
-      <div class="grid-4" style="margin-bottom:16px">
-        <div class="card card-sm"><div class="card-title">Total Investi</div><div class="card-value gold" id="pkpi-investi">0 €</div><div class="card-sub">Achat + frais (courtage, change, TTF)</div></div>
-        <div class="card card-sm"><div class="card-title">Valeur Actuelle</div><div class="card-value blue" id="pkpi-valeur">0 €</div><div class="card-sub">Aux derniers cours connus</div></div>
-        <div class="card card-sm"><div class="card-title">Plus/Moins-value</div><div class="card-value" id="pkpi-pv">0 €</div><div class="card-sub">Latente, brute de fiscalité</div></div>
-        <div class="card card-sm"><div class="card-title">Performance</div><div class="card-value" id="pkpi-perf">0 %</div><div class="card-sub">Sur capital investi</div></div>
+      <div class="kpi-grid kpi-grid-auto" data-layout="simu_pea.kpis" data-layout-label="Indicateurs" data-sizable="0">
+        <div class="card card-sm" data-block="investi"><div class="card-title">Capital investi</div><div class="card-value gold" id="pkpi-investi">0 €</div><div class="card-sub">Prix de revient des titres détenus (frais inclus)</div></div>
+        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur Actuelle</div><div class="card-value blue" id="pkpi-valeur">0 €</div><div class="card-sub">Aux derniers cours connus</div></div>
+        <div class="card card-sm" data-block="pv"><div class="card-title">Plus-value latente</div><div class="card-value" id="pkpi-pv">0 €</div><div class="card-sub" id="pkpi-perf-sub">Brute de fiscalité</div></div>
+        <div class="card card-sm" data-block="realise"><div class="card-title">Plus-value réalisée</div><div class="card-value" id="pkpi-realise">0 €</div><div class="card-sub">Ventes, frais déduits</div></div>
+        <div class="card card-sm" data-block="dividendes"><div class="card-title">Dividendes perçus</div><div class="card-value green" id="pkpi-dividendes">0 €</div><div class="card-sub" id="pkpi-dividendes-sub">—</div></div>
+        <div class="card card-sm" data-block="perf"><div class="card-title">Performance totale</div><div class="card-value" id="pkpi-perf">0 %</div><div class="card-sub">Latente + réalisée + dividendes</div></div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:24px">
-        <div class="card">
+      <div class="page-blocks" data-layout="simu_pea.top" data-layout-label="Vue d'ensemble">
+        <div class="card page-block" data-block="evolution" data-span="12">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <span class="card-title">Capital investi vs valeur du portefeuille</span>
+            <span class="card-sub" id="peaEvolSub" style="margin:0"></span>
+          </div>
+          <div id="peaEvolWrap" class="chart-wrap" style="height:280px"><canvas id="chartPeaEvol"></canvas></div>
+          <div id="peaEvolEmpty" class="empty-state" style="display:none">
+            <div class="empty-state-icon">📈</div>
+            <div class="empty-state-title">Aucun achat enregistré</div>
+            <div class="empty-state-text">Le capital investi est reconstruit à partir de vos achats et ventes ; la valeur, à partir des cours enregistrés jour après jour.</div>
+          </div>
+        </div>
+        <div class="card page-block" data-block="repartition" data-span="6">
           <div class="card-header"><span class="card-title">Répartition du Portefeuille</span></div>
           <div class="chart-wrap" style="height:220px"><canvas id="chartPeaTitres"></canvas></div>
           <div id="peaTitresList" style="margin-top:12px"></div>
         </div>
-        <div class="card">
+        <div class="card page-block" data-block="detail" data-span="6">
           <div class="card-header"><span class="card-title">Répartition par Ligne — Détail</span></div>
           <div id="peaTitresBreakdown" style="font-size:12px"></div>
         </div>
       </div>
 
-      <div class="sub-tabs">
+      <div class="sub-tabs" style="margin-top:20px">
         <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)">💼 Comptes &amp; Positions</div>
+        <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)">⇅ Ventes &amp; dividendes</div>
         <div class="sub-tab" onclick="showInvTab('inv-av',this)">🛡 Assurance-vie &amp; autres</div>
         <div class="sub-tab" onclick="showInvTab('inv-histo',this)">▤ Historique</div>
       </div>
 
       <div class="sub-section active" id="inv-comptes">
+        <div class="page-blocks" data-layout="simu_pea.comptes" data-layout-label="Comptes &amp; positions">
+        <div class="page-block" data-block="comptes" data-span="12" data-label="Comptes &amp; positions">
         <div id="peaComptesList">
           <div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono)">Aucun compte. Cliquez sur "+ Ajouter un compte" pour commencer.</div>
+        </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="sub-section" id="inv-mouvements">
+        <div class="page-blocks" data-layout="simu_pea.mouvements" data-layout-label="Ventes &amp; dividendes">
+        <div class="card page-block" data-block="dividendesAnnuels" data-span="5" data-label="Dividendes par année">
+          <div class="card-header"><span class="card-title">Dividendes par année</span></div>
+          <div class="chart-wrap" style="height:220px" id="peaDivChartWrap"><canvas id="chartPeaDividendes"></canvas></div>
+          <div id="peaDivEmpty" class="empty-state" style="display:none;padding:32px 16px">
+            <div class="empty-state-icon">💶</div>
+            <div class="empty-state-text">Aucun dividende enregistré. Utilisez le bouton 💶 d'une position.</div>
+          </div>
+        </div>
+        <div class="card page-block" data-block="journal" data-span="7" data-label="Journal des ventes et dividendes">
+          <div class="card-header"><span class="card-title">Journal des ventes et dividendes</span></div>
+          <div id="peaMouvementsList"></div>
+        </div>
         </div>
       </div>
 
       <div class="sub-section" id="inv-av">
-        <div class="card">
+        <div class="page-blocks" data-layout="simu_pea.av" data-layout-label="Assurance-vie">
+        <div class="card page-block" data-block="av" data-span="12" data-label="Assurance-vie &amp; autres">
           <div class="table-wrap">
             <table>
               <thead><tr><th>Libellé</th><th>Valeur</th><th>+/mois</th><th>Taux Brut</th><th>Fiscal</th><th>Taux Net</th></tr></thead>
@@ -621,12 +744,15 @@
             </table>
           </div>
         </div>
+        </div>
       </div>
 
       <div class="sub-section" id="inv-histo">
-        <div class="card">
+        <div class="page-blocks" data-layout="simu_pea.histo" data-layout-label="Historique">
+        <div class="card page-block" data-block="histo" data-span="12">
           <div class="card-header"><span class="card-title">Évolution de la valeur du portefeuille PEA/CTO</span></div>
           <div id="peaHistoWrap"></div>
+        </div>
         </div>
       </div>
     </section>
@@ -634,8 +760,11 @@
     <!-- ═══════ DIVERSIFICATION ═══════ -->
     <!-- ═══════ SIMULATIONS (à venir) ═══════ -->
     <section id="simulations" class="section">
-      <h2 class="section-title">Simulations</h2>
-      <p class="section-subtitle">Simulateur patrimonial, simulateur immobilier, assurance-vie — séparés de vos données réelles</p>
+      <div class="page-head">
+        <div><h2 class="section-title">Simulations</h2>
+        <p class="section-subtitle">Simulateur patrimonial, simulateur immobilier, assurance-vie — séparés de vos données réelles</p></div>
+        <div class="page-actions"><div class="layout-toolbar" data-layout-section="simulations"></div></div>
+      </div>
 
       <div class="sub-tabs">
         <div class="sub-tab active" onclick="showSimuTab('simu-patr',this)">📈 Patrimoine</div>
@@ -645,7 +774,8 @@
 
       <!-- ── Simulateur patrimonial (§19, §20) ── -->
       <div class="sub-section active" id="simu-patr">
-        <div class="card" style="margin-bottom:16px">
+        <div class="page-blocks" data-layout="simulations.patr" data-layout-label="Patrimoine">
+        <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="month-tabs">
             <div class="month-tab simu-scenario-btn" data-scenario="prudent" onclick="selectSimuScenario('prudent')">Prudent</div>
             <div class="month-tab simu-scenario-btn active" data-scenario="central" onclick="selectSimuScenario('central')">Central</div>
@@ -671,20 +801,22 @@
           </label>
         </div>
 
-        <div class="card" style="margin-bottom:16px">
+        <div class="card page-block" data-block="trajectoire" data-span="12">
           <div class="card-header"><span class="card-title">Trajectoire selon les 3 scénarios</span></div>
           <div class="chart-wrap" style="height:280px"><canvas id="chartSimuPatr"></canvas></div>
         </div>
 
-        <div class="card">
+        <div class="card page-block" data-block="decomposition" data-span="12">
           <div class="card-header"><span class="card-title">D'où vient la croissance — scénario en cours</span></div>
           <div id="simuPDecompWrap"></div>
           </div>
+        </div>
       </div>
 
       <!-- ── Simulateur immobilier (§18) — indépendant des données réelles ── -->
       <div class="sub-section" id="simu-immo">
-        <div class="card" style="margin-bottom:16px">
+        <div class="page-blocks" data-layout="simulations.immo" data-layout-label="Immobilier">
+        <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="grid-3">
             <div class="form-group"><label for="simuIPrix">Prix du bien (€)</label><input type="number" id="simuIPrix" value="250000" oninput="renderSimuImmobilier()"></div>
             <div class="form-group"><label for="simuIApport">Apport (€)</label><input type="number" id="simuIApport" value="30000" oninput="renderSimuImmobilier()"></div>
@@ -698,12 +830,14 @@
             <div class="form-group"><label for="simuILoyer">Loyer potentiel mensuel (€)</label><input type="number" id="simuILoyer" value="0" oninput="renderSimuImmobilier()" title="Laisser à 0 pour une résidence principale"></div>
           </div>
         </div>
-        <div id="simuImmoResult"></div>
+        <div class="page-block" data-block="resultat" data-span="12" data-label="Résultat"><div id="simuImmoResult"></div></div>
+        </div>
       </div>
 
       <!-- ── Simulateur assurance-vie (§21) ── -->
       <div class="sub-section" id="simu-av">
-        <div class="card" style="margin-bottom:16px">
+        <div class="page-blocks" data-layout="simulations.av" data-layout-label="Assurance-vie">
+        <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="grid-3">
             <div class="form-group"><label for="simuAVInitial">Versement initial (€)</label><input type="number" id="simuAVInitial" value="10000" oninput="renderSimuAV()"></div>
             <div class="form-group"><label for="simuAVMensuel">Versement mensuel (€)</label><input type="number" id="simuAVMensuel" value="200" oninput="renderSimuAV()"></div>
@@ -713,16 +847,23 @@
             <div class="form-group"><label for="simuAVFraisGestion">Frais de gestion annuels (%)</label><input type="number" step="0.1" id="simuAVFraisGestion" value="0.6" oninput="renderSimuAV()"></div>
           </div>
         </div>
-        <div id="simuAVResult"></div>
+        <div class="page-block" data-block="resultat" data-span="12" data-label="Résultat"><div id="simuAVResult"></div></div>
+        </div>
         </div>
     </section>
 
     <!-- ═══════ OBJECTIFS (à venir) ═══════ -->
     <section id="objectifs" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="page-head">
         <div><h2 class="section-title">Objectifs</h2><p class="section-subtitle">Montant cible, progression et effort d'épargne nécessaire</p></div>
-        <button class="btn btn-gold" onclick="openAddObjectif()">+ Objectif</button>
+        <div class="page-actions">
+          <div class="layout-toolbar" data-layout-section="objectifs"></div>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button class="btn btn-gold" onclick="openAddObjectif()">+ Objectif</button>
+        </div>
       </div>
+      <div class="page-blocks" data-layout="objectifs.blocks" data-layout-label="Blocs">
+      <div class="page-block" data-block="liste" data-span="12" data-label="Mes objectifs">
       <div id="objectifsList">
         <div class="card">
           <div class="empty-state">
@@ -732,20 +873,34 @@
           </div>
         </div>
       </div>
+      </div>
+      </div>
     </section>
 
     <!-- ═══════ PARAMÈTRES ═══════ -->
     <section id="parametres" class="section">
-      <h2 class="section-title">Paramètres</h2>
-      <p class="section-subtitle">Compte, sauvegarde et préférences</p>
+      <div class="page-head">
+        <div><h2 class="section-title">Paramètres</h2>
+        <p class="section-subtitle">Apparence, compte, sauvegarde et préférences</p></div>
+        <div class="page-actions"><div class="layout-toolbar" data-layout-section="parametres"></div></div>
+      </div>
 
-      <div class="grid-2" style="margin-bottom:16px">
-        <div class="card">
+      <div class="page-blocks" data-layout="parametres.blocks" data-layout-label="Blocs">
+        <div class="card page-block" data-block="apparence" data-span="12">
+          <div class="card-header"><span class="card-title">Apparence</span><span class="card-sub" style="margin:0">Enregistrée sur cet appareil et synchronisée avec votre compte</span></div>
+          <div class="settings-label">Thème</div>
+          <div class="theme-grid" id="themeChoices" role="radiogroup" aria-label="Thème"></div>
+          <div class="settings-label" style="margin-top:18px">Couleur d'accent</div>
+          <div class="accent-row" id="accentChoices" role="radiogroup" aria-label="Couleur d'accent"></div>
+          <p style="font-size:11px;color:var(--text3);margin-top:10px">« Auto » reprend la couleur d'accent du thème. Le texte des boutons passe en noir ou blanc selon la couleur choisie, pour rester lisible.</p>
+        </div>
+
+        <div class="card page-block" data-block="compte" data-span="6">
           <div class="card-header"><span class="card-title">Compte</span></div>
           <div class="user-badge" id="userBadgeSettings" style="font-size:13px;color:var(--text);padding:0 0 14px 0"></div>
           <button class="btn btn-danger" onclick="doSignOut()">Déconnexion</button>
         </div>
-        <div class="card">
+        <div class="card page-block" data-block="sauvegarde" data-span="6">
           <div class="card-header"><span class="card-title">Sauvegarde locale</span></div>
           <p style="font-size:12px;color:var(--text3);margin-bottom:10px">Vos données sont synchronisées automatiquement sur Supabase. Cette sauvegarde JSON locale sert de filet de secours : le fichier contient une empreinte SHA-256 qui permet de détecter toute corruption ou modification à l'import. La clé API n'y figure pas.</p>
           <p id="lastExportInfo" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:14px"></p>
@@ -755,24 +910,22 @@
             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
           </div>
         </div>
-      </div>
 
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-header">
-          <span class="card-title">Panel admin — Bandeau latéral</span>
-          <button class="btn" onclick="resetNavAdmin()" title="Réafficher toutes les fenêtres">Tout réafficher</button>
+        <div class="card page-block" data-block="navadmin" data-span="12">
+          <div class="card-header">
+            <span class="card-title">Panel admin — Bandeau latéral</span>
+            <button class="btn" onclick="resetNavAdmin()" title="Réafficher toutes les fenêtres">Tout réafficher</button>
+          </div>
+          <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Choisissez les fenêtres affichées dans le bandeau latéral. Masquer une fenêtre ne supprime aucune donnée ; « Paramètres » reste toujours visible.</p>
+          <div id="navAdminList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
         </div>
-        <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Choisissez les fenêtres affichées dans le bandeau latéral. Masquer une fenêtre ne supprime aucune donnée ; « Paramètres » reste toujours visible.</p>
-        <div id="navAdminList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
-      </div>
 
-      <div class="grid-2">
-        <div class="card">
+        <div class="card page-block" data-block="recurrents" data-span="6">
           <div class="card-header"><span class="card-title">Opérations récurrentes</span></div>
           <div id="salaryBadgeWrapSettings" style="margin-bottom:14px"></div>
-          <button class="btn btn-gold" onclick="openRecurrentsModal()">🔁 Gérer les salaires &amp; virements récurrents</button>
+          <button class="btn btn-gold" onclick="openRecurrentsModal()">🔁 Gérer les salaires, virements &amp; dépenses récurrents</button>
         </div>
-        <div class="card">
+        <div class="card page-block" data-block="api" data-span="6">
           <div class="card-header"><span class="card-title">Cours en temps réel (API)</span></div>
           <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Clé API Alpha Vantage utilisée pour actualiser les cours PEA / CTO.</p>
           <button class="btn" onclick="openApiSettingsModal()">⚙ Paramètres API</button>
@@ -785,6 +938,72 @@
 </div>
 
 <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+<!-- Modal Virement entre comptes courants -->
+<div class="modal-overlay" id="modalTransfert">
+  <div class="modal">
+    <div class="modal-title" id="trModalTitle">Virement entre comptes</div>
+    <input type="hidden" id="trEditId">
+    <div class="transfer-pair">
+      <div class="form-group"><label for="trSource">Depuis</label><select id="trSource" onchange="updateTransfertInfo()"></select></div>
+      <button type="button" class="icon-btn transfer-swap" onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes">⇄</button>
+      <div class="form-group"><label for="trDest">Vers</label><select id="trDest" onchange="updateTransfertInfo()"></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label for="trMontant">Montant (€)</label><input type="number" id="trMontant" min="0" step="0.01" placeholder="0" oninput="updateTransfertInfo()"></div>
+      <div class="form-group"><label for="trDate">Date</label><input type="date" id="trDate"></div>
+    </div>
+    <div class="form-group"><label for="trLabel">Libellé</label><input type="text" id="trLabel" placeholder="ex: Alimentation compte joint"></div>
+    <div id="trInfo" class="form-hint"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfert(document.getElementById('trEditId').value)">Supprimer</button>
+      <button class="btn" onclick="closeModal('modalTransfert')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveTransfert()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Vente de titres (PEA / CTO) -->
+<div class="modal-overlay" id="modalPeaVente">
+  <div class="modal">
+    <div class="modal-title" id="pvModalTitle">Vente de titres</div>
+    <input type="hidden" id="pvTitreId"><input type="hidden" id="pvEditId">
+    <div class="form-hint" id="pvTitreLabel" style="margin-bottom:14px"></div>
+    <div class="grid-2">
+      <div class="form-group"><label for="pvDate">Date</label><input type="date" id="pvDate" onchange="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvQte">Quantité vendue</label><input type="number" id="pvQte" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvPrix">Prix unitaire (€)</label><input type="number" id="pvPrix" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvFrais">Frais (€)</label><input type="number" id="pvFrais" min="0" step="0.01" value="0" oninput="updatePeaVenteInfo()"></div>
+    </div>
+    <div class="form-group"><label for="pvCompte">Produit de la vente crédité sur</label><select id="pvCompte"></select></div>
+    <div id="pvInfo" class="form-hint"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="pvDeleteBtn" style="display:none;margin-right:auto" onclick="deletePeaMouvement('ventes', document.getElementById('pvTitreId').value, document.getElementById('pvEditId').value)">Supprimer</button>
+      <button class="btn" onclick="closeModal('modalPeaVente')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePeaVente()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Dividende (PEA / CTO) -->
+<div class="modal-overlay" id="modalPeaDividende">
+  <div class="modal">
+    <div class="modal-title" id="pdModalTitle">Dividende</div>
+    <input type="hidden" id="pdTitreId"><input type="hidden" id="pdEditId">
+    <div class="form-hint" id="pdTitreLabel" style="margin-bottom:14px"></div>
+    <div class="grid-2">
+      <div class="form-group"><label for="pdDate">Date de versement</label><input type="date" id="pdDate"></div>
+      <div class="form-group"><label for="pdMontant">Montant net perçu (€)</label><input type="number" id="pdMontant" min="0" step="0.01"></div>
+    </div>
+    <div class="form-group"><label for="pdCompte">Crédité sur</label><select id="pdCompte"></select></div>
+    <p class="form-hint">Crédité sur un compte courant, le dividende est ajouté au Budget comme revenu « Dividendes ». Sinon, il reste dans le compte-titres (espèces non suivies) et n'apparaît qu'ici.</p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="pdDeleteBtn" style="display:none;margin-right:auto" onclick="deletePeaMouvement('dividendes', document.getElementById('pdTitreId').value, document.getElementById('pdEditId').value)">Supprimer</button>
+      <button class="btn" onclick="closeModal('modalPeaDividende')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePeaDividende()">Enregistrer</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal Compte Courant -->
 <div class="modal-overlay" id="modalCompte">
@@ -1090,9 +1309,10 @@
         <select id="salType" onchange="onRecurrentTypeChange()">
           <option value="revenu">Revenu (salaire, virement reçu…)</option>
           <option value="depense">Dépense fixe</option>
+          <option value="virement">Virement entre mes comptes</option>
         </select>
       </div>
-      <div class="form-group"><label for="salCateg">Catégorie</label><select id="salCateg"></select></div>
+      <div class="form-group" id="salCategWrap"><label for="salCateg">Catégorie</label><select id="salCateg"></select></div>
     </div>
     <div class="form-group"><label for="salLabel">Libellé</label><input type="text" id="salLabel" placeholder="ex: Salaire net, Pension, Virement conjoint..."></div>
     <div class="grid-2">
@@ -1100,8 +1320,12 @@
       <div class="form-group"><label for="salJour">Jour du mois (1-31)</label><input type="number" id="salJour" value="1" min="1" max="31"></div>
     </div>
     <div class="form-group">
-      <label for="salCompte">Compte associé</label>
+      <label for="salCompte" id="salCompteLabel">Compte associé</label>
       <select id="salCompte"><option value="">— Aucun compte —</option></select>
+    </div>
+    <div class="form-group" id="salCompteDestWrap" style="display:none">
+      <label for="salCompteDest">Compte crédité</label>
+      <select id="salCompteDest"></select>
     </div>
     <fieldset class="form-group"><legend>Appliquer depuis (mois/année)</legend>
       <div class="grid-2">
@@ -1364,33 +1588,35 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129a"></script>
-<script src="js/state.js?v=20261129a"></script>
-<script src="js/utils.js?v=20261129a"></script>
-<script src="js/theme.js?v=20261129a"></script>
-<script src="js/auth.js?v=20261129a"></script>
-<script src="js/nav.js?v=20261129a"></script>
-<script src="js/budget.js?v=20261129a"></script>
-<script src="js/comptes.js?v=20261129a"></script>
-<script src="js/liquidites.js?v=20261129a"></script>
-<script src="js/epargne.js?v=20261129a"></script>
-<script src="js/actifs.js?v=20261129a"></script>
-<script src="js/passifs.js?v=20261129a"></script>
-<script src="js/patrimoine.js?v=20261129a"></script>
-<script src="js/synthese.js?v=20261129a"></script>
-<script src="js/synthese-layout.js?v=20261129a"></script>
-<script src="js/pea.js?v=20261129a"></script>
-<script src="js/market-data.js?v=20261129a"></script>
-<script src="js/salaire.js?v=20261129a"></script>
-<script src="js/immobilier.js?v=20261129a"></script>
-<script src="js/sidebar-accounts.js?v=20261129a"></script>
-<script src="js/render.js?v=20261129a"></script>
-<script src="js/import-export.js?v=20261129a"></script>
-<script src="js/import-csv.js?v=20261129a"></script>
-<script src="js/patrimoine-detail.js?v=20261129a"></script>
-<script src="js/simulations.js?v=20261129a"></script>
-<script src="js/objectifs.js?v=20261129a"></script>
-<script src="js/demo-data.js?v=20261129a"></script>
-<script src="js/main.js?v=20261129a"></script>
+<script src="js/config.js?v=20261129b"></script>
+<script src="js/state.js?v=20261129b"></script>
+<script src="js/utils.js?v=20261129b"></script>
+<script src="js/theme.js?v=20261129b"></script>
+<script src="js/auth.js?v=20261129b"></script>
+<script src="js/nav.js?v=20261129b"></script>
+<script src="js/budget.js?v=20261129b"></script>
+<script src="js/comptes.js?v=20261129b"></script>
+<script src="js/liquidites.js?v=20261129b"></script>
+<script src="js/epargne.js?v=20261129b"></script>
+<script src="js/actifs.js?v=20261129b"></script>
+<script src="js/passifs.js?v=20261129b"></script>
+<script src="js/patrimoine.js?v=20261129b"></script>
+<script src="js/synthese.js?v=20261129b"></script>
+<script src="js/layout.js?v=20261129b"></script>
+<script src="js/pea.js?v=20261129b"></script>
+<script src="js/market-data.js?v=20261129b"></script>
+<script src="js/salaire.js?v=20261129b"></script>
+<script src="js/transferts.js?v=20261129b"></script>
+<script src="js/recurrents-widget.js?v=20261129b"></script>
+<script src="js/immobilier.js?v=20261129b"></script>
+<script src="js/sidebar-accounts.js?v=20261129b"></script>
+<script src="js/render.js?v=20261129b"></script>
+<script src="js/import-export.js?v=20261129b"></script>
+<script src="js/import-csv.js?v=20261129b"></script>
+<script src="js/patrimoine-detail.js?v=20261129b"></script>
+<script src="js/simulations.js?v=20261129b"></script>
+<script src="js/objectifs.js?v=20261129b"></script>
+<script src="js/demo-data.js?v=20261129b"></script>
+<script src="js/main.js?v=20261129b"></script>
 </body>
 </html>

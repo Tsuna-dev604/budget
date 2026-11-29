@@ -9,11 +9,16 @@ function getSoldeCompte(compteId, dateStr) {
   if (!c) return 0;
   // Sans dateStr : solde À CE JOUR (les opérations datées dans le futur ne comptent pas encore).
   const limite = dateStr || today();
-  const mvts = state.budget.filter(b=>b.compteId===compteId && b.date<=limite);
-  const rev = mvts.filter(b=>b.type==='revenu').reduce((s,b)=>s+b.montant,0);
-  const dep = mvts.filter(b=>b.type==='depense').reduce((s,b)=>s+b.montant,0);
-  const vir = mvts.filter(b=>b.type==='virement').reduce((s,b)=>s+b.montant,0); // virements d'épargne : le compte est débité
-  return (c.soldeInitial||0) + rev - dep - vir;
+  let solde = c.soldeInitial||0;
+  state.budget.forEach(b=>{
+    if (b.date > limite) return;
+    if (b.compteId===compteId) {
+      if (b.type==='revenu') solde += b.montant;
+      else solde -= b.montant; // dépense, virement d'épargne ou virement vers un autre compte : le compte est débité
+    }
+    if (b.type==='virement' && b.compteDestId===compteId) solde += b.montant; // virement reçu (autre compte, vente de titres)
+  });
+  return solde;
 }
 // ── Périmètre du budget ──
 // Un compte « hors budget » (ex. Caisse d'Épargne) garde ses opérations et son solde, mais ses
@@ -101,10 +106,14 @@ function deleteCompte(idParam) {
   if (!id) return;
   if (!confirm('Supprimer ce compte ? Les opérations liées resteront mais ne seront plus rattachées à un compte.')) return;
   state.comptes = state.comptes.filter(c=>c.id!==id);
-  state.budget.forEach(b=>{if(b.compteId===id) b.compteId=null;});
+  state.budget.forEach(b=>{
+    if (b.compteId===id) b.compteId=null;
+    // Virement vers le compte supprimé : il ne reste que le débit du compte source (argent sorti des comptes suivis).
+    if (b.compteDestId===id) b.compteDestId=null;
+  });
   // Les automatismes qui pointaient vers ce compte ne doivent pas rester rattachés à un compte disparu.
   state.actifs.forEach(a=>{if(a.compteSourceId===id) a.compteSourceId=null;});
-  getRecurrents().forEach(r=>{if(r.compteId===id) r.compteId=null;});
+  getRecurrents().forEach(r=>{if(r.compteId===id) r.compteId=null; if(r.compteDestId===id) r.compteDestId=null;});
   closeModal('modalCompte');
   notify('Compte supprimé');
   renderAll();
@@ -126,14 +135,17 @@ function renderComptes() {
   document.getElementById('cpt-total').textContent = fmt(total);
   document.getElementById('cpt-count').textContent = state.comptes.length;
   const minEl = document.getElementById('cpt-min');
-  minEl.textContent = `${fmt(minEntry.solde)} (${minEntry.c.label})`;
+  minEl.textContent = fmt(minEntry.solde);
+  const minSub = document.getElementById('cpt-min-sub');
+  if (minSub) minSub.textContent = minEntry.c.label;
   minEl.className = 'card-value '+(minEntry.solde<0?'red':minEntry.solde<200?'gold':'green');
 
   container.innerHTML = soldes.map(({c,solde})=>{
-    const nbOps = state.budget.filter(b=>b.compteId===c.id).length;
+    const nbOps = state.budget.filter(b=>b.compteId===c.id||b.compteDestId===c.id).length;
     const rev = state.budget.filter(b=>b.compteId===c.id&&b.type==='revenu').reduce((s,b)=>s+b.montant,0);
     const dep = state.budget.filter(b=>b.compteId===c.id&&b.type==='depense').reduce((s,b)=>s+b.montant,0);
     const vir = state.budget.filter(b=>b.compteId===c.id&&b.type==='virement').reduce((s,b)=>s+b.montant,0);
+    const virIn = state.budget.filter(b=>b.compteDestId===c.id&&b.type==='virement').reduce((s,b)=>s+b.montant,0);
     return `<div class="card" data-acc="compte:${c.id}">
       <div class="card-header">
         <span class="card-title">🏦 ${esc(c.label)}</span>
@@ -147,10 +159,11 @@ function renderComptes() {
       <div class="card-value ${solde<0?'red':'gold'}">${fmt(solde)}</div>
       <div class="card-sub">Solde actuel · initial ${fmt(c.soldeInitial||0)}</div>
       <hr class="divider">
-      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px">
         <span style="color:var(--green)">+${fmt(rev)}</span>
         <span style="color:var(--red)">−${fmt(dep)}</span>
-        ${vir>0?`<span style="color:var(--blue)" title="Virements vers l'épargne">⇢ ${fmt(vir)}</span>`:''}
+        ${vir>0?`<span style="color:var(--blue)" title="Virements sortants (épargne, autres comptes)">⇢ ${fmt(vir)}</span>`:''}
+        ${virIn>0?`<span style="color:var(--blue)" title="Virements reçus">⇠ ${fmt(virIn)}</span>`:''}
         <span style="color:var(--text3)">${nbOps} opération(s)</span>
       </div>
     </div>`;
