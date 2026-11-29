@@ -9,11 +9,12 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | Page | Contenu |
 |---|---|
 | **Synthèse** | Patrimoine net, dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année), paiements récurrents des 30 prochains jours |
-| **Budget** | Revenus, dépenses et virements, recherche et filtres (compte, catégorie, type), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, modification groupée (catégorie, compte, suppression), import CSV |
-| **Liquidités** | Comptes bancaires et soldes à ce jour, virements entre comptes, solde prévu à 30 / 60 / 90 jours avec alerte de découvert, épargne automatique, historique des soldes |
-| **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, plafonds des enveloppes (Livret A, LDDS, LEP, Livret Jeune, PEL, CEL, PEA, PEA-PME), allocation, variation mensuelle |
-| **Immobilier** | Biens, crédits, loyers, locataires, charges |
+| **Budget** | Plan mensuel par groupes et lignes (une ou plusieurs catégories par ligne) : alloué, activité, disponible, report d'un mois sur l'autre au choix (aucun, excédent, excédent et dépassement), revenus attendus et reste à attribuer, contrôles de cohérence, alloué vs dépensé sur 6 mois, note du mois |
+| **Opérations** | Revenus, dépenses et virements (tableau à hauteur limitée), recherche et filtres (compte, catégorie, type), flux d'argent (diagramme de Sankey), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, modification groupée (catégorie, compte, suppression), import CSV |
+| **Comptes** | Comptes bancaires et soldes à ce jour, virements entre comptes, solde prévu à 30 / 60 / 90 jours avec alerte de découvert, épargne automatique, historique des soldes |
+| **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, plafonds des enveloppes (Livret A, LDDS, LEP, Livret Jeune, PEL, CEL, PEA, PEA-PME), contrôle de cohérence (identité comptable, doublons probables, argent crédité sans débit), allocation, variation mensuelle |
 | **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, performance réelle (TRI et rendement pondéré par le temps), rééquilibrage selon une allocation cible, conversion des devises (taux BCE), fiscalité estimée, cours en ligne |
+| **Immobilier** | Biens, crédits, loyers, locataires, charges |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Objectifs** | Suivi d'objectifs financiers |
 | **Paramètres** | Rubriques : Apparence (6 thèmes, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
@@ -32,6 +33,8 @@ Points notables :
 - **Performance réelle** : TRI annualisé (flux datés : achats, ventes, dividendes, valeur actuelle), global et par compte ; rendement pondéré par le temps (méthode de Dietz modifiée, chaînée sur les relevés quotidiens de la valeur du portefeuille).
 - **Plafonds** : marge restante par enveloppe. Livrets et plans logement comparés sur le solde ; PEA / PEA-PME sur les versements reconstitués à partir des achats (les rachats financés par une vente ou un dividende restés dans le plan ne comptent pas), cumul PEA + PEA-PME limité à 225 000 €. L'enveloppe est détectée d'après le libellé ou choisie dans la fiche de l'actif.
 - **Solde prévu** : solde du jour + opérations futures saisies + échéances récurrentes non encore générées + épargne programmée, avec en option les dépenses courantes estimées (moyenne des 3 derniers mois complets). Un découvert prévu à 30 jours apparaît dans Synthèse › Points à surveiller.
+- **Budget mensuel** (state.budgetPlan) : un mois sans saisie reprend les montants du dernier mois saisi, si bien qu'une modification vaut pour ce mois et les suivants. Une catégorie de dépense n'appartient qu'à une ligne. Les contrôles signalent un budget supérieur aux revenus attendus, une dépense fixe (récurrente) non couverte par sa ligne et les dépenses hors de toute ligne. L'ancien « budget prévisionnel vs réel » sert à pré-remplir le premier budget.
+- **Cohérence du patrimoine** : les espèces restées sur un compte-titres (ventes et dividendes non crédités sur un compte courant) sont comptées dans le patrimoine ; un achat de titres peut être « payé depuis » un compte courant (débit lié, comme les ventes et les dividendes).
 - Menu latéral rétractable, 6 thèmes et une couleur d'accent au choix, synchronisés avec le compte.
 
 ## Prérequis
@@ -117,6 +120,9 @@ js/
   performance.js      TRI, rendement pondéré par le temps, rééquilibrage
   plafonds.js         Plafonds des enveloppes réglementées
   prevision.js        Solde prévu des comptes et alerte de découvert
+  budget-plan.js      Budget mensuel (groupes, lignes, alloué, reports, contrôles)
+  flux.js             Flux d'argent (Sankey SVG)
+  coherence.js        Contrôle de cohérence du patrimoine
   market-data.js      Cours en ligne (Alpha Vantage)
   simulations.js      Simulations
   objectifs.js        Objectifs

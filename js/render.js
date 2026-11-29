@@ -2,10 +2,12 @@
 //  Orchestrateur d'affichage : renderAllInner()
 // ═══════════════════════════════════════
 function renderAllInner() {
+  viderCaissePea();             // espèces des comptes-titres recalculées (js/plafonds.js)
   applyCategories();            // catégories modifiables (Paramètres › Catégories, js/categories.js)
   applyLayouts();               // ordre, taille et visibilité des blocs de chaque page (js/layout.js)
   recordPatrimoineSnapshot();
   renderBudgetTable();
+  renderPlanBudget();            // js/budget-plan.js
   renderComptes();
   renderLiquidites();
   renderVirementsEpargne();
@@ -30,7 +32,8 @@ function renderAllInner() {
   renderSidebarAccounts();
   renderAppearanceSettings();
   renderCategoriesSettings();
-  renderPlafonds();               // js/plafonds.js
+  renderPlafonds();
+  renderCoherence();             // js/coherence.js               // js/plafonds.js
   renderDevisesSettings();       // js/devises.js
   planifierMajTaux();            // taux BCE du jour, en arrière-plan
 }

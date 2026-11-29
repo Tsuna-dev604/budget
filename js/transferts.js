@@ -15,8 +15,9 @@ const CATEG_TRANSFERT = 'Virement interne';
 const estTransfert = b => b && b.type==='virement' && !!b.compteDestId && !!b.compteId;
 // Mouvement lié à un autre écran (épargne programmée, vente ou dividende de titres) : modifiable là-bas seulement.
 function origineLiee(b) {
-  if (b._versementActif) return 'Liquidités › Épargne automatique';
+  if (b._versementActif) return 'Comptes › Épargne automatique';
   if (b._peaVenteId || b._peaDivId) return 'Investissements › Ventes & dividendes';
+  if (b._peaAchatId) return 'Investissements › détail de la position (achat)';
   return null;
 }
 
@@ -236,5 +237,5 @@ function renderTransferts() {
         <button class="icon-btn del" onclick="deleteTransfert('${b.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`).join('')}</tbody>
-  </table></div>${list.length>8 ? `<p class="form-hint" style="margin-top:8px">${list.length-8} virement(s) plus ancien(s) : filtrez le Budget sur le type « Virements ».</p>` : ''}`;
+  </table></div>${list.length>8 ? `<p class="form-hint" style="margin-top:8px">${list.length-8} virement(s) plus ancien(s) : filtrez les Opérations sur le type « Virements ».</p>` : ''}`;
 }

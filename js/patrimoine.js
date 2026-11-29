@@ -10,8 +10,11 @@ function getTotalComptes() {
 // Centralisé ici pour que patrimoine net, allocation et liquidités restent une SEULE
 // source de vérité — auparavant le portefeuille PEA/CTO n'était compté nulle part
 // dans le patrimoine net, une incohérence corrigée en Phase 6.
+// Titres aux derniers cours + espèces estimées restées sur les comptes-titres (produits de ventes et
+// dividendes non crédités sur un compte courant, js/plafonds.js) : sans elles, une vente non rapatriée
+// ferait « disparaître » son produit du patrimoine.
 function getTotalPeaPortefeuille() {
-  return (state.peaTitres||[]).reduce((s,t)=>s + peaValeurEur(t), 0); // positions (js/pea.js)
+  return (state.peaTitres||[]).reduce((s,t)=>s + peaValeurEur(t), 0) + getTotalEspecesPea();
 }
 function getTotalActifs() {
   return state.actifs.reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille();
@@ -112,6 +115,7 @@ function getAllocationFiscale() {
     const v = peaValeurEur(t);
     map[getCompteFiscalInfo(compte).kind] += v;
   });
+  (state.peaComptes||[]).forEach(c=>{ map[getCompteFiscalInfo(c).kind] += peaEspeces(c.id); });
   const total = Object.values(map).reduce((a,v)=>a+v,0);
   return {map, total};
 }
