@@ -457,6 +457,11 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 
 /* ── Formulaires ── */
+.check-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;font-family:var(--font-body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--text)}
+.check-row input{width:auto}
+.check-row .ic{width:14px;height:14px;color:var(--gold)}
+.repeat-box{border:1px solid var(--border2);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.repeat-box.on{border-color:var(--gold);background:var(--accent-faint)}
 .form-hint{font-size:12px;color:var(--text3);line-height:1.6}
 .transfer-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
 .transfer-swap{margin-bottom:16px;height:40px;width:40px;font-size:15px}

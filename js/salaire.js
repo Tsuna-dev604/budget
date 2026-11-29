@@ -205,6 +205,16 @@ function saveRecurrent() {
     toYear: parseInt(document.getElementById('salToYear').value)||null,
     lastSyncYm: null
   };
+  enregistrerRecurrent(rec, editId);
+  closeModal('modalRecurrent');
+  if (document.getElementById('modalRecurrents').classList.contains('open')) renderRecurrentsList();
+  renderAll();
+  notify('Opération récurrente enregistrée');
+}
+
+// Ajoute ou remplace une opération récurrente puis génère les échéances déjà passées.
+// Partagé par le formulaire des récurrents et la fenêtre de virement (« Répéter chaque mois », js/transferts.js).
+function enregistrerRecurrent(rec, editId) {
   if (editId) {
     // Les mois déjà ajoutés au Budget : les réécrire (correction d'une erreur) ou les conserver
     // (ex. augmentation de salaire : les anciens mois gardent leur ancien montant).
@@ -223,10 +233,6 @@ function saveRecurrent() {
     getRecurrents().push(rec);
   }
   runAutoSync();
-  closeModal('modalRecurrent');
-  if (document.getElementById('modalRecurrents').classList.contains('open')) renderRecurrentsList();
-  renderAll();
-  notify('Opération récurrente enregistrée');
 }
 
 function deleteRecurrent(id) {

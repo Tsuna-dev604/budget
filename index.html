@@ -35,7 +35,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129c">
+<link rel="stylesheet" href="css/style.css?v=20261129d">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -407,7 +407,10 @@
       <div class="card page-block" data-block="transferts" data-span="6">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title">Virements entre comptes</span><div class="card-sub" id="transfertsSub"></div></div>
-          <button class="btn" type="button" onclick="openTransfert()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" onclick="openTransfertRecurrentNouveau()" title="Virement automatique chaque mois"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Récurrent</button>
+            <button class="btn" type="button" onclick="openTransfert()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement</button>
+          </div>
         </div>
         <div id="transfertsList"></div>
       </div>
@@ -974,7 +977,7 @@
 <div class="modal-overlay" id="modalTransfert">
   <div class="modal">
     <div class="modal-title" id="trModalTitle">Virement entre comptes</div>
-    <input type="hidden" id="trEditId">
+    <input type="hidden" id="trEditId"><input type="hidden" id="trEditRecId">
     <div class="transfer-pair">
       <div class="form-group"><label for="trSource">Depuis</label><select id="trSource" onchange="updateTransfertInfo()"></select></div>
       <button type="button" class="icon-btn transfer-swap" onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg></button>
@@ -982,12 +985,19 @@
     </div>
     <div class="grid-2">
       <div class="form-group"><label for="trMontant">Montant (€)</label><input type="number" id="trMontant" min="0" step="0.01" placeholder="0" oninput="updateTransfertInfo()"></div>
-      <div class="form-group"><label for="trDate">Date</label><input type="date" id="trDate"></div>
+      <div class="form-group"><label for="trDate" id="trDateLabel">Date</label><input type="date" id="trDate" onchange="onTransfertDateChange()"></div>
     </div>
     <div class="form-group"><label for="trLabel">Libellé</label><input type="text" id="trLabel" placeholder="ex: Alimentation compte joint"></div>
+    <div class="repeat-box" id="trRepeatBox">
+      <label class="check-row" id="trRepeatToggle"><input type="checkbox" id="trRepeat" onchange="toggleTransfertRepeat()"> <svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Répéter chaque mois</label>
+      <div class="grid-2" id="trRepeatFields" style="display:none;margin-top:12px">
+        <div class="form-group" style="margin-bottom:0"><label for="trJour">Jour du mois (1-31)</label><input type="number" id="trJour" min="1" max="31" oninput="updateTransfertInfo()"></div>
+        <div class="form-group" style="margin-bottom:0"><label for="trFin">Jusqu'à (vide = sans fin)</label><input type="month" id="trFin" oninput="updateTransfertInfo()"></div>
+      </div>
+    </div>
     <div id="trInfo" class="form-hint"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfert(document.getElementById('trEditId').value)">Supprimer</button>
+      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfertDepuisModale()">Supprimer</button>
       <button class="btn" onclick="closeModal('modalTransfert')">Annuler</button>
       <button class="btn btn-gold" onclick="saveTransfert()">Enregistrer</button>
     </div>
@@ -1619,36 +1629,36 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129c"></script>
-<script src="js/state.js?v=20261129c"></script>
-<script src="js/utils.js?v=20261129c"></script>
-<script src="js/theme.js?v=20261129c"></script>
-<script src="js/auth.js?v=20261129c"></script>
-<script src="js/nav.js?v=20261129c"></script>
-<script src="js/budget.js?v=20261129c"></script>
-<script src="js/comptes.js?v=20261129c"></script>
-<script src="js/liquidites.js?v=20261129c"></script>
-<script src="js/epargne.js?v=20261129c"></script>
-<script src="js/actifs.js?v=20261129c"></script>
-<script src="js/passifs.js?v=20261129c"></script>
-<script src="js/patrimoine.js?v=20261129c"></script>
-<script src="js/synthese.js?v=20261129c"></script>
-<script src="js/layout.js?v=20261129c"></script>
-<script src="js/pea.js?v=20261129c"></script>
-<script src="js/market-data.js?v=20261129c"></script>
-<script src="js/salaire.js?v=20261129c"></script>
-<script src="js/transferts.js?v=20261129c"></script>
-<script src="js/compte-detail.js?v=20261129c"></script>
-<script src="js/recurrents-widget.js?v=20261129c"></script>
-<script src="js/immobilier.js?v=20261129c"></script>
-<script src="js/sidebar-accounts.js?v=20261129c"></script>
-<script src="js/render.js?v=20261129c"></script>
-<script src="js/import-export.js?v=20261129c"></script>
-<script src="js/import-csv.js?v=20261129c"></script>
-<script src="js/patrimoine-detail.js?v=20261129c"></script>
-<script src="js/simulations.js?v=20261129c"></script>
-<script src="js/objectifs.js?v=20261129c"></script>
-<script src="js/demo-data.js?v=20261129c"></script>
-<script src="js/main.js?v=20261129c"></script>
+<script src="js/config.js?v=20261129d"></script>
+<script src="js/state.js?v=20261129d"></script>
+<script src="js/utils.js?v=20261129d"></script>
+<script src="js/theme.js?v=20261129d"></script>
+<script src="js/auth.js?v=20261129d"></script>
+<script src="js/nav.js?v=20261129d"></script>
+<script src="js/budget.js?v=20261129d"></script>
+<script src="js/comptes.js?v=20261129d"></script>
+<script src="js/liquidites.js?v=20261129d"></script>
+<script src="js/epargne.js?v=20261129d"></script>
+<script src="js/actifs.js?v=20261129d"></script>
+<script src="js/passifs.js?v=20261129d"></script>
+<script src="js/patrimoine.js?v=20261129d"></script>
+<script src="js/synthese.js?v=20261129d"></script>
+<script src="js/layout.js?v=20261129d"></script>
+<script src="js/pea.js?v=20261129d"></script>
+<script src="js/market-data.js?v=20261129d"></script>
+<script src="js/salaire.js?v=20261129d"></script>
+<script src="js/transferts.js?v=20261129d"></script>
+<script src="js/compte-detail.js?v=20261129d"></script>
+<script src="js/recurrents-widget.js?v=20261129d"></script>
+<script src="js/immobilier.js?v=20261129d"></script>
+<script src="js/sidebar-accounts.js?v=20261129d"></script>
+<script src="js/render.js?v=20261129d"></script>
+<script src="js/import-export.js?v=20261129d"></script>
+<script src="js/import-csv.js?v=20261129d"></script>
+<script src="js/patrimoine-detail.js?v=20261129d"></script>
+<script src="js/simulations.js?v=20261129d"></script>
+<script src="js/objectifs.js?v=20261129d"></script>
+<script src="js/demo-data.js?v=20261129d"></script>
+<script src="js/main.js?v=20261129d"></script>
 </body>
 </html>
