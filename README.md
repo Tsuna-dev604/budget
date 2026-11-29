@@ -16,7 +16,7 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, fiscalité estimée, cours en ligne |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Objectifs** | Suivi d'objectifs financiers |
-| **Paramètres** | Thème (Marine, Noir, Ardoise, Blanc, Crème, Bleu) et couleur d'accent, opérations récurrentes, clé API de cours, export / import JSON |
+| **Paramètres** | Rubriques : Apparence (6 thèmes, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne |
 
 Points notables :
 
@@ -117,6 +117,7 @@ js/
   demo-data.js        Données de démonstration
   transferts.js       Virements entre comptes courants
   recurrents-widget.js Paiements récurrents des 30 prochains jours
+  categories.js       Catégories modifiables (Paramètres › Catégories)
   layout.js           Disposition des pages (ordre, taille, visibilité des blocs)
   nav.js, theme.js    Navigation latérale, thèmes et couleur d'accent
   main.js             Initialisation

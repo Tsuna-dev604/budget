@@ -6,7 +6,9 @@ function updateCategChips() {
   const list = type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
   const chips = document.getElementById('categChips');
   const cur = document.getElementById('bCateg').value;
-  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" onclick="selectChip(this,'${c}')">${c}</span>`).join('');
+  // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
+  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-categ="${esc(c)}" onclick="selectChip(this, this.dataset.categ)"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
+    + `<button type="button" class="categ-chip categ-chip-edit" onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
 }
 function selectChip(el, val) {
   document.querySelectorAll('.categ-chip').forEach(c=>c.classList.remove('sel'));
@@ -429,7 +431,7 @@ function renderPrevisionWidget() {
   const addSel = document.getElementById('previsionAddCateg');
   if (addSel) {
     const dispo = CATEG_DEPENSE.filter(c=>!(prevs[c]>0));
-    addSel.innerHTML = '<option value="">+ Définir un budget pour une catégorie…</option>' + dispo.map(c=>`<option value="${c}">${c}</option>`).join('');
+    addSel.innerHTML = '<option value="">+ Définir un budget pour une catégorie…</option>' + dispo.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   }
 }
 function addPrevisionCateg() {
