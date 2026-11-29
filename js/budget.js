@@ -96,6 +96,8 @@ function buildMonthTabs() {
   const months = [...new Set(state.budget.filter(b=>b.date.startsWith(year)).map(b=>b.date.slice(5,7)))].sort();
   const container = document.getElementById('monthTabs');
   const MOIS = ['','Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  // Mois choisi absent de l'année affichée (changement d'année) : retour à « Tous » plutôt qu'une liste vide.
+  if (currentBudgetMonth!=='all' && !months.includes(currentBudgetMonth)) currentBudgetMonth = 'all';
   const tabs = [{v:'all',l:'Tous'},...months.map(m=>({v:m,l:MOIS[parseInt(m)]}))];
   container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" onclick="selectMonth('${t.v}',this)">${t.l}</div>`).join('');
 }

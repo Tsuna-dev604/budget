@@ -12,6 +12,10 @@ let cloudReady = false; // true seulement si le chargement cloud a réussi : év
 // un onglet resté ouvert avec des données anciennes ne peut plus écraser ce qu'un autre appareil a saisi.
 let cloudUpdatedAt = null;
 let saveInFlight = null, saveAgain = false;
+// JSON de l'état tel qu'il est en ligne (chargé ou dernièrement écrit). renderAll() programme une sauvegarde
+// à chaque rendu, y compris un simple changement de page : sans cette comparaison, chaque clic dans le menu
+// réécrivait toutes les données dans Supabase (trafic inutile et conflits entre onglets plus fréquents).
+let lastCloudJson = null;
 
 function switchAuthTab(mode) {
   authMode = mode;
@@ -51,6 +55,7 @@ function clearLocalSession() {
   currentUser = null;
   cloudReady = false;
   cloudUpdatedAt = null;
+  lastCloudJson = null;
   state = getDefaultState(); // ne jamais garder les données d'un utilisateur déconnecté en mémoire
 }
 
@@ -96,6 +101,7 @@ async function loadCloudState() {
     if (data) {
       if (data.data) state = { ...getDefaultState(), ...data.data };
       cloudUpdatedAt = data.updated_at || null;
+      lastCloudJson = JSON.stringify(state);
     }
     cloudReady = true; // (aucune donnée en base = compte vierge : on part de l'état initial)
   } finally {
@@ -130,6 +136,8 @@ async function saveCloudState() {
 
 async function writeCloudState() {
   const userId = currentUser.id;
+  const json = JSON.stringify(state);
+  if (cloudUpdatedAt && json === lastCloudJson) return; // rien n'a changé depuis la version en ligne
   const ts = new Date().toISOString();
   const res = cloudUpdatedAt
     ? await sb.from('budget_data').update({ data: state, updated_at: ts })
@@ -143,6 +151,7 @@ async function writeCloudState() {
   }
   if (!data || !data.length) { onCloudConflict(); return; } // ligne modifiée ailleurs : rien n'a été écrasé
   cloudUpdatedAt = data[0].updated_at;
+  lastCloudJson = json; // l'état a pu changer pendant l'écriture : la prochaine sauvegarde le verra
 }
 
 // Les données en ligne ont changé depuis le chargement de cet onglet : on suspend la synchronisation
@@ -170,6 +179,7 @@ async function refreshFromCloudIfChanged() {
   if (full.error || !full.data || cloudSavePending() || !currentUser || currentUser.id !== userId) return false;
   state = { ...getDefaultState(), ...(full.data.data || {}) };
   cloudUpdatedAt = full.data.updated_at;
+  lastCloudJson = JSON.stringify(state);
   return true;
 }
 

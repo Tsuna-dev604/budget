@@ -80,9 +80,14 @@ function renderPatrimoineChart() {
   const periodeDef = PERIODES.find(p=>p.key===synthesePeriod) || PERIODES[3];
   const cutoff = periodeDef.mois ? addMonths(today(), -periodeDef.mois) : null;
   const points = cutoff ? hist.filter(p=>p.date>=cutoff) : hist;
-  const displayPoints = points.length>=2 ? points : hist.slice(-Math.max(2,hist.length));
+  // Période trop courte (moins de 2 instantanés) : on montre les 2 derniers points connus.
+  const displayPoints = points.length>=2 ? points : hist.slice(-2);
 
-  const labels = displayPoints.map(p=>new Date(p.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'2-digit'}));
+  // Axe X en temps réel (millisecondes) : les instantanés ne sont enregistrés que les jours d'utilisation,
+  // un axe par catégories donnait la même largeur à 1 jour et à 3 mois d'écart.
+  const ts = iso => new Date(iso+'T00:00:00').getTime();
+  const dateFr = v => new Date(v).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'2-digit'});
+  const serie = champ => displayPoints.map(p=>({x:ts(p.date), y:p[champ]}));
   const styleColor = getComputedStyle(document.documentElement);
   const cGold = styleColor.getPropertyValue('--gold').trim() || '#5b8def';
   const cGreen = styleColor.getPropertyValue('--green').trim() || '#22c55e';
@@ -90,19 +95,21 @@ function renderPatrimoineChart() {
   const cText3 = styleColor.getPropertyValue('--text3').trim() || '#8a8680';
 
   const datasets = [];
-  if (syntheseSeries.net) datasets.push({label:'Patrimoine net', data:displayPoints.map(p=>p.net), borderColor:cGold, backgroundColor:'transparent', tension:.3, borderWidth:2.5, pointRadius:2});
-  if (syntheseSeries.actifs) datasets.push({label:'Total actifs', data:displayPoints.map(p=>p.actifs), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
-  if (syntheseSeries.passifs) datasets.push({label:'Total dettes', data:displayPoints.map(p=>p.passifs), borderColor:cRed, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
+  if (syntheseSeries.net) datasets.push({label:'Patrimoine net', data:serie('net'), borderColor:cGold, backgroundColor:'transparent', tension:.3, borderWidth:2.5, pointRadius:2});
+  if (syntheseSeries.actifs) datasets.push({label:'Total actifs', data:serie('actifs'), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
+  if (syntheseSeries.passifs) datasets.push({label:'Total dettes', data:serie('passifs'), borderColor:cRed, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
 
   if (chartPatrimoineEvol) { chartPatrimoineEvol.destroy(); chartPatrimoineEvol=null; }
   chartPatrimoineEvol = new Chart(document.getElementById('chartPatrimoineEvol').getContext('2d'), {
     type:'line',
-    data:{labels, datasets},
+    data:{datasets},
     options:{
       responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}} },
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{
+        title:items=>items.length ? dateFr(items[0].parsed.x) : '',
+        label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`}} },
       scales:{
-        x:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}}},
+        x:{type:'linear', grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}, maxTicksLimit:8, callback:v=>dateFr(v)}},
         y:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono',size:10}, callback:v=>fmt(v,0)}}
       }
     }
@@ -117,7 +124,7 @@ function renderAllocationWidget() {
   const total = Object.values(groups).reduce((a,v)=>a+v,0);
   const pea = getTotalPeaPortefeuille();
   const CAT_LABELS = {liquide:'Liquidités',semiliquide:'Financier (PEA/CTO, AV…)',immobilier:'Immobilier'};
-  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#3b82f6'};
+  const CAT_COLORS = {liquide:'#22c55e',semiliquide:'#5b8def',immobilier:'#f59e0b'}; // immobilier : ambre, distinct du bleu financier
   const labels=[], vals=[], bgs=[], notes=[];
   Object.entries(groups).forEach(([k,v])=>{
     if (v>0) {

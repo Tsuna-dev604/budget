@@ -43,7 +43,9 @@ function initSimuPatrimoineDefaults() {
   if (simuPatrInitialise) return;
   simuPatrInitialise = true;
   document.getElementById('simuPPatrimoine').value = Math.round(getPatrimoineNet());
-  document.getElementById('simuPEpargne').value = Math.round(getEpargneMoisCourant().solde);
+  // Moyenne des 3 derniers mois complets : le mois en cours, inachevé (salaire pas encore versé),
+  // donnait souvent une épargne négative en début de mois.
+  document.getElementById('simuPEpargne').value = Math.round(getEpargneMoyenneMensuelle(3));
   document.getElementById('simuPInflation').value = 2;
   const s = SIMU_SCENARIOS[simuScenarioActif];
   document.getElementById('simuPRendement').value = s.rendement;
@@ -59,7 +61,9 @@ function projeterPatrimoine(params) {
   const {patrimoineInitial, epargneMensuelle, croissanceEpargne, rendement, immoRate, duree, choc} = params;
   const immoValeur0 = getAllocationClasses().groups.immobilier;
   const dettes0 = getTotalPassifs();
-  const mensualitesAnnuelles = getTotalMensualitesPassifs()*12;
+  // Chaque crédit est amorti mois par mois à sa mensualité et son taux réels : seule la part
+  // capital réduit la dette (la mensualité entière la faisait baisser beaucoup trop vite).
+  const credits = state.passifs.map(p=>({crd:p.crd||0, taux:p.taux||0, mens:p.mensualite||0}));
   let financierNet0 = patrimoineInitial - (immoValeur0 - dettes0);
   if (choc) financierNet0 *= 0.70; // choc de marché immédiat : -30% sur les actifs financiers
 
@@ -69,9 +73,13 @@ function projeterPatrimoine(params) {
   let epargneCumulee = 0;
 
   for (let an=1; an<=duree; an++) {
-    // Dettes : remboursement par les mensualités réelles actuelles (capital + intérêts confondus,
-    // approximation simple et transparente — pas de tableau d'amortissement par bien ici)
-    dettes = Math.max(0, dettes - mensualitesAnnuelles);
+    // Dettes : 12 échéances par crédit, intérêts = CRD × taux / 12, capital = mensualité − intérêts
+    for (let m=0; m<12; m++) credits.forEach(c=>{
+      if (c.crd<=0) return;
+      const capital = Math.min(c.crd, c.mens - c.crd*c.taux/100/12);
+      if (capital>0) c.crd -= capital; // mensualité < intérêts : le capital ne baisse pas
+    });
+    dettes = credits.reduce((s,c)=>s+Math.max(0,c.crd), 0);
     immoValeur = immoValeur*(1+immoRate/100);
     financierNet = financierNet*(1+rendement/100) + epargneAnnuelleCourante;
     epargneCumulee += epargneAnnuelleCourante;
@@ -113,6 +121,7 @@ function renderSimuPatrimoine() {
   if (chartSimuPatr) { chartSimuPatr.destroy(); chartSimuPatr=null; }
   const canvas = document.getElementById('chartSimuPatr');
   if (canvas && typeof Chart!=='undefined') {
+    const cText3 = getComputedStyle(document.documentElement).getPropertyValue('--text3').trim() || '#8b93a8';
     chartSimuPatr = new Chart(canvas.getContext('2d'), {
       type:'line',
       data:{labels, datasets:[
@@ -121,8 +130,11 @@ function renderSimuPatrimoine() {
         ds('dynamique','#22c55e','Dynamique'),
       ]},
       options:{responsive:true, maintainAspectRatio:false,
-        plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
-        scales:{y:{ticks:{callback:v=>fmt(v)}}}
+        plugins:{legend:{position:'bottom', labels:{color:cText3, font:{family:'DM Mono', size:10}}}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+        scales:{
+          x:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono', size:10}}},
+          y:{grid:{color:'rgba(127,127,127,.08)'}, ticks:{color:cText3, font:{family:'DM Mono', size:10}, callback:v=>fmt(v,0)}}
+        }
       }
     });
   }
@@ -148,7 +160,7 @@ function renderSimuPatrimoine() {
     </div>
     ${row('Épargne cumulée', sc.epargneCumulee, `Épargne mensuelle croissant de ${fmtPct(croissanceEpargne)}/an`)}
     ${row('Performance estimée des investissements', performanceEstimee, `Rendement annuel : ${fmtPct(rendementCentral)}`)}
-    ${row('Remboursement de crédit', remboursementCredit, 'Mensualités réelles actuelles, inchangées sur la durée')}
+    ${row('Remboursement de crédit', remboursementCredit, 'Part capital des mensualités réelles actuelles (amortissement mois par mois)')}
     ${row('Évolution immobilière', variationImmo, `Valorisation : ${fmtPct(immoRateCentral)}/an`)}
     <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px 0">
       <span style="font-size:13px;color:var(--text2);font-weight:600">Patrimoine projeté à +${duree} ans (scénario ${simuScenarioActif})</span>

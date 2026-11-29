@@ -39,6 +39,20 @@ function getEpargneMoisCourant() {
   const dep = items.filter(b=>b.type==='depense').reduce((s,b)=>s+b.montant,0);
   return {rev,dep,solde:rev-dep};
 }
+// Épargne mensuelle moyenne (revenus − dépenses) sur les N derniers mois COMPLETS ayant des opérations.
+// Repli sur le mois en cours s'il n'y a encore aucun historique.
+function getEpargneMoyenneMensuelle(nbMois) {
+  const ops = getBudgetOps();
+  let ym = today().slice(0,7), total = 0, count = 0;
+  for (let i=0; i<nbMois; i++) {
+    ym = prevYm(ym);
+    const items = ops.filter(b=>b.date.startsWith(ym));
+    if (!items.length) continue;
+    total += items.reduce((s,b)=>s + (b.type==='revenu' ? b.montant : b.type==='depense' ? -b.montant : 0), 0);
+    count++;
+  }
+  return count ? total/count : getEpargneMoisCourant().solde;
+}
 // Épargne cumulée depuis le début (toutes opérations confondues).
 function getEpargne() {
   const rev = getBudgetOps().filter(b=>b.type==='revenu').reduce((s,b)=>s+b.montant,0);
@@ -90,16 +104,13 @@ function getAllocationFiscale() {
     const v = a.valeur||0;
     if (a.category==='physique') return; // fiscalité plus-value au cas par cas, non modélisée ici
     if (a.category==='immobilier') { map.immobilier += v; return; }
-    if (a.fiscal==='ps') map.ps += v;
-    else if (a.fiscal==='flat') map.flat += v;
-    else map.exonere += v;
+    map[fiscalInfo(a.fiscal)?.kind || 'exonere'] += v;
   });
-  // Portefeuille PEA/CTO : fiscalité réelle du compte (PS 17,2% si PEA > 5 ans, Flat Tax sinon)
+  // Portefeuille PEA/CTO : fiscalité réelle du compte (PS seuls si PEA > 5 ans, flat tax sinon)
   (state.peaTitres||[]).forEach(t=>{
     const compte = (state.peaComptes||[]).find(c=>c.id===t.compteId);
     const v = peaQte(t)*peaCoursActuel(t);
-    const fiscal = (typeof getCompteFiscalInfo==='function') ? getCompteFiscalInfo(compte) : {rate:0.30};
-    if (fiscal.rate <= 0.172) map.ps += v; else map.flat += v;
+    map[getCompteFiscalInfo(compte).kind] += v;
   });
   const total = Object.values(map).reduce((a,v)=>a+v,0);
   return {map, total};
