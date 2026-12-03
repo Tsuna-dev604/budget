@@ -28,8 +28,9 @@ function showSection(id, tab) {
   if (mobileTitle) mobileTitle.textContent = SECTION_TITLES[id] || '';
   closeSidebarMobile();
 
+  // Changer de page ne modifie aucune donnée : on dessine seulement la page si elle n'est pas à jour.
   try {
-    if (typeof renderAll === 'function') renderAll();
+    if (typeof renderSectionSiBesoin === 'function' && document.body.classList.contains('authed')) renderSectionSiBesoin(id);
   } catch (e) {
     console.error('Erreur lors du rendu de la section', id, e);
     notify('Impossible d\'actualiser certaines données. Vérifiez votre connexion puis réessayez.', true);

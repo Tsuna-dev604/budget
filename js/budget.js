@@ -130,7 +130,7 @@ function selectMonth(m, el) {
   currentBudgetMonth = m;
   document.querySelectorAll('.month-tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  renderBudgetTable();
+  budgetFiltreChange();
 }
 // Filtre « compte » de la liste des opérations : tous / comptes du budget / un compte / sans compte.
 function buildCompteFilter() {
@@ -198,6 +198,11 @@ function resetBudgetCategFilter() {
   if (sel) sel.value = 'all';
   renderBudgetTable();
 }
+const BUDGET_PAGE = 200;
+let budgetLignesMax = BUDGET_PAGE;
+function afficherPlusOperations(n) { budgetLignesMax = n===Infinity ? Infinity : budgetLignesMax + n; renderBudgetTable(); }
+// Un nouveau filtre repart des 200 premières lignes (appelé par les filtres de la page).
+function budgetFiltreChange() { budgetLignesMax = BUDGET_PAGE; renderBudgetTable(); }
 function renderBudgetTable() {
   buildYearSelect();
   buildMonthTabs();
@@ -259,8 +264,12 @@ function renderBudgetTable() {
     }
   }
 
+  // Pagination : au-delà de quelques centaines de lignes, construire tout le tableau coûte plus que le reste
+  // de la page réuni. Les totaux ci-dessus portent toujours sur toutes les opérations filtrées.
   const tbody = document.getElementById('budgetTbody');
-  tbody.innerHTML = items.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{
+  items.sort((a,b)=>b.date.localeCompare(a.date) || (b.id<a.id?-1:1));
+  const nbTotal = items.length, visibles = items.slice(0, budgetLignesMax);
+  tbody.innerHTML = visibles.map(b=>{
     const transfert = b.type==='virement' && b.compteDestId;
     const compteCell = transfert
       ? `<span class="transfer-cell">${b.compteId?esc(compteLabel(b.compteId)):'Titres'} <span style="color:var(--text3)">→</span> ${esc(compteLabel(b.compteDestId))}</span>`
@@ -284,6 +293,13 @@ function renderBudgetTable() {
         <button class="icon-btn del" onclick="deleteBudget('${b.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
+  if (nbTotal > visibles.length) {
+    const reste = nbTotal - visibles.length;
+    tbody.insertAdjacentHTML('beforeend', `<tr class="table-more"><td colspan="8">
+      ${visibles.length} sur ${nbTotal} opérations affichées
+      <button class="btn btn-sm" onclick="afficherPlusOperations(${BUDGET_PAGE})">Afficher ${Math.min(BUDGET_PAGE, reste)} de plus</button>
+      <button class="btn btn-sm btn-ghost" onclick="afficherPlusOperations(Infinity)">Tout afficher</button></td></tr>`);
+  }
 
   renderCategRecap(year);
   renderFlux();                 // js/flux.js
@@ -454,24 +470,34 @@ function detectAnomalies() {
   const ref = getReferenceYearMonth();
   const HIST_MOIS = 6;
   const anomalies = [];
+  // Un seul passage sur les opérations : dépenses du mois de référence, et montants des 6 mois précédents
+  // par catégorie (avant : un filtrage complet par catégorie et par mois, soit un coût quadratique).
+  const moisHist = [];
+  for (let i=1;i<=HIST_MOIS;i++) moisHist.push(addMonths(ref+'-01', -i).slice(0,7));
+  const rangHist = new Map(moisHist.map((m,i)=>[m,i]));
+  const refItems = [];
+  const hist = Object.create(null); // catégorie -> {parMois:[6 totaux], montants:[…]}
+  getBudgetOps().forEach(b=>{
+    if (b.type!=='depense') return;
+    const ym = b.date.slice(0,7), c = b.categ||'Autre';
+    if (ym===ref) { refItems.push(b); return; }
+    const i = rangHist.get(ym);
+    if (i===undefined) return;
+    const h = hist[c] || (hist[c] = {parMois:new Array(HIST_MOIS).fill(0), montants:[]});
+    h.parMois[i] += b.montant;
+    h.montants.push(b.montant);
+  });
 
   // 1. Catégorie dont la dépense du mois dépasse nettement sa moyenne récente
-  const refItems = getBudgetOps().filter(b=>b.type==='depense'&&b.date.startsWith(ref));
   const parCateg = Object.create(null);
   refItems.forEach(b=>{ const c=b.categ||'Autre'; parCateg[c]=(parCateg[c]||0)+b.montant; });
-
   Object.entries(parCateg).forEach(([categ, montant])=>{
-    let total=0, count=0;
-    for (let i=1;i<=HIST_MOIS;i++){
-      const ym = addMonths(ref+'-01', -i).slice(0,7);
-      const m = getBudgetOps().filter(b=>b.type==='depense'&&(b.categ||'Autre')===categ&&b.date.startsWith(ym)).reduce((s,b)=>s+b.montant,0);
-      if (m>0){ total+=m; count++; }
-    }
-    if (count>=2) {
-      const moyenne = total/count;
+    const actifs = (hist[categ]?.parMois||[]).filter(m=>m>0);
+    if (actifs.length>=2) {
+      const moyenne = actifs.reduce((a,v)=>a+v,0)/actifs.length;
       if (moyenne>0 && montant > moyenne*1.3) {
         const pct = (montant/moyenne-1)*100;
-        anomalies.push({sev:pct, icon:ic('alert','ic-warn'), text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${count} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
+        anomalies.push({sev:pct, icon:ic('alert','ic-warn'), text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${actifs.length} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
       }
     }
   });
@@ -479,13 +505,9 @@ function detectAnomalies() {
   // 2. Transaction isolée nettement supérieure à l'habitude de sa catégorie
   refItems.forEach(b=>{
     const categ = b.categ||'Autre';
-    const hist = [];
-    for (let i=1;i<=HIST_MOIS;i++){
-      const ym = addMonths(ref+'-01', -i).slice(0,7);
-      getBudgetOps().filter(x=>x.type==='depense'&&(x.categ||'Autre')===categ&&x.date.startsWith(ym)).forEach(x=>hist.push(x.montant));
-    }
-    if (hist.length>=3) {
-      const moy = hist.reduce((a,v)=>a+v,0)/hist.length;
+    const montants = hist[categ]?.montants || [];
+    if (montants.length>=3) {
+      const moy = montants.reduce((a,v)=>a+v,0)/montants.length;
       if (moy>0 && b.montant > moy*2.5 && b.montant>=100) {
         anomalies.push({sev:(b.montant/moy)*150, icon:ic('alert-circle','ic-danger'), text:`Dépense inhabituelle détectée : ${fmt(b.montant)} pour « ${esc(b.label)} » (${esc(categ)}, ${esc(b.date)}) — nettement au-dessus de vos dépenses habituelles dans cette catégorie (moyenne : ${fmt(moy)}).`});
       }

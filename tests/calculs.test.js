@@ -147,3 +147,15 @@ test('rapprochement : écart entre solde calculé et solde de la banque à une d
   assert.equal(e.ecart, 30); // une dépense de 30 € manque
   assert.equal(run('controlesRapprochement().length'), 1);
 });
+
+test('anomalies : catégorie au-dessus de sa moyenne et dépense isolée inhabituelle', () => {
+  const budget = [];
+  ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].forEach((ym, i) =>
+    budget.push({ id: 'h' + i, date: ym + '-10', type: 'depense', montant: 100, categ: 'Alimentation' }));
+  budget.push({ id: 'd1', date: '2026-12-02', type: 'depense', montant: 500, categ: 'Alimentation', label: 'Gros plein' });
+  app.setState({ budget });
+  const a = run('detectAnomalies()');
+  assert.equal(a.length, 2);
+  assert.ok(a.some(x => x.text.includes('supérieures de 400')));
+  assert.ok(a.some(x => x.text.includes('Gros plein')));
+});

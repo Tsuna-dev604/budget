@@ -325,16 +325,16 @@
       <!-- Barre de filtres : période sur la 1re ligne, critères sur la 2e -->
       <div class="card card-sm budget-filters">
         <div class="budget-filters-row">
-          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();renderBudgetTable()"></select>
+          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();budgetFiltreChange()"></select>
           <div class="month-tabs month-tabs-scroll" id="monthTabs"></div>
         </div>
         <div class="budget-filters-row">
-          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="renderBudgetTable()" aria-label="Rechercher un libellé"></div>
-          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="renderBudgetTable()">
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="budgetFiltreChange()" aria-label="Rechercher un libellé"></div>
+          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="budgetFiltreChange()">
             <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements</option>
           </select>
-          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="renderBudgetTable()"></select>
-          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="renderBudgetTable()"><option value="all">Toutes catégories</option></select>
+          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="budgetFiltreChange()"></select>
+          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="budgetFiltreChange()"><option value="all">Toutes catégories</option></select>
           <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Filtres</button>
         </div>
       </div>

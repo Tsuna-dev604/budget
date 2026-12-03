@@ -698,3 +698,5 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .rappro-apercu{margin:4px 0 8px}
 .versions-table th{font-size:11px;color:var(--text3);font-weight:500;text-align:left;padding:4px;border-bottom:1px solid var(--border)}
 .versions-table th.num{text-align:right}
+.table-more td{text-align:center;padding:14px;color:var(--text3);font-size:12px}
+.table-more .btn{margin-left:8px}

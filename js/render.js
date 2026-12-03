@@ -1,40 +1,49 @@
 // ═══════════════════════════════════════
 //  Orchestrateur d'affichage : renderAllInner()
 // ═══════════════════════════════════════
+// Chaque page n'est dessinée que lorsqu'elle est affichée : une modification redessine la page active et les
+// éléments communs (bandeau latéral…) ; les autres pages sont marquées « à redessiner » et le seront à leur
+// ouverture (showSection → renderSectionSiBesoin). Avant, chaque action redessinait les 10 pages et leurs
+// graphiques, y compris invisibles.
+const RENDUS_SECTION = {
+  synthese:    ['renderSynthese'],
+  plan:        ['renderPlanBudget'],                       // js/budget-plan.js
+  budget:      ['renderBudgetTable'],
+  comptes:     ['renderComptes', 'renderLiquidites', 'renderVirementsEpargne', 'renderTransferts', 'renderPrevision'],
+  actifs:      ['renderActifs', 'renderPassifs', 'renderPatrimoineAllocation', 'renderPatrimoineVariation',
+                'renderPatrimoineHistorique', 'renderPlafonds', 'renderCoherence'],
+  immobilier:  ['renderImmobilier'],
+  simu_pea:    ['renderPeaPortefeuille'],
+  simulations: ['renderSimuPatrimoine', 'renderSimuImmobilier', 'renderSimuAV'],
+  objectifs:   ['renderObjectifs'],
+  parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings'],
+};
+const sectionsAJour = new Set();
+const sectionActive = () => document.querySelector('.section.active')?.id || 'synthese';
+
+// Une erreur dans un bloc ne doit pas empêcher les autres de s'afficher. Les rendus sont désignés par leur
+// nom : certains sont définis dans des scripts chargés après celui-ci (simulations.js, objectifs.js…).
+function rendreBloc(fn) {
+  const f = typeof fn==='string' ? window[fn] : fn;
+  try { f(); } catch (e) { console.error(`Rendu « ${typeof fn==='string' ? fn : fn.name} » en échec :`, e); }
+}
+function renderSection(id) {
+  (RENDUS_SECTION[id]||[]).forEach(rendreBloc);
+  sectionsAJour.add(id);
+}
+function renderSectionSiBesoin(id) {
+  if (!sectionsAJour.has(id)) renderSection(id);
+}
+
 function renderAllInner() {
   viderCaissePea();             // espèces des comptes-titres recalculées (js/plafonds.js)
   applyCategories();            // catégories modifiables (Paramètres › Catégories, js/categories.js)
   applyLayouts();               // ordre, taille et visibilité des blocs de chaque page (js/layout.js)
   recordPatrimoineSnapshot();
-  renderBudgetTable();
-  renderPlanBudget();            // js/budget-plan.js
-  renderComptes();
-  renderLiquidites();
-  renderVirementsEpargne();
-  renderTransferts();
-  renderRecurrentsWidgets();
-  renderPrevision();             // js/prevision.js
-  renderActifs();
-  renderPassifs();
-  renderPatrimoineAllocation();
-  renderPatrimoineVariation();
-  renderPatrimoineHistorique();
-  renderSynthese();
-  renderImmobilier();
-  renderSalaireBadge();
-  renderPeaPortefeuille();
-  renderSimuPatrimoine();
-  renderSimuImmobilier();
-  renderSimuAV();
-  renderObjectifs();
-  updateLastExportInfo();
-  renderNavAdmin();
-  renderSidebarAccounts();
-  renderAppearanceSettings();
-  renderCategoriesSettings();
-  renderPlafonds();
-  renderCoherence();             // js/coherence.js               // js/plafonds.js
-  renderDevisesSettings();       // js/devises.js
+  // Communs à toutes les pages : listes de comptes des fenêtres de saisie, bandeau latéral, badges.
+  [populateCompteSelects, renderRecurrentsWidgets, renderSalaireBadge, renderSidebarAccounts].forEach(rendreBloc);
+  sectionsAJour.clear();
+  renderSection(sectionActive());
   planifierMajTaux();            // taux BCE du jour, en arrière-plan
 }
 function renderAll() {
