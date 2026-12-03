@@ -431,13 +431,13 @@ function renderRendement() {
         <div style="background:var(--bg4);border-radius:6px;padding:14px">
           <div class="card-title" style="margin-bottom:8px">Cash-flow mensuel</div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Brut (loyer−charges)</span><span style="font-family:var(--font-mono)">${fmt(cashflowBrut)}</span></div>
-          <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Net (−crédit −fisc.)</span><span style="font-family:var(--font-mono);color:${cfColor};font-weight:600">${cashflowNet>=0?'+':''}${fmt(cashflowNet)}</span></div>
+          <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Net (−crédit −fisc.)</span><span style="font-family:var(--font-mono);color:${cfColor};">${cashflowNet>=0?'+':''}${fmt(cashflowNet)}</span></div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Sur l'année</span><span style="font-family:var(--font-mono);color:${cfColor}">${cashflowNet>=0?'+':''}${fmt(cashflowNet*12)}</span></div>
         </div>
         <div style="background:var(--bg4);border-radius:6px;padding:14px">
           <div class="card-title" style="margin-bottom:8px">ROI &amp; rendement</div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Apport initial</span><span style="font-family:var(--font-mono)">${fmt(apport)}</span></div>
-          <div class="alloc-row"><span style="color:var(--text3);font-size:12px">ROI annuel</span><span style="font-family:var(--font-mono);color:${roiColor};font-weight:600">${fmtPct(roiAnnuel)}</span></div>
+          <div class="alloc-row"><span style="color:var(--text3);font-size:12px">ROI annuel</span><span style="font-family:var(--font-mono);color:${roiColor};">${fmtPct(roiAnnuel)}</span></div>
           <div class="alloc-row"><span style="color:var(--text3);font-size:12px" title="(cash-flow net sur 10 ans + plus-value potentielle) ÷ apport ÷ 10 — rendement simple, non actualisé">Rendement moyen 10 ans</span><span style="font-family:var(--font-mono);color:${tri>5?'var(--green)':'var(--text)'}">${fmtPct(tri)}</span></div>
         </div>
       </div>
