@@ -34,8 +34,15 @@ function compteDansBudget(compteId) {
   const c = state.comptes.find(x=>x.id===compteId);
   return !(c && compteHorsBudget(c));
 }
+// ── Remboursements ──
+// Un remboursement (santé, achat retourné, avance faite à un proche) est saisi comme un revenu rattaché à
+// la catégorie de dépense qu'il rembourse (b.rembourse). Le compte est bien crédité (getSoldeCompte), mais
+// pour l'analyse il diminue cette dépense au lieu de gonfler les revenus et le taux d'épargne :
+// vueAnalyse() le présente comme une dépense négative de cette catégorie.
+const estRemboursement = b => !!b && b.type==='revenu' && typeof b.rembourse==='string' && b.rembourse!=='';
+const vueAnalyse = b => estRemboursement(b) ? {...b, type:'depense', montant:-b.montant, categ:b.rembourse, _remb:true} : b;
 function getBudgetOps() {
-  return state.budget.filter(b=>compteDansBudget(b.compteId));
+  return state.budget.filter(b=>compteDansBudget(b.compteId)).map(vueAnalyse);
 }
 // Fige le défaut dans les données (une seule fois par compte) pour qu'il soit sauvegardé.
 function migrateComptesHorsBudget() {
@@ -159,6 +166,7 @@ function renderComptes() {
       ${compteHorsBudget(c)?'<div style="margin-bottom:8px"><span class="badge">Hors budget</span></div>':''}
       <div class="card-value ${solde<0?'red':'gold'}">${fmt(solde)}</div>
       <div class="card-sub">Solde actuel · initial ${fmt(c.soldeInitial||0)}</div>
+      ${rapprochementCarteHtml(c)}
       <hr class="divider">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px">
         <span style="color:var(--green)">+${fmt(rev)}</span>

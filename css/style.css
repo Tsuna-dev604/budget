@@ -690,3 +690,11 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .versions-table{width:100%;border-collapse:collapse;font-size:13px}
 .versions-table td{padding:6px 4px;border-bottom:1px solid var(--border)}
 .versions-table td.num{text-align:right}
+
+/* ── Rapprochement bancaire (js/rapprochement.js) ── */
+.rappro-line{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--text3)}
+.rappro-line.ok{color:var(--green)}
+.rappro-line.ko{color:var(--red)}
+.rappro-apercu{margin:4px 0 8px}
+.versions-table th{font-size:11px;color:var(--text3);font-weight:500;text-align:left;padding:4px;border-bottom:1px solid var(--border)}
+.versions-table th.num{text-align:right}

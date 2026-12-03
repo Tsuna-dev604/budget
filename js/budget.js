@@ -9,11 +9,26 @@ function updateCategChips() {
   // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
   chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-categ="${esc(c)}" onclick="selectChip(this, this.dataset.categ)"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
     + `<button type="button" class="categ-chip categ-chip-edit" onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
+  // Remboursement : seulement pour un revenu ; liste des catégories de dépense.
+  const groupe = document.getElementById('bRembourseGroup'), sel = document.getElementById('bRembourse');
+  if (groupe && sel) {
+    groupe.style.display = type==='revenu' ? '' : 'none';
+    const actuel = sel.value;
+    sel.innerHTML = '<option value="">Non : c\'est un revenu</option>'
+      + [...new Set([...CATEG_DEPENSE, actuel].filter(Boolean))].map(c=>`<option value="${esc(c)}">Oui : ${esc(c)}</option>`).join('');
+    sel.value = actuel;
+  }
+}
+// Choisir la catégorie « Remboursement » propose directement de préciser la dépense remboursée.
+function selectChipRemboursement(val) {
+  const sel = document.getElementById('bRembourse');
+  if (val==='Remboursement' && sel && !sel.value) sel.focus();
 }
 function selectChip(el, val) {
   document.querySelectorAll('.categ-chip').forEach(c=>c.classList.remove('sel'));
   el.classList.add('sel');
   document.getElementById('bCateg').value = val;
+  selectChipRemboursement(val);
 }
 
 // ═══════════════════════════════════════
@@ -27,6 +42,7 @@ function openAddBudget() {
   ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('bDate').value = today();
   document.getElementById('bType').value = 'depense';
+  document.getElementById('bRembourse').value = '';
   updateCategChips();
   populateCompteSelects();
   document.getElementById('bCompte').value = '';
@@ -40,15 +56,18 @@ function saveBudget() {
   const type     = document.getElementById('bType').value;
   const date     = document.getElementById('bDate').value;
   const compteId = document.getElementById('bCompte').value||null;
+  const rembourse = type==='revenu' ? (document.getElementById('bRembourse').value||'') : '';
   if (!label||!montant||montant<=0){notify('Champs invalides',true);return;}
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){notify('Date invalide',true);return;}
   const modif = !!editBudgetId;
   if (modif) {
     const b = state.budget.find(x=>x.id===editBudgetId);
-    if (b) Object.assign(b,{label,categ,montant,type,date,compteId});
+    if (b) { Object.assign(b,{label,categ,montant,type,date,compteId}); if (rembourse) b.rembourse = rembourse; else delete b.rembourse; }
     editBudgetId = null;
   } else {
-    state.budget.push({id:uid(),label,categ,montant,type,date,compteId});
+    const op = {id:uid(),label,categ,montant,type,date,compteId};
+    if (rembourse) op.rembourse = rembourse;
+    state.budget.push(op);
   }
   closeModal('modalBudget');
   ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
@@ -66,6 +85,7 @@ function editBudget(id) {
   document.getElementById('bType').value = b.type;
   document.getElementById('bCateg').value   = b.categ||'';
   updateCategChips(); // après bCateg : la catégorie actuelle apparaît sélectionnée
+  document.getElementById('bRembourse').value = b.rembourse||'';
   populateCompteSelects();
   document.getElementById('bLabel').value   = b.label;
   document.getElementById('bMontant').value = b.montant;
@@ -205,7 +225,9 @@ function renderBudgetTable() {
   let rev=0, dep=0, vir=0;
   // Seuls les virements d'épargne (sans compte destination) sont signalés : un virement entre deux comptes
   // courants ne fait que déplacer de l'argent.
-  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
+  // Un remboursement diminue les dépenses au lieu d'augmenter les revenus (vueAnalyse, js/comptes.js).
+  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).map(vueAnalyse).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
+  rev = centimes(rev); dep = centimes(dep);
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
   const solde = centimes(rev-dep);
@@ -243,7 +265,8 @@ function renderBudgetTable() {
     const compteCell = transfert
       ? `<span class="transfer-cell">${b.compteId?esc(compteLabel(b.compteId)):'Titres'} <span style="color:var(--text3)">→</span> ${esc(compteLabel(b.compteDestId))}</span>`
       : b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>';
-    const typeBadge = b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
+    const typeBadge = estRemboursement(b) ? `<span class="badge badge-green" title="Réduit les dépenses « ${esc(b.rembourse)} »">Rembt · ${esc(b.rembourse)}</span>`
+      : b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
       : b.type==='virement' ? (transfert?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
       : '<span class="badge badge-red">Dépense</span>';
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';

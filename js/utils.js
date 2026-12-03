@@ -129,10 +129,11 @@ function notify(msg, err=false) {
 // Utilisé par le récapitulatif de la page Budget ET par le widget "Où va mon argent ?" de la Synthèse.
 function categBarListHtml(items, type) {
   const map = Object.create(null); // sans prototype : une catégorie libre « constructor » reste une clé ordinaire
-  items.filter(b=>b.type===type).forEach(b=>{
+  items.map(vueAnalyse).filter(b=>b.type===type).forEach(b=>{
     const c = b.categ||'Autre';
     map[c] = (map[c]||0)+b.montant;
   });
+  Object.keys(map).forEach(c=>{ if (!(map[c]>0.004)) delete map[c]; }); // catégorie remboursée en totalité (net ≤ 0)
   const total = Object.values(map).reduce((a,v)=>a+v,0)||1;
   return Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
     <div style="margin-bottom:10px">

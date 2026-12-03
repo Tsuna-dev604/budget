@@ -1316,6 +1316,23 @@
   </div>
 </div>
 
+<!-- Modal Rapprochement (js/rapprochement.js) -->
+<div class="modal-overlay" id="modalRapprochement">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title" id="rapproTitre">Rapprochement</div>
+    <p class="form-hint" style="margin-bottom:12px">Saisissez le solde affiché par votre banque à une date (fin de journée). L'application le compare au solde calculé à partir de vos opérations.</p>
+    <div class="grid-2">
+      <div class="form-group"><label for="rapproDate">Date du relevé</label><input type="date" id="rapproDate" oninput="majApercuRapprochement()"></div>
+      <div class="form-group"><label for="rapproSolde">Solde de la banque (€)</label><input type="number" id="rapproSolde" step="0.01" inputmode="decimal" oninput="majApercuRapprochement()" onkeydown="if(event.key==='Enter')saveRapprochement()"></div>
+    </div>
+    <div id="rapproApercu" class="rappro-apercu"></div>
+    <div class="modal-actions"><button class="btn btn-gold" onclick="saveRapprochement()">Enregistrer le relevé</button></div>
+    <div class="settings-label" style="margin:16px 0 6px">Relevés enregistrés</div>
+    <div id="rapproListe" class="versions-liste"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modalRapprochement')">Fermer</button></div>
+  </div>
+</div>
+
 <!-- Modal Budget -->
 <div class="modal-overlay" id="modalBudget">
   <div class="modal">
@@ -1330,6 +1347,11 @@
       <label for="bCateg">Catégorie</label>
       <div class="categ-chips" id="categChips"></div>
       <input type="text" id="bCateg" placeholder="Ou saisissez librement...">
+    </div>
+    <div class="form-group" id="bRembourseGroup" style="display:none">
+      <label for="bRembourse">Rembourse une dépense ?</label>
+      <select id="bRembourse"></select>
+      <div class="form-hint">Ex. remboursement santé, article retourné : le compte est crédité, mais le montant vient en moins de la dépense choisie au lieu de compter comme revenu.</div>
     </div>
     <div class="form-group"><label for="bLabel">Libellé</label><input type="text" id="bLabel" placeholder="ex: Courses Monoprix, Loyer..."></div>
     <div class="form-group">
@@ -1915,6 +1937,7 @@
 <script src="js/nav.js?v=20261129h"></script>
 <script src="js/budget.js?v=20261129h"></script>
 <script src="js/comptes.js?v=20261129h"></script>
+<script src="js/rapprochement.js?v=20261129h"></script>
 <script src="js/liquidites.js?v=20261129h"></script>
 <script src="js/epargne.js?v=20261129h"></script>
 <script src="js/actifs.js?v=20261129h"></script>

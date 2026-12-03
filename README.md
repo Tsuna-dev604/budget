@@ -26,6 +26,8 @@ Points notables :
 - **Épargne automatique** (page Liquidités) : un virement mensuel programmé d'un compte vers un livret, un PEL ou une assurance-vie. Au jour choisi, le compte est débité et le livret crédité. L'opération est enregistrée dans le Budget comme un **virement** (badge « Épargne ») : ni dépense ni revenu, elle ne fausse ni les dépenses, ni le taux d'épargne, et le patrimoine net ne change pas. Supprimer un virement du Budget propose d'annuler aussi son effet sur le livret. Sans compte source, le livret est crédité sans débit (le patrimoine net augmente alors d'autant).
 - **PEA / CTO à deux niveaux** : une ligne par titre (quantité, PRU moyen, rendement), qui se déplie pour détailler les achats à prix et dates différents.
 - **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, règles de catégorisation, annulation du dernier import. Le fichier est lu localement dans le navigateur.
+- **Rapprochement bancaire** (page Comptes) : saisissez le solde affiché par la banque à une date ; l'écart avec le solde calculé est affiché sur la carte du compte et dans Patrimoine › Cohérence. « Corriger » ajoute une opération d'ajustement datée du relevé (à n'utiliser qu'après avoir cherché l'opération manquante).
+- **Remboursements** : un revenu peut être rattaché à la catégorie de dépense qu'il rembourse (santé, article retourné…). Le compte est crédité, mais le montant vient en moins de cette dépense dans les récapitulatifs, le budget mensuel, le flux d'argent et le taux d'épargne, au lieu de gonfler les revenus.
 - **Virements entre comptes courants** (ponctuels ou récurrents) : le compte source est débité, le compte destination crédité ; ni revenu ni dépense.
 - **Disposition personnalisable sur chaque page** : « ✎ Modifier la page » pour déplacer, redimensionner (grille de 12 colonnes) ou retirer les blocs ; « ＋ Ajouter » pour les réafficher. Enregistrée dans `settings.layouts` (js/layout.js).
 - **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
@@ -149,7 +151,8 @@ js/
   budget.js           Budget et évolution des dépenses
   salaire.js          Opérations récurrentes
   epargne.js          Épargne automatique (virements compte → livret)
-  comptes.js          Comptes et soldes
+  comptes.js          Comptes et soldes, remboursements (vueAnalyse)
+  rapprochement.js    Rapprochement bancaire (solde constaté vs calculé)
   actifs.js           Actifs
   passifs.js          Passifs
   patrimoine*.js      Patrimoine net, allocation, détail

@@ -20,7 +20,7 @@ function getFluxPeriode() {
     if (compte==='all' || compte==='budget') return compteDansBudget(b.compteId);
     if (compte==='none' || compte==='__none__') return !b.compteId;
     return b.compteId===compte;
-  });
+  }).map(vueAnalyse); // remboursements : en moins de la dépense remboursée
   const label = currentBudgetMonth==='all' ? `Année ${year}` : `${MOIS_LONG[+currentBudgetMonth]} ${year}`;
   return {ops, label};
 }

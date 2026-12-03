@@ -108,3 +108,42 @@ test('budget mensuel : report de l\'excédent et du dépassement', () => {
   assert.equal(run(`planDispo("2026-11", ${l1})`), 0);    // 50 reporté + 200 − 250
   assert.equal(run(`planDispo("2026-12", ${l1})`), 200);
 });
+
+test('remboursement : réduit la dépense remboursée, pas compté en revenu, mais crédite le compte', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 0 }],
+    budget: [
+      { id: 'o1', date: '2026-11-03', type: 'revenu', montant: 2000, categ: 'Salaire', compteId: 'c1' },
+      { id: 'o2', date: '2026-11-05', type: 'depense', montant: 100, categ: 'Santé', compteId: 'c1' },
+      { id: 'o3', date: '2026-11-20', type: 'revenu', montant: 70, categ: 'Remboursement', rembourse: 'Santé', compteId: 'c1' },
+    ],
+  });
+  assert.equal(run('getSoldeCompte("c1")'), 1970);
+  const ops = run('getBudgetOps()');
+  const rev = ops.filter(b => b.type === 'revenu').reduce((s, b) => s + b.montant, 0);
+  const sante = ops.filter(b => b.type === 'depense' && b.categ === 'Santé').reduce((s, b) => s + b.montant, 0);
+  assert.equal(rev, 2000);
+  assert.equal(sante, 30);
+  run('planMemo = new Map()');
+  assert.equal(run('planDepensesMois("2026-11")["Santé"]'), 30);
+});
+
+test('rapprochement : écart entre solde calculé et solde de la banque à une date', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 500, rapprochements: [
+      { id: 'r1', date: '2026-11-10', solde: 450 },
+      { id: 'r2', date: '2026-11-30', solde: 400 },
+    ] }],
+    budget: [
+      { id: 'o1', date: '2026-11-08', type: 'depense', montant: 50, compteId: 'c1' },
+      { id: 'o2', date: '2026-11-25', type: 'depense', montant: 20, compteId: 'c1' },
+    ],
+  });
+  const c = 'state.comptes[0]';
+  assert.equal(run(`ecartRapprochement(${c}, ${c}.rapprochements[0]).ecart`), 0);
+  const e = run(`ecartRapprochement(${c})`); // dernier relevé
+  assert.equal(e.date, '2026-11-30');
+  assert.equal(e.calcule, 430);
+  assert.equal(e.ecart, 30); // une dépense de 30 € manque
+  assert.equal(run('controlesRapprochement().length'), 1);
+});
