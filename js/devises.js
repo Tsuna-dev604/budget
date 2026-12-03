@@ -104,7 +104,7 @@ function renderDevisesSettings() {
     const r = fx[d];
     const nb = (state.peaTitres||[]).filter(t=>t.devise===d).length;
     return `<div class="set-row set-row-static">
-      <span class="set-row-icon" style="font-family:var(--font-mono);font-size:11px;font-weight:600">${d}</span>
+      <span class="set-row-icon" style="font-family:var(--font-mono);font-size:11px;">${d}</span>
       <span class="set-row-main"><span class="set-row-title">${esc(DEVISES[d])}</span>
         <span class="set-row-sub">${nb ? `${nb} position${nb>1?'s':''}` : 'Aucune position'} · ${r ? `1 ${d} = ${r.eur.toLocaleString('fr-FR',{maximumFractionDigits:6})} € · ${r.source==='manuel'?'saisi à la main':'BCE du '+fmtDateFr(r.date)}` : '<span style="color:var(--red)">taux manquant : valeurs non converties</span>'}</span></span>
       <span style="display:flex;gap:6px;align-items:center">

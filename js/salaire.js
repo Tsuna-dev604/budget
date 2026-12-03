@@ -127,7 +127,7 @@ function renderRecurrentsList() {
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:2px">${prochaine ? 'Prochaine échéance : '+fmtDateFr(prochaine) : 'Période terminée'}</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-        <span style="font-family:var(--font-mono);font-weight:600;color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?ic('transfer')+' ':'−'}${fmt(r.montant)}</span>
+        <span style="font-family:var(--font-mono);color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?ic('transfer')+' ':'−'}${fmt(r.montant)}</span>
         <div class="row-actions">
           <button class="icon-btn" onclick="openRecurrentForm('${r.id}')" title="Modifier">${ic('pencil')}</button>
           <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>

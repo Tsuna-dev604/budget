@@ -150,7 +150,7 @@ function renderSimuPatrimoine() {
   const row = (label,val,note)=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
       <div><div style="font-size:13px;color:var(--text2)">${label}</div>${note?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${note}</div>`:''}</div>
-      <div style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:${val>=0?'var(--green)':'var(--red)'}">${val>=0?'+':''}${fmt(val)}</div>
+      <div style="font-family:var(--font-mono);font-size:14px;color:${val>=0?'var(--green)':'var(--red)'}">${val>=0?'+':''}${fmt(val)}</div>
     </div>`;
 
   document.getElementById('simuPDecompWrap').innerHTML = `
@@ -164,7 +164,7 @@ function renderSimuPatrimoine() {
     ${row('Évolution immobilière', variationImmo, `Valorisation : ${fmtPct(immoRateCentral)}/an`)}
     <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px 0">
       <span style="font-size:13px;color:var(--text2);font-weight:600">Patrimoine projeté à +${duree} ans (scénario ${simuScenarioActif})</span>
-      <span style="font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--gold)">${fmt(dernier.net)}</span>
+      <span style="font-family:var(--font-mono);font-size:16px;color:var(--gold)">${fmt(dernier.net)}</span>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 0 0">
       <span style="font-size:12px;color:var(--text3)">Soit en euros constants (inflation ${fmtPct(inflation)}/an)</span>
@@ -203,7 +203,7 @@ function renderSimuImmobilier() {
   const effortEpargne = Math.max(0, -cashflowMensuel);
   const impactImmediat = -(notaire+travaux); // frais perdus immédiatement, hors valeur du bien
 
-  const row = (label,val,color)=>`<div class="alloc-row"><span style="color:var(--text3);font-size:12px">${label}</span><span style="font-family:var(--font-mono);font-weight:600;color:${color||'var(--text)'}">${val}</span></div>`;
+  const row = (label,val,color)=>`<div class="alloc-row"><span style="color:var(--text3);font-size:12px">${label}</span><span style="font-family:var(--font-mono);color:${color||'var(--text)'}">${val}</span></div>`;
 
   document.getElementById('simuImmoResult').innerHTML = `
     <div class="grid-3">
@@ -221,8 +221,8 @@ function renderSimuImmobilier() {
         ${row('Prix + notaire + travaux', fmt(prix+notaire+travaux))}
         ${row('+ Intérêts du crédit', fmt(interetsTotal))}
         ${row('+ Assurance emprunteur', fmt(coutAssuranceTotal))}
-        <div class="alloc-row" style="border-top:1px solid var(--border2);margin-top:6px;padding-top:8px"><span style="font-weight:500">Coût total du projet</span><span style="font-family:var(--font-mono);font-weight:700;color:var(--gold)">${fmt(coutTotalProjet)}</span></div>
-        <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Impact immédiat sur le patrimoine net</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--red)">${fmt(impactImmediat)}</span></div>
+        <div class="alloc-row" style="border-top:1px solid var(--border2);margin-top:6px;padding-top:8px"><span style="font-weight:500">Coût total du projet</span><span style="font-family:var(--font-mono);color:var(--gold)">${fmt(coutTotalProjet)}</span></div>
+        <div class="alloc-row"><span style="color:var(--text3);font-size:12px">Impact immédiat sur le patrimoine net</span><span style="font-family:var(--font-mono);color:var(--red)">${fmt(impactImmediat)}</span></div>
       </div>
       <div class="card">
         <div class="card-title" style="margin-bottom:10px">Rentabilité locative ${loyer<=0?'<span style="color:var(--text3);font-weight:400">(résidence principale)</span>':''}</div>
@@ -265,7 +265,7 @@ function renderSimuAV() {
   const row = (label,val,color,note)=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
       <div><div style="font-size:13px;color:var(--text2)">${label}</div>${note?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${note}</div>`:''}</div>
-      <div style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:${color}">${val}</div>
+      <div style="font-family:var(--font-mono);font-size:14px;color:${color}">${val}</div>
     </div>`;
 
   document.getElementById('simuAVResult').innerHTML = `
@@ -275,7 +275,7 @@ function renderSimuAV() {
       ${row('Frais estimés (versement + gestion)', fmt(fraisEstimesTotal), 'var(--red)')}
       <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px 0">
         <span style="font-size:13px;color:var(--text2);font-weight:600">Capital final estimé</span>
-        <span style="font-family:var(--font-mono);font-size:17px;font-weight:700;color:var(--gold)">${fmt(capitalFinal)}</span>
+        <span style="font-family:var(--font-mono);font-size:17px;color:var(--gold)">${fmt(capitalFinal)}</span>
       </div>
     </div>`;
 }

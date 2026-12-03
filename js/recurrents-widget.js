@@ -85,7 +85,7 @@ function renderRecurrentsWidgets() {
     </div>
     <div class="rec-head"><div><span class="rec-amount">${fmt(mensuel)}</span>${pct!==null?`<span class="rec-pct${pct>50?' warn':''}" title="Part du revenu mensuel moyen (3 derniers mois complets)">${fmtPct(pct,1)} du revenu moyen</span>`:''}</div></div>
     <div class="rec-sub">${debits.length} actif${debits.length>1?'s':''} · ~${fmt(mensuel*12,0)} par an</div>
-    <div class="rec-strip-head"><span>30 prochains jours</span><span><strong>${fmt(total30)}</strong> à débiter</span></div>
+    <div class="rec-strip-head"><span>30 prochains jours</span><span><span style="font-family:var(--font-mono);color:var(--text)">${fmt(total30)}</span> à débiter</span></div>
     <div class="rec-strip" role="img" aria-label="Échéances des 30 prochains jours : ${esc(fmt(total30))} au total">${strip}</div>
     <div class="rec-axis"><span>Aujourd'hui</span><span>${esc(fmtJourCourt(jours[14]))}</span><span>${esc(fmtJourCourt(jours[REC_WINDOW-1]))}</span></div>
     ${prochaines ? `<div class="rec-list">${prochaines}</div>` : '<p class="form-hint" style="margin-top:12px">Aucune échéance dans les 30 prochains jours.</p>'}`

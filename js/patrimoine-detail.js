@@ -83,7 +83,7 @@ function renderPatrimoineVariation() {
         <div style="font-size:13px;color:var(--text2)">${label}</div>
         ${note?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${note}</div>`:''}
       </div>
-      <div style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:${val>=0?'var(--green)':'var(--red)'}">${val>=0?'+':''}${fmt(val)}</div>
+      <div style="font-family:var(--font-mono);font-size:14px;color:${val>=0?'var(--green)':'var(--red)'}">${val>=0?'+':''}${fmt(val)}</div>
     </div>`;
 
   const moisLabel = new Date(d.debutMois+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
@@ -102,7 +102,7 @@ function renderPatrimoineVariation() {
       ${row('Autres variations', d.autres, 'Résidu non attribuable avec certitude (biens physiques, ajustements…)')}
       <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 6px 0">
         <span style="font-size:13px;color:var(--text2);font-weight:600">Patrimoine net actuel</span>
-        <span style="font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--gold)">${fmt(d.netFin)}</span>
+        <span style="font-family:var(--font-mono);font-size:16px;color:var(--gold)">${fmt(d.netFin)}</span>
       </div>
       </div>`;
 }

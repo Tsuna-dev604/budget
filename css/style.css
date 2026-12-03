@@ -724,3 +724,6 @@ td,.sacc-amount,.mini-stat-val,.pl-row{font-variant-numeric:tabular-nums}
 th.num,td.num{text-align:right}
 .micro-label{font-family:var(--font-body);font-size:12px;font-weight:500;color:var(--text3)}
 .montant-moyen{font-family:var(--font-body);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+/* Chiffres sans gras : les montants se lisent par leur taille et leur couleur, pas par leur graisse. */
+.card-value,.montant-moyen,.rec-amount,.immo-metric-val,.mini-stat-val,.sacc-amount,.sacc-head .sacc-amount,.flux-kpi strong,
+.pl-row-total span:last-child{font-weight:400}

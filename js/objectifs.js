@@ -124,7 +124,7 @@ function renderObjectifs() {
       effortHtml = `<span style="color:var(--red);font-weight:600">Échéance dépassée</span>`;
     } else {
       const effort = (o.cible-actuel)/mois;
-      effortHtml = `<span style="color:var(--text2)">Effort nécessaire : </span><span style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">${fmt(effort)}/mois</span>`;
+      effortHtml = `<span style="color:var(--text2)">Effort nécessaire : </span><span style="font-family:var(--font-mono);color:var(--gold)">${fmt(effort)}/mois</span>`;
     }
 
     return `<div class="card">
@@ -137,7 +137,7 @@ function renderObjectifs() {
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px 0">
-        <span style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:${atteint?'var(--green)':'var(--text)'}">${fmt(actuel)}</span>
+        <span style="font-family:var(--font-mono);font-size:18px;color:${atteint?'var(--green)':'var(--text)'}">${fmt(actuel)}</span>
         <span style="font-family:var(--font-mono);font-size:13px;color:var(--text3)">/ ${fmt(o.cible)}</span>
       </div>
       <div class="progress-track"><div class="progress-fill${atteint?' over':''}" style="width:${Math.min(100,Math.max(0,pct))}%"></div></div>

@@ -164,7 +164,7 @@ function renderReequilibrage() {
       <td>${fmtPct(V>0?r.valeur/V*100:0,1)}</td>
       <td><input type="number" class="reeq-input" min="0" max="100" step="0.5" value="${r.t.cible>0?r.t.cible:''}" placeholder="—" data-cible-id="${esc(r.t.id)}" aria-label="% cible ${esc(r.t.nom)}"></td>
       <td style="color:${r.t.cible>0?(ecart>=0?'var(--green)':'var(--red)'):'var(--text3)'}">${r.t.cible>0?(ecart>=0?'+':'')+fmtPct(ecart,1):'—'}</td>
-      <td style="font-weight:600;color:${op===null?'var(--text3)':op>0.5?'var(--green)':op<-0.5?'var(--red)':'var(--text3)'}">${op===null?'—':Math.abs(op)<0.5?'—':(op>0?'Acheter ':'Vendre ')+fmt(Math.abs(op),0)}</td>
+      <td style="color:${op===null?'var(--text3)':op>0.5?'var(--green)':op<-0.5?'var(--red)':'var(--text3)'}">${op===null?'—':Math.abs(op)<0.5?'—':(op>0?'Acheter ':'Vendre ')+fmt(Math.abs(op),0)}</td>
       <td style="color:var(--text3)">${op===null||Math.abs(op)<0.5?'':qte>0?'≈ '+qte+' titre'+(qte>1?'s':''):'< 1 titre'}</td>
       <td>${pctApres===null?'—':fmtPct(pctApres,1)}</td>
     </tr>`;
