@@ -124,6 +124,16 @@ Créez un compte depuis l'écran de connexion. Si Supabase demande une confirmat
 
 Le projet est un site statique : GitHub Pages, Netlify, Vercel ou Cloudflare Pages conviennent. Publiez la racine du dépôt, sans commande de build.
 
+## Tests
+
+Les calculs (soldes, échéances, crédits, TRI, import CSV, budget mensuel…) sont testés avec le lanceur intégré à Node (version 18 ou plus), sans dépendance :
+
+```bash
+npm test            # ou : node --test tests/*.test.js
+```
+
+`tests/harness.js` charge les scripts de `index.html` dans un contexte Node avec un DOM factice et une date du jour figée.
+
 ## Structure
 
 ```
@@ -163,7 +173,9 @@ js/
   categories.js       Catégories modifiables (Paramètres › Catégories)
   layout.js           Disposition des pages (ordre, taille, visibilité des blocs)
   nav.js, theme.js    Navigation latérale, thèmes et couleur d'accent
+  historique.js       Annuler / rétablir, versions enregistrées en ligne
   main.js             Initialisation
+tests/                Tests des calculs (node --test)
 ```
 
 Les scripts sont chargés dans l'ordre de `index.html` et partagent un état global (`state`). L'état entier est enregistré dans une seule ligne JSON par utilisateur (`budget_data.data`).

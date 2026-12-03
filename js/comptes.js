@@ -18,7 +18,7 @@ function getSoldeCompte(compteId, dateStr) {
     }
     if (b.type==='virement' && b.compteDestId===compteId) solde += b.montant; // virement reçu (autre compte, vente de titres)
   });
-  return solde;
+  return centimes(solde);
 }
 // ── Périmètre du budget ──
 // Un compte « hors budget » (ex. Caisse d'Épargne) garde ses opérations et son solde, mais ses

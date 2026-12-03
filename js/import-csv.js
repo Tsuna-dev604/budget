@@ -70,7 +70,7 @@ function csvParseAmount(s) {
   if (hasC && hasD) t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,'');
   else if (hasC) t = t.replace(',','.');
   if (!/^[+-]?\d+(\.\d+)?$/.test(t)) return null;
-  const v = parseFloat(t);
+  const v = centimes(parseFloat(t));
   return neg ? -v : v;
 }
 function csvCleanLabel(s) {

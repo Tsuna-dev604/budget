@@ -180,7 +180,7 @@ function updateVirementInfo() {
 }
 function saveVirementEpargne() {
   const a = state.actifs.find(x=>x.id===document.getElementById('vrActif').value);
-  const montant = parseFloat(document.getElementById('vrMontant').value);
+  const montant = centimes(parseFloat(document.getElementById('vrMontant').value));
   if (!a) { notify('Choisissez un livret', true); return; }
   if (!montant || montant<=0) { notify('Montant mensuel requis', true); return; }
   const nouveau = !(a.mensuel>0);

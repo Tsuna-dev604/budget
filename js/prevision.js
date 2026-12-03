@@ -77,6 +77,7 @@ function getPrevisionComptes(n=prevHorizon) {
       const date = addDaysIso(debut, j);
       solde -= parJour;
       while (k<miens.length && miens[k].date<=date) solde += miens[k++].delta;
+      solde = centimes(solde); // un résidu de 1e-12 ne doit pas déclencher d'alerte de découvert
       points.push({date, solde});
       if (solde<min) { min = solde; minDate = date; }
       if (solde<0 && !decouvertDate) decouvertDate = date;

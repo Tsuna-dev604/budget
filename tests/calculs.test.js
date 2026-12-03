@@ -1,0 +1,110 @@
+// Tests des calculs financiers. Lancer : node --test tests/
+// Aucun paquet à installer : node:test et node:assert sont inclus dans Node (version 18 ou plus).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chargerApp } = require('./harness.js');
+
+const app = chargerApp('2026-12-03'); // « aujourd'hui » figé pour des résultats reproductibles
+const run = code => app.run(code);
+const proche = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b} (tolérance ${tol})`);
+
+test('centimes : arrondi au centime, y compris les cas flottants piégeux', () => {
+  assert.equal(run('centimes(0.1 + 0.2)'), 0.3);
+  assert.equal(run('centimes(1.005)'), 1.01);
+  assert.equal(run('centimes(-1.005)'), -1.01);
+  assert.equal(run('centimes(2.675)'), 2.68);
+  assert.equal(run('centimes("12.344")'), 12.34);
+  assert.equal(run('centimes(NaN)'), 0);
+});
+
+test('dates : mois suivant/précédent et échéance des jours 29 à 31', () => {
+  assert.equal(run('nextYm("2026-12")'), '2027-01');
+  assert.equal(run('prevYm("2026-01")'), '2025-12');
+  assert.equal(run('dateEcheance("2026-02", 31)'), '2026-02-28');
+  assert.equal(run('dateEcheance("2028-02", 30)'), '2028-02-29'); // bissextile
+  assert.equal(run('dateEcheance("2026-04", 31)'), '2026-04-30');
+  assert.equal(run('dateEcheance("2026-05", 0)'), '2026-05-01'); // borné à 1
+  assert.equal(run('addMonths("2026-01-31", 1)').slice(0, 7), '2026-02');
+});
+
+test('crédit : mensualité et durée restante (formule d\'annuité)', () => {
+  proche(run('getMensualiteCredit(100000, 0, 100)'), 1000);
+  proche(run('getMensualiteCredit(100000, 12, 12)'), 8884.8788, 1e-3);
+  proche(run('getMensualiteCredit(200000, 3.6, 300)'), 1012.0054, 1e-3);
+  const info = run('getCreditInfo(200000, 3.6, getMensualiteCredit(200000, 3.6, 300))');
+  assert.equal(info.moisRestants, 300);
+  proche(info.interetMensuel, 600);
+  // Mensualité qui ne couvre pas les intérêts : pas d'amortissement
+  assert.equal(run('getCreditInfo(100000, 12, 900)').moisRestants, null);
+});
+
+test('TRI (xirr) : 10 % sur un an, null si non calculable', () => {
+  const tri = run('xirr([{date:"2025-01-01", montant:-1000}, {date:"2026-01-01", montant:1100}])');
+  proche(tri, Math.pow(1.1, 365.25 / 365) - 1, 1e-6);
+  assert.equal(run('xirr([{date:"2026-01-01", montant:-1000}])'), null);
+  assert.equal(run('xirr([{date:"2026-01-01", montant:-1000}, {date:"2026-01-10", montant:1010}])'), null); // < 30 jours
+});
+
+test('import CSV : montants et dates aux formats bancaires courants', () => {
+  assert.equal(run('csvParseAmount("1 234,56")'), 1234.56);
+  assert.equal(run('csvParseAmount("1 234,56 €")'), 1234.56);
+  assert.equal(run('csvParseAmount("1.234,56")'), 1234.56);
+  assert.equal(run('csvParseAmount("1,234.56")'), 1234.56);
+  assert.equal(run('csvParseAmount("-12,30")'), -12.3);
+  assert.equal(run('csvParseAmount("−12,30")'), -12.3);
+  assert.equal(run('csvParseAmount("(45.00)")'), -45);
+  assert.equal(run('csvParseAmount("abc")'), null);
+  assert.equal(run('csvParseDate("31/12/2025")'), '2025-12-31');
+  assert.equal(run('csvParseDate("01/02/26")'), '2026-02-01');
+  assert.equal(run('csvParseDate("2025-02-30")'), null);
+});
+
+test('solde d\'un compte : à ce jour, à une date, virements entrants', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 100 }, { id: 'c2', label: 'Joint', soldeInitial: 0 }],
+    budget: [
+      { id: 'o1', date: '2026-11-01', type: 'revenu', montant: 0.1, compteId: 'c1' },
+      { id: 'o2', date: '2026-11-02', type: 'revenu', montant: 0.2, compteId: 'c1' },
+      { id: 'o3', date: '2026-11-15', type: 'depense', montant: 50.3, compteId: 'c1' },
+      { id: 'o4', date: '2026-11-20', type: 'virement', montant: 20, compteId: 'c1', compteDestId: 'c2' },
+      { id: 'o5', date: '2026-12-20', type: 'depense', montant: 999, compteId: 'c1' }, // future : pas encore comptée
+    ],
+  });
+  assert.equal(run('getSoldeCompte("c1")'), 30);
+  assert.equal(run('getSoldeCompte("c1", "2026-11-10")'), 100.3);
+  assert.equal(run('getSoldeCompte("c2")'), 20);
+  assert.equal(run('getTotalComptes()'), 50);
+});
+
+test('opérations récurrentes : jamais en avance, rattrapage des mois manqués, jour 31', () => {
+  app.setState({
+    recurrents: [{ id: 'rec_a', label: 'Loyer', type: 'depense', categ: 'Loyer / Logement', montant: 800, jour: 31, fromYear: 2026, fromMonth: 9 }],
+  });
+  run('syncRecurrents()');
+  const dates = run('state.budget.map(b=>b.date).sort()');
+  assert.deepEqual([...dates], ['2026-09-30', '2026-10-31', '2026-11-30']); // décembre : le 31 n'est pas encore échu
+  run('syncRecurrents()');
+  assert.equal(run('state.budget.length'), 3); // idempotent
+});
+
+test('budget mensuel : report de l\'excédent et du dépassement', () => {
+  app.setState({
+    budget: [
+      { id: 'o1', date: '2026-10-05', type: 'depense', montant: 150, categ: 'Alimentation' },
+      { id: 'o2', date: '2026-11-05', type: 'depense', montant: 250, categ: 'Alimentation' },
+    ],
+    budgetPlan: {
+      groupes: [{ id: 'g1', nom: 'Courant', lignes: [
+        { id: 'l1', nom: 'Courses', categs: ['Alimentation'], report: 'tout' },
+        { id: 'l2', nom: 'Courses bis', categs: [], report: 'surplus' },
+      ] }],
+      alloc: { '2026-10': { l1: 200, l2: 0 } },
+    },
+  });
+  run('planMemo = new Map()');
+  const l1 = 'planLignes().find(l=>l.id==="l1")';
+  assert.equal(run(`planDispo("2026-10", ${l1})`), 50);   // 200 − 150
+  assert.equal(run(`planDispo("2026-11", ${l1})`), 0);    // 50 reporté + 200 − 250
+  assert.equal(run(`planDispo("2026-12", ${l1})`), 200);
+});

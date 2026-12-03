@@ -7,6 +7,10 @@ const ic = (name, cls='') => `<svg class="ic${cls?' '+cls:''}" aria-hidden="true
 // Échappement HTML : à utiliser pour tout texte saisi ou importé injecté dans un template (protection XSS)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad2 = n => String(n).padStart(2,'0');
+// Arrondi au centime. Les montants sont des nombres à virgule : 0,1 + 0,2 vaut 0,30000000000000004, et ces
+// écarts s'accumulent sur des milliers d'opérations. On arrondit donc les saisies et chaque résultat qui sert
+// à une comparaison (solde < 0, disponible, écart de rapprochement). Le 1e-7 corrige 1,005 × 100 = 100,4999…
+const centimes = v => { const n = +v; return isFinite(n) ? Math.round(n*100 + Math.sign(n)*1e-7)/100 : 0; };
 // Date LOCALE AAAA-MM-JJ (toISOString() renvoie la date UTC, décalée d'un jour en France)
 const toLocalISO = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 const today = () => toLocalISO(new Date());

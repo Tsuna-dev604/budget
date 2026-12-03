@@ -36,7 +36,7 @@ function openAddBudget() {
 function saveBudget() {
   const label    = document.getElementById('bLabel').value.trim();
   const categ    = document.getElementById('bCateg').value.trim();
-  const montant  = parseFloat(document.getElementById('bMontant').value);
+  const montant  = centimes(parseFloat(String(document.getElementById('bMontant').value).replace(',','.')));
   const type     = document.getElementById('bType').value;
   const date     = document.getElementById('bDate').value;
   const compteId = document.getElementById('bCompte').value||null;
@@ -208,7 +208,7 @@ function renderBudgetTable() {
   items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
-  const solde = rev-dep;
+  const solde = centimes(rev-dep);
   const s = document.getElementById('bSolde');
   s.textContent = fmt(solde);
   s.className = 'card-value '+(solde>=0?'green':'red');

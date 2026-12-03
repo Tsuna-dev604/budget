@@ -825,7 +825,7 @@ function savePeaDividende() {
   if (!t) return;
   const editId = document.getElementById('pdEditId').value;
   const date = document.getElementById('pdDate').value;
-  const montant = parseFloat(document.getElementById('pdMontant').value)||0;
+  const montant = centimes(parseFloat(document.getElementById('pdMontant').value)||0);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { notify('Date invalide', true); return; }
   if (montant<=0) { notify('Montant requis', true); return; }
   if (!Array.isArray(t.dividendes)) t.dividendes = [];

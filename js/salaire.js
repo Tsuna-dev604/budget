@@ -182,7 +182,7 @@ function openRecurrentForm(id) {
 
 function saveRecurrent() {
   const editId = document.getElementById('salEditId').value;
-  const montant = parseFloat(document.getElementById('salMontant').value);
+  const montant = centimes(parseFloat(document.getElementById('salMontant').value));
   const fromY = parseInt(document.getElementById('salFromYear').value);
   if (!montant || montant<=0 || !fromY) { notify('Montant et date de départ requis', true); return; }
   const type = document.getElementById('salType').value;

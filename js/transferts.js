@@ -128,7 +128,7 @@ function saveTransfert() {
   const recId = document.getElementById('trEditRecId').value;
   const compteId = document.getElementById('trSource').value;
   const compteDestId = document.getElementById('trDest').value;
-  const montant = parseFloat(document.getElementById('trMontant').value);
+  const montant = centimes(parseFloat(document.getElementById('trMontant').value));
   const date = document.getElementById('trDate').value;
   if (!compteId || !compteDestId || compteId===compteDestId) { notify('Choisissez deux comptes différents', true); return; }
   if (!(montant>0)) { notify('Montant invalide', true); return; }

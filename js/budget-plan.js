@@ -59,7 +59,7 @@ function planDispo(ym, l) {
   const k = l.id+'|'+ym;
   if (planMemo.has(k)) return planMemo.get(k);
   const debut = planDebut();
-  const v = (!debut || ym<debut) ? 0 : planReport(ym, l) + planAlloc(ym, l.id) - planActivite(ym, l);
+  const v = (!debut || ym<debut) ? 0 : centimes(planReport(ym, l) + planAlloc(ym, l.id) - planActivite(ym, l));
   planMemo.set(k, v);
   return v;
 }
