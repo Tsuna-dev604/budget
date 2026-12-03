@@ -30,7 +30,7 @@ function serieCompteCourant(id) {
     const d = delta(b);
     solde += d;
     const detail = b.type==='virement'
-      ? (b.compteId===id ? (b.compteDestId ? `Virement vers ${compteLabel(b.compteDestId)}` : 'Virement d\'épargne') : (b.compteId ? `Virement depuis ${compteLabel(b.compteId)}` : 'Virement reçu'))
+      ? (b.compteId===id ? (pocheDst(b) ? `Virement vers ${pocheLabel(pocheDst(b))}` : 'Virement d\'épargne') : (pocheSrc(b) ? `Virement depuis ${pocheLabel(pocheSrc(b))}` : 'Virement reçu'))
       : (b.categ || (b.type==='revenu' ? 'Revenu' : 'Dépense'));
     mouvements.push({date:b.date, label:b.label, detail, delta:d, apres:solde});
     const last = points[points.length-1];
@@ -52,13 +52,13 @@ function serieActif(id) {
     if (points.length && points[points.length-1].date===t0) points[points.length-1].valeur = a.valeur||0;
     else points.push({date:t0, valeur:a.valeur||0});
   }
-  const virements = state.budget.filter(b=>b._versementActif===id);
+  const virements = state.budget.filter(b=>b._versementActif===id || (b.type==='virement' && (b.actifDestId===id || b.actifSrcId===id)));
   const mouvements = [];
   for (let i=1; i<points.length; i++) {
     const d = points[i].valeur - points[i-1].valeur;
     if (Math.abs(d) < 0.005) continue;
     const vir = virements.find(b=>b.date===points[i].date);
-    const label = vir ? `Virement depuis ${compteLabel(vir.compteId)}`
+    const label = vir ? (vir.actifSrcId===id ? `Virement vers ${pocheLabel(pocheDst(vir))}` : `Virement depuis ${vir._versementActif ? compteLabel(vir.compteId) : pocheLabel(pocheSrc(vir))}`)
       : (a.mensuel>0 && a.dernierVersementDate===points[i].date) ? 'Virement programmé'
       : d>0 ? 'Versement ou hausse de valeur' : 'Retrait ou baisse de valeur';
     mouvements.push({date:points[i].date, label, detail:'', delta:d, apres:points[i].valeur});

@@ -17,7 +17,7 @@ function getDebitsRecurrents() {
     const type = r.type||'revenu';
     if (type==='revenu' || !(r.montant>0) || !getRecurrentProchaineEcheance(r)) return;
     out.push({kind:type==='virement'?'virement':'depense', label:r.label, montant:r.montant, jour:r.jour||1, rec:r,
-      detail: type==='virement' ? `${compteLabel(r.compteId)} → ${compteLabel(r.compteDestId)}` : (r.categ||'')});
+      detail: type==='virement' ? `${pocheLabel(pocheSrc(r))} → ${pocheLabel(pocheDst(r))}` : (r.categ||'')});
   });
   epargneCibles().filter(a=>a.mensuel>0).forEach(a=>{
     out.push({kind:'epargne', label:`Épargne → ${a.label}`, montant:a.mensuel, jour:a.jourVersement||1, actif:a,

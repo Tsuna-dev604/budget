@@ -159,3 +159,50 @@ test('anomalies : catégorie au-dessus de sa moyenne et dépense isolée inhabit
   assert.ok(a.some(x => x.text.includes('supérieures de 400')));
   assert.ok(a.some(x => x.text.includes('Gros plein')));
 });
+
+test('virements entre toutes les poches : compte courant, livret, compte-titres', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 1000 }],
+    actifs: [
+      { id: 'a1', label: 'Livret A', category: 'liquide', valeur: 5000 },
+      { id: 'a2', label: 'LDDS', category: 'liquide', valeur: 0 },
+    ],
+    peaComptes: [{ id: 'p1', nom: 'PEA', type: 'PEA' }],
+    budget: [
+      { id: 'v1', date: '2026-11-01', type: 'virement', montant: 200, ...run('champsPoches("c:c1","a:a1")') },
+      { id: 'v2', date: '2026-11-02', type: 'virement', montant: 300, ...run('champsPoches("a:a1","c:c1")') },
+      { id: 'v3', date: '2026-11-03', type: 'virement', montant: 1000, ...run('champsPoches("a:a1","a:a2")') },
+      { id: 'v4', date: '2026-11-04', type: 'virement', montant: 400, ...run('champsPoches("c:c1","p:p1")') },
+      { id: 'v5', date: '2026-12-20', type: 'virement', montant: 50, ...run('champsPoches("c:c1","a:a2")') }, // futur
+    ],
+  });
+  assert.equal(run('appliquerVirementsPoches()'), true);
+  assert.equal(run('appliquerVirementsPoches()'), false); // idempotent
+  assert.equal(run('getSoldeCompte("c1")'), 1000 - 200 + 300 - 400);
+  assert.equal(run('state.actifs[0].valeur'), 5000 + 200 - 300 - 1000);
+  assert.equal(run('state.actifs[1].valeur'), 1000); // le virement du 20/12 n'est pas encore passé
+  run('viderCaissePea()');
+  assert.equal(run('peaEspeces("p1")'), 400);
+  assert.equal(run('peaVersements("p1")'), 400); // compte dans le plafond du PEA
+  // Ni revenu ni dépense ; patrimoine net = avoirs de départ (1 000 € + 5 000 €) : l'argent a seulement changé de poche
+  assert.equal(run('getBudgetOps().filter(b=>b.type!=="virement").length'), 0);
+  assert.equal(run('centimes(getPatrimoineNet())'), 6000);
+  assert.equal(run('estTransfert(state.budget[2])'), true);
+  // Supprimer un virement appliqué défait son effet sur les livrets
+  run('defaireVirementPoches(state.budget[2]); state.budget.splice(2,1)');
+  assert.equal(run('state.actifs[0].valeur'), 4900);
+  assert.equal(run('state.actifs[1].valeur'), 0);
+});
+
+test('virement récurrent vers un livret : généré au jour J puis appliqué au livret', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 0 }],
+    actifs: [{ id: 'a1', label: 'Livret A', category: 'liquide', valeur: 0 }],
+    recurrents: [{ id: 'rec_l', label: 'Épargne', type: 'virement', montant: 100, jour: 5, fromYear: 2026, fromMonth: 10,
+      ...run('champsPoches("c:c1","a:a1")') }],
+  });
+  run('syncRecurrents(); appliquerVirementsPoches()');
+  assert.equal(run("state.budget.length"), 2); // octobre et novembre ; le 5 décembre n'est pas encore passé
+  assert.equal(run("getSoldeCompte(\"c1\")"), -200);
+  assert.equal(run("state.actifs[0].valeur"), 200);
+});

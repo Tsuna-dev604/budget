@@ -70,6 +70,7 @@ function runAutoSync() {
     migrateComptesHorsBudget,   // Caisse d'Épargne : hors périmètre du budget
     syncRecurrents,             // salaires, virements reçus, dépenses fixes
     syncVersementsProgrammes,   // virements compte → livrets
+    appliquerVirementsPoches,   // virements échus touchant un livret (js/transferts.js)
     syncActifsFromBiens,        // ligne miroir de chaque bien dans les actifs (patrimoine net)
     syncBiensFromPassifs,       // lie chaque bien à son passif (adoption / création)
     syncAmortissementCredits,   // fait baisser le capital restant dû des crédits
