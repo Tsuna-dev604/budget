@@ -187,6 +187,7 @@ function actifActions(a) {
   </div>`;
   return `<div class="row-actions">
     <button class="icon-btn" onclick="openCompteDetail('actif','${a.id}')" title="Évolution de la valeur">${ic('line-chart')}</button>
+    ${EPARGNE_CATEGORIES.includes(a.category) ? `<button class="icon-btn" onclick="openTransfert(null,{dst:'a:${a.id}'})" title="Virement depuis ou vers un autre compte">${ic('transfer')}</button>` : ''}
     <button class="icon-btn" onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">${ic('zap')}</button>
     <button class="icon-btn" onclick="openEditActif('${a.id}')" title="Modifier">${ic('pencil')}</button>
     <button class="icon-btn del" onclick="deleteActif('${a.id}')" title="Supprimer">${ic('x')}</button>

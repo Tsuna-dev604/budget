@@ -53,7 +53,10 @@ function syncRecurrents() {
             id:uid(), label:r.label, categ:r.categ, compteId:r.compteId||null,
             montant:r.montant, type:r.type||'revenu', date, _recId:r.id, _ym:ym
           };
-          if (op.type==='virement') op.compteDestId = r.compteDestId||null; // virement récurrent entre comptes
+          if (op.type==='virement') {
+            op.compteDestId = r.compteDestId||null; // virement récurrent entre comptes
+            CHAMPS_POCHE_EXTRA.forEach(k=>{ if (r[k]) op[k] = r[k]; }); // livrets, comptes-titres (js/transferts.js)
+          }
           state.budget.push(op);
           lastSyncReport.recurrents.push({label:r.label, montant:r.montant, type:r.type||'revenu', date});
         }
@@ -114,7 +117,7 @@ function renderRecurrentsList() {
     const prochaine = getRecurrentProchaineEcheance(r);
     // Sans compte rattaché, l'opération apparaît dans le Budget mais n'a aucun effet sur un solde de compte.
     const compteOk = r.compteId && state.comptes.some(c=>c.id===r.compteId);
-    const compteTxt = isVir ? `${esc(compteLabel(r.compteId))} → ${esc(compteLabel(r.compteDestId))}`
+    const compteTxt = isVir ? `${esc(pocheLabel(pocheSrc(r)))} → ${esc(pocheLabel(pocheDst(r)))}`
       : compteOk ? esc(compteLabel(r.compteId))
       : (state.comptes.length ? '<span style="color:var(--red)">'+ic('alert')+' sans compte : aucun solde mis à jour</span>' : 'sans compte');
     return `<div class="alloc-row" style="gap:12px">
@@ -158,6 +161,8 @@ function toggleRecurrentVirementFields() {
 function openRecurrentForm(id) {
   populateCompteSelects();
   const r = id ? getRecurrents().find(x=>x.id===id) : null;
+  // Un virement touchant un livret ou un compte-titres se modifie dans la fenêtre de virement, qui connaît ces comptes.
+  if (r && r.type==='virement' && touchePoche(r)) { closeModal('modalRecurrent'); openTransfertRecurrent(r.id); return; }
   const now = new Date();
   const type = r ? (r.type||'revenu') : 'revenu';
   document.getElementById('recModalTitle').textContent = r ? 'Modifier l\'opération récurrente' : 'Nouvelle opération récurrente';
@@ -221,10 +226,11 @@ function enregistrerRecurrent(rec, editId) {
     const nowYm = today().slice(0,7);
     const dejaGenere = state.budget.some(b=>b._recId===editId);
     const reecrire = !dejaGenere || confirm('Appliquer cette modification aux mois déjà ajoutés aux Opérations ?\n\nOK = oui, tout régénérer · Annuler = non, seulement à partir de ce mois');
+    const retirer = pred => { state.budget.filter(pred).forEach(defaireVirementPoches); state.budget = state.budget.filter(b=>!pred(b)); };
     if (reecrire) {
-      state.budget = state.budget.filter(b=>b._recId!==editId);
+      retirer(b=>b._recId===editId);
     } else {
-      state.budget = state.budget.filter(b=>!(b._recId===editId && (b._ym||b.date.slice(0,7)) >= nowYm));
+      retirer(b=>b._recId===editId && (b._ym||b.date.slice(0,7)) >= nowYm);
       rec.lastSyncYm = prevYm(nowYm);
     }
     const idx = getRecurrents().findIndex(x=>x.id===editId);
@@ -240,7 +246,7 @@ function deleteRecurrent(id) {
   const garder = confirm('Conserver les opérations déjà ajoutées ?\n\nOK = les conserver · Annuler = les supprimer aussi');
   state.recurrents = getRecurrents().filter(r=>r.id!==id);
   if (garder) state.budget.forEach(b=>{ if (b._recId===id) { delete b._recId; delete b._ym; } });
-  else state.budget = state.budget.filter(b=>b._recId!==id);
+  else { state.budget.filter(b=>b._recId===id).forEach(defaireVirementPoches); state.budget = state.budget.filter(b=>b._recId!==id); }
   closeModal('modalRecurrent');
   renderRecurrentsList();
   renderAll();

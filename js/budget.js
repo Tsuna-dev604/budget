@@ -98,6 +98,7 @@ function deleteBudget(id) {
   if (cible && (cible._peaVenteId || cible._peaDivId || cible._peaAchatId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
   if (!confirm('Supprimer cette opération ?')) return;
   if (cible && cible._versementActif) retirerVirementDuLivret(cible); // défait aussi l'effet sur le livret
+  defaireVirementPoches(cible); // virement vers / depuis un livret (js/transferts.js)
   state.budget = state.budget.filter(b=>b.id!==id);
   checkedOpIds.delete(id);
   renderAll();
@@ -231,7 +232,7 @@ function renderBudgetTable() {
   // Seuls les virements d'épargne (sans compte destination) sont signalés : un virement entre deux comptes
   // courants ne fait que déplacer de l'argent.
   // Un remboursement diminue les dépenses au lieu d'augmenter les revenus (vueAnalyse, js/comptes.js).
-  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).map(vueAnalyse).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
+  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).map(vueAnalyse).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(b.compteId && !b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
   rev = centimes(rev); dep = centimes(dep);
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
@@ -270,13 +271,16 @@ function renderBudgetTable() {
   items.sort((a,b)=>b.date.localeCompare(a.date) || (b.id<a.id?-1:1));
   const nbTotal = items.length, visibles = items.slice(0, budgetLignesMax);
   tbody.innerHTML = visibles.map(b=>{
-    const transfert = b.type==='virement' && b.compteDestId;
+    // Virement : poche de départ → poche d'arrivée (compte courant, livret, compte-titres). Une vente de titres
+    // créditée sur un compte n'a pas de poche de départ : « Titres ».
+    const transfert = b.type==='virement' && (pocheDst(b) || (b.compteId && touchePoche(b)));
+    const pSrc = pocheSrc(b), pDst = pocheDst(b);
     const compteCell = transfert
-      ? `<span class="transfer-cell">${b.compteId?esc(compteLabel(b.compteId)):'Titres'} <span style="color:var(--text3)">→</span> ${esc(compteLabel(b.compteDestId))}</span>`
+      ? `<span class="transfer-cell">${pSrc?esc(pocheLabel(pSrc)):'Titres'} <span style="color:var(--text3)">→</span> ${pDst?esc(pocheLabel(pDst)):'—'}</span>`
       : b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>';
     const typeBadge = estRemboursement(b) ? `<span class="badge badge-green" title="Réduit les dépenses « ${esc(b.rembourse)} »">Rembt · ${esc(b.rembourse)}</span>`
       : b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
-      : b.type==='virement' ? (transfert?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
+      : b.type==='virement' ? ((transfert && !(b.compteId && (b.actifDestId||b.peaDestId)))?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
       : '<span class="badge badge-red">Dépense</span>';
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
@@ -316,7 +320,7 @@ function renderBudgetTable() {
 //  titres, virements d'épargne programmés) gardent leur compte et ne se suppriment que depuis cet écran.
 // ═══════════════════════════════════════
 let checkedOpIds = new Set();
-const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._versementActif);
+const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._versementActif || touchePoche(b));
 
 function toggleDepenseCheck(id, checked) {
   if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);
@@ -406,7 +410,7 @@ function bulkDelete() {
   if (!confirm(`Supprimer ${cibles.length} opération${cibles.length>1?'s':''} (${fmt(total)} au total) ?`
     + (liees.length ? `\n\n${liees.length} opération${liees.length>1?'s':''} liée${liees.length>1?'s':''} à des titres ser${liees.length>1?'ont':'a'} conservée${liees.length>1?'s':''}.` : '')
     + '\n\nCette action est définitive.')) return;
-  cibles.forEach(b=>{ if (b._versementActif) retirerVirementDuLivret(b); }); // défait aussi l'effet sur le livret
+  cibles.forEach(b=>{ if (b._versementActif) retirerVirementDuLivret(b); defaireVirementPoches(b); }); // défait aussi l'effet sur le livret
   const ids = new Set(cibles.map(b=>b.id));
   state.budget = state.budget.filter(b=>!ids.has(b.id));
   ids.forEach(id=>checkedOpIds.delete(id));

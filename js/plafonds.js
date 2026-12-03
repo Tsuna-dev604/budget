@@ -42,10 +42,19 @@ function peaCaisse(compteId) {
     peaVentes(t).forEach(v=>{ const op = peaOpLiee('_peaVenteId', v.id); if (!(op && op.compteDestId)) ev.push({date:v.date||'', k:0, m:peaVenteProduit(t, v)}); });
     peaDividendes(t).forEach(d=>{ const op = peaOpLiee('_peaDivId', d.id); if (!(op && op.compteId)) ev.push({date:d.date||'', k:0, m:d.montant||0}); });
   });
+  // Virements d'espèces (js/transferts.js) : un apport depuis un compte ou un livret est un versement ;
+  // un retrait diminue les espèces. Seuls les virements déjà passés comptent.
+  const now = today();
+  (state.budget||[]).forEach(b=>{
+    if (b.type!=='virement' || !b.date || b.date>now) return;
+    if (b.peaDestId===compteId) ev.push({date:b.date, k:0, m:b.montant, apport:true});
+    if (b.peaSrcId===compteId) ev.push({date:b.date, k:2, m:b.montant});
+  });
   ev.sort((a,b)=>a.date.localeCompare(b.date) || a.k-b.k); // à date égale, les rentrées avant les achats
   let especes = 0, verse = 0;
   ev.forEach(e=>{
-    if (e.k===0) { especes += e.m; return; }
+    if (e.k===0) { especes += e.m; if (e.apport) verse += e.m; return; }
+    if (e.k===2) { especes -= e.m; return; }
     const pris = e.direct ? 0 : Math.min(especes, e.m);
     especes -= pris; verse += e.m - pris;
   });

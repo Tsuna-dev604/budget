@@ -28,7 +28,7 @@ Points notables :
 - **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, règles de catégorisation, annulation du dernier import. Le fichier est lu localement dans le navigateur.
 - **Rapprochement bancaire** (page Comptes) : saisissez le solde affiché par la banque à une date ; l'écart avec le solde calculé est affiché sur la carte du compte et dans Patrimoine › Cohérence. « Corriger » ajoute une opération d'ajustement datée du relevé (à n'utiliser qu'après avoir cherché l'opération manquante).
 - **Remboursements** : un revenu peut être rattaché à la catégorie de dépense qu'il rembourse (santé, article retourné…). Le compte est crédité, mais le montant vient en moins de cette dépense dans les récapitulatifs, le budget mensuel, le flux d'argent et le taux d'épargne, au lieu de gonfler les revenus.
-- **Virements entre comptes courants** (ponctuels ou récurrents) : le compte source est débité, le compte destination crédité ; ni revenu ni dépense.
+- **Virements entre tous les comptes** (ponctuels ou récurrents) : comptes courants, livrets et autres actifs d'épargne (PEL, assurance-vie…), espèces des PEA / CTO. La poche de départ est débitée, celle d'arrivée créditée ; ni revenu ni dépense, le patrimoine net ne change pas. La valeur d'un livret change le jour du virement (un virement daté dans le futur s'applique ce jour-là) ; supprimer ou modifier le virement défait son effet. Un apport sur un PEA compte dans ses versements (plafond). Bouton « Virement » sur la page Opérations, sur chaque livret (Patrimoine) et sur chaque compte-titres (Investissements).
 - **Disposition personnalisable sur chaque page** : « ✎ Modifier la page » pour déplacer, redimensionner (grille de 12 colonnes) ou retirer les blocs ; « ＋ Ajouter » pour les réafficher. Enregistrée dans `settings.layouts` (js/layout.js).
 - **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
 - **Devises** : les positions en USD, GBP, CHF, JPY ou CAD sont converties en euros au taux de référence de la BCE (API publique Frankfurter, une mise à jour par jour), ou à un taux saisi dans Paramètres › Devises. Chaque achat et chaque vente garde le taux du jour de l'opération (pré-rempli avec le taux BCE de la date), ce qui intègre l'effet de change dans le prix de revient et la plus-value.
@@ -171,7 +171,7 @@ js/
   import-csv.js       Import CSV de relevés
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma
   demo-data.js        Données de démonstration
-  transferts.js       Virements entre comptes courants
+  transferts.js       Virements entre comptes courants, livrets et comptes-titres
   recurrents-widget.js Paiements récurrents des 30 prochains jours
   categories.js       Catégories modifiables (Paramètres › Catégories)
   layout.js           Disposition des pages (ordre, taille, visibilité des blocs)

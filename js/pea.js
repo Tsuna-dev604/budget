@@ -536,6 +536,7 @@ function renderPeaComptesList() {
         </div>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openAddPeaTitre('${c.id}')">+ Position</button>
+          <button class="icon-btn" onclick="openTransfert(null,{dst:'p:${c.id}'})" title="Virement d'espèces depuis ou vers un autre compte">${ic('transfer')}</button>
           <button class="icon-btn" onclick="openEditPeaCompte('${c.id}')" title="Modifier le compte">${ic('pencil')}</button>
           <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
         </div>
