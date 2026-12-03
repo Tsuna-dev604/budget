@@ -13,10 +13,10 @@ async function checkAutoSync() {
   try { changed = await refreshFromCloudIfChanged(); }
   catch (e) { console.error('Vérification de la version en ligne impossible :', e); }
   if (changed) {
-    runAutoSync();
-    renderAll(); // la sauvegarde qui suit part de la version qu'on vient de lire : pas de conflit
+    sansHistorique(()=>{ runAutoSync(); renderAll(); }); // la sauvegarde qui suit part de la version qu'on vient de lire : pas de conflit
+    undoReset(); // l'historique local ne s'applique pas à la version d'un autre appareil
     notify('Données actualisées depuis un autre appareil');
-  } else if (runAutoSync()) renderAll();
+  } else sansHistorique(()=>{ if (runAutoSync()) renderAll(); });
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkAutoSync();

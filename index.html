@@ -35,7 +35,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129h">
+<link rel="stylesheet" href="css/style.css?v=20261203a">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -128,7 +128,7 @@
       <!-- Ligne 1 : 5 KPI essentiels -->
       <div class="kpi-grid kpi-grid-auto" id="kpiGrid" data-layout="synthese.kpis" data-layout-label="Indicateurs" data-sizable="0">
         <div class="card card-sm" data-block="net">
-          <div class="card-title">Patrimoine Net</div>
+          <div class="card-title">Patrimoine net</div>
           <div class="card-value gold" id="kpi-net">—</div>
           <div class="card-sub" id="kpi-net-sub">—</div>
         </div>
@@ -138,17 +138,17 @@
           <div class="card-sub" id="kpi-var12-sub">—</div>
         </div>
         <div class="card card-sm" data-block="epargne">
-          <div class="card-title">Capacité d'Épargne</div>
+          <div class="card-title">Capacité d'épargne</div>
           <div class="card-value green" id="kpi-epargne">—</div>
           <div class="card-sub">Ce mois-ci</div>
         </div>
         <div class="card card-sm" data-block="liquid">
-          <div class="card-title">Liquidités Disponibles</div>
+          <div class="card-title">Liquidités disponibles</div>
           <div class="card-value blue" id="kpi-liquid2">—</div>
           <div class="card-sub">Livrets, cash, comptes</div>
         </div>
         <div class="card card-sm" data-block="dette">
-          <div class="card-title">Dettes Restantes</div>
+          <div class="card-title">Dettes restantes</div>
           <div class="card-value red" id="kpi-dette">—</div>
           <div class="card-sub">Capital restant dû</div>
         </div>
@@ -158,7 +158,7 @@
       <div class="page-blocks" id="syntheseBlocks" data-layout="synthese.blocks" data-layout-label="Blocs">
       <div class="card page-block" data-block="evolution" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
-          <span class="card-title">Évolution du Patrimoine</span>
+          <span class="card-title">Évolution du patrimoine</span>
           <div class="month-tabs" style="margin-bottom:0" id="periodeButtons">
             <div class="month-tab periode-btn" data-periode="1m" onclick="selectPeriode('1m')">1 mois</div>
             <div class="month-tab periode-btn" data-periode="3m" onclick="selectPeriode('3m')">3 mois</div>
@@ -325,16 +325,16 @@
       <!-- Barre de filtres : période sur la 1re ligne, critères sur la 2e -->
       <div class="card card-sm budget-filters">
         <div class="budget-filters-row">
-          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();renderBudgetTable()"></select>
+          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();budgetFiltreChange()"></select>
           <div class="month-tabs month-tabs-scroll" id="monthTabs"></div>
         </div>
         <div class="budget-filters-row">
-          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="renderBudgetTable()" aria-label="Rechercher un libellé"></div>
-          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="renderBudgetTable()">
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="budgetFiltreChange()" aria-label="Rechercher un libellé"></div>
+          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="budgetFiltreChange()">
             <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements</option>
           </select>
-          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="renderBudgetTable()"></select>
-          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="renderBudgetTable()"><option value="all">Toutes catégories</option></select>
+          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="budgetFiltreChange()"></select>
+          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="budgetFiltreChange()"><option value="all">Toutes catégories</option></select>
           <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Filtres</button>
         </div>
       </div>
@@ -364,7 +364,7 @@
         </div>
         <div class="table-wrap ops-scroll" id="opsScroll">
           <table>
-            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th>Montant</th><th></th></tr></thead>
+            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th class="num">Montant</th><th></th></tr></thead>
             <tbody id="budgetTbody"></tbody>
           </table>
         </div>
@@ -404,7 +404,7 @@
 
       <div class="card page-block" data-block="recap" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
-          <span class="card-title">Dépenses &amp; Revenus par Catégorie</span>
+          <span class="card-title">Dépenses &amp; revenus par catégorie</span>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="recapPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
             <div class="segmented">
@@ -416,11 +416,11 @@
         </div>
         <div class="grid-2">
           <div>
-            <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Dépenses</div>
+            <div class="micro-label" style="color:var(--red);margin-bottom:12px">Dépenses</div>
             <div id="categRecapDep"></div>
           </div>
           <div>
-            <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:12px">Revenus</div>
+            <div class="micro-label" style="color:var(--green);margin-bottom:12px">Revenus</div>
             <div id="categRecapRev"></div>
           </div>
         </div>
@@ -428,7 +428,7 @@
 
       <div class="card page-block" data-block="evolcateg" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
-          <span class="card-title">Évolution des Dépenses par Catégorie</span>
+          <span class="card-title">Évolution des dépenses par catégorie</span>
           <span id="evolCategPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
         </div>
         <div id="evolCategChartWrap" class="chart-wrap" style="height:300px"><canvas id="chartEvolCateg"></canvas></div>
@@ -441,7 +441,7 @@
       </div>
 
       <div class="card page-block" data-block="anomalies" data-span="12">
-        <div class="card-header"><span class="card-title">Anomalies de Dépenses</span></div>
+        <div class="card-header"><span class="card-title">Anomalies de dépenses</span></div>
         <p style="font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-bottom:14px">Comparaison simple avec la moyenne des 6 derniers mois — aucune donnée n'est envoyée à un service externe.</p>
         <div id="anomaliesList"></div>
       </div>
@@ -461,21 +461,21 @@
       </div>
 
       <div class="kpi-grid kpi-grid-auto" data-layout="comptes.kpis" data-layout-label="Indicateurs" data-sizable="0">
-        <div class="card card-sm" data-block="total"><div class="card-title">Solde Total (comptes)</div><div class="card-value gold" id="cpt-total">0 €</div></div>
+        <div class="card card-sm" data-block="total"><div class="card-title">Solde total (comptes)</div><div class="card-value gold" id="cpt-total">0 €</div></div>
         <div class="card card-sm" data-block="count"><div class="card-title">Nombre de comptes</div><div class="card-value" id="cpt-count">0</div></div>
         <div class="card card-sm" data-block="min"><div class="card-title">Solde le plus bas (compte)</div><div class="card-value" id="cpt-min">—</div><div class="card-sub" id="cpt-min-sub"></div></div>
         <div class="card card-sm" data-block="liquidites">
-          <div class="card-title">Liquidités Totales</div>
+          <div class="card-title">Liquidités totales</div>
           <div class="card-value blue" id="liq-total">—</div>
           <div class="card-sub">Comptes + livrets (actifs liquides)</div>
         </div>
         <div class="card card-sm" data-block="mois">
-          <div class="card-title">Mois de Dépenses Couverts</div>
+          <div class="card-title">Mois de dépenses couverts</div>
           <div class="card-value" id="liq-mois-couverts">—</div>
           <div class="card-sub" id="liq-mois-couverts-sub">—</div>
         </div>
         <div class="card card-sm" data-block="minhisto">
-          <div class="card-title">Solde Minimum Historique</div>
+          <div class="card-title">Solde minimum historique</div>
           <div class="card-value" id="liq-min-histo">—</div>
           <div class="card-sub" id="liq-min-histo-sub">—</div>
         </div>
@@ -533,7 +533,7 @@
       <!-- Historique des soldes — §11 -->
       <div class="card page-block" data-block="historique" data-span="12">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
-          <span class="card-title">Historique des Soldes</span>
+          <span class="card-title">Historique des soldes</span>
           <div class="month-tabs" style="margin-bottom:0">
             <div class="month-tab liq-periode-btn" data-periode="6m" onclick="selectLiquiditesPeriode('6m')">6 mois</div>
             <div class="month-tab liq-periode-btn active" data-periode="1a" onclick="selectLiquiditesPeriode('1a')">1 an</div>
@@ -565,10 +565,10 @@
       </div>
 
       <div class="kpi-grid kpi-grid-auto" data-layout="actifs.kpis" data-layout-label="Indicateurs" data-sizable="0">
-        <div class="card card-sm" data-block="actifs"><div class="card-title">Total Actifs</div><div class="card-value gold" id="totalActifs">0 €</div></div>
-        <div class="card card-sm" data-block="comptes"><div class="card-title">Comptes Courants</div><div class="card-value blue" id="totalComptesActifs">0 €</div></div>
-        <div class="card card-sm" data-block="dettes"><div class="card-title">Total Dettes</div><div class="card-value red" id="totalPassifs">0 €</div></div>
-        <div class="card card-sm" data-block="net"><div class="card-title">Patrimoine Net</div><div class="card-value" id="totalNet2">0 €</div></div>
+        <div class="card card-sm" data-block="actifs"><div class="card-title">Total actifs</div><div class="card-value gold" id="totalActifs">0 €</div></div>
+        <div class="card card-sm" data-block="comptes"><div class="card-title">Comptes courants</div><div class="card-value blue" id="totalComptesActifs">0 €</div></div>
+        <div class="card card-sm" data-block="dettes"><div class="card-title">Total dettes</div><div class="card-value red" id="totalPassifs">0 €</div></div>
+        <div class="card card-sm" data-block="net"><div class="card-title">Patrimoine net</div><div class="card-value" id="totalNet2">0 €</div></div>
         <div class="card card-sm" data-block="loyers"><div class="card-title">Loyers / mois</div><div class="card-value" id="totalLoyers2">0 €</div></div>
       </div>
 
@@ -704,11 +704,11 @@
       </div>
 
       <div class="kpi-grid kpi-grid-auto" id="immoKpiGrid" data-layout="immobilier.kpis" data-layout-label="Indicateurs" data-sizable="0">
-        <div class="card card-sm" data-block="loyers"><div class="card-title">Loyers Bruts/mois</div><div class="card-value gold" id="ikpi-loyers">0 €</div></div>
-        <div class="card card-sm" data-block="charges"><div class="card-title">Charges Totales/mois</div><div class="card-value red" id="ikpi-charges">0 €</div></div>
+        <div class="card card-sm" data-block="loyers"><div class="card-title">Loyers bruts / mois</div><div class="card-value gold" id="ikpi-loyers">0 €</div></div>
+        <div class="card card-sm" data-block="charges"><div class="card-title">Charges totales / mois</div><div class="card-value red" id="ikpi-charges">0 €</div></div>
         <div class="card card-sm" data-block="net"><div class="card-title">Net avant impôts/mois</div><div class="card-value green" id="ikpi-net">0 €</div><div class="card-sub">Hors fiscalité IR</div></div>
         <div class="card card-sm" data-block="netapres"><div class="card-title">Net après impôts/mois</div><div class="card-value" id="ikpi-net-apres">0 €</div><div class="card-sub">PS + IR estimés</div></div>
-        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur Patrimoine</div><div class="card-value gold" id="ikpi-valeur">0 €</div></div>
+        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur patrimoine</div><div class="card-value gold" id="ikpi-valeur">0 €</div></div>
       </div>
 
       <div class="sub-tabs">
@@ -731,7 +731,7 @@
       <div class="sub-section" id="locataires">
         <div class="page-blocks" data-layout="immobilier.locataires" data-layout-label="Locataires">
         <div class="card page-block" data-block="locataires" data-span="12">
-          <div class="card-header"><span class="card-title">Historique Locataires</span></div>
+          <div class="card-header"><span class="card-title">Historique locataires</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Bien</th><th>Nom</th><th>Entrée</th><th>Sortie</th><th>Loyer CC</th><th>Caution</th><th>Statut</th><th></th></tr></thead>
@@ -745,7 +745,7 @@
       <div class="sub-section" id="charges-tab">
         <div class="page-blocks" data-layout="immobilier.charges" data-layout-label="Charges">
         <div class="card page-block" data-block="charges" data-span="12">
-          <div class="card-header"><span class="card-title">Toutes les Charges par Bien</span></div>
+          <div class="card-header"><span class="card-title">Toutes les charges par bien</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Bien</th><th>Type de charge</th><th>Montant</th><th>Fréquence</th><th>Mois/an</th><th>Date</th><th></th></tr></thead>
@@ -789,7 +789,7 @@
 
       <div class="kpi-grid kpi-grid-auto" data-layout="simu_pea.kpis" data-layout-label="Indicateurs" data-sizable="0">
         <div class="card card-sm" data-block="investi"><div class="card-title">Capital investi</div><div class="card-value gold" id="pkpi-investi">0 €</div><div class="card-sub">Prix de revient des titres détenus (frais inclus)</div></div>
-        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur Actuelle</div><div class="card-value blue" id="pkpi-valeur">0 €</div><div class="card-sub">Aux derniers cours connus</div></div>
+        <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur actuelle</div><div class="card-value blue" id="pkpi-valeur">0 €</div><div class="card-sub">Aux derniers cours connus</div></div>
         <div class="card card-sm" data-block="pv"><div class="card-title">Plus-value latente</div><div class="card-value" id="pkpi-pv">0 €</div><div class="card-sub" id="pkpi-perf-sub">Brute de fiscalité</div></div>
         <div class="card card-sm" data-block="realise"><div class="card-title">Plus-value réalisée</div><div class="card-value" id="pkpi-realise">0 €</div><div class="card-sub">Ventes, frais déduits</div></div>
         <div class="card card-sm" data-block="dividendes"><div class="card-title">Dividendes perçus</div><div class="card-value green" id="pkpi-dividendes">0 €</div><div class="card-sub" id="pkpi-dividendes-sub">—</div></div>
@@ -810,12 +810,12 @@
           </div>
         </div>
         <div class="card page-block" data-block="repartition" data-span="6">
-          <div class="card-header"><span class="card-title">Répartition du Portefeuille</span></div>
+          <div class="card-header"><span class="card-title">Répartition du portefeuille</span></div>
           <div class="chart-wrap" style="height:220px"><canvas id="chartPeaTitres"></canvas></div>
           <div id="peaTitresList" style="margin-top:12px"></div>
         </div>
         <div class="card page-block" data-block="detail" data-span="6">
-          <div class="card-header"><span class="card-title">Répartition par Ligne — Détail</span></div>
+          <div class="card-header"><span class="card-title">Répartition par ligne — détail</span></div>
           <div id="peaTitresBreakdown" style="font-size:12px"></div>
         </div>
       </div>
@@ -1090,6 +1090,11 @@
               </div>
             </div>
             <div class="set-row set-row-static">
+              <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
+              <span class="set-row-main"><span class="set-row-title">Versions en ligne</span><span class="set-row-sub">Une version au plus par quart d'heure, gardée 30 jours. Restaurer en télécharge d'abord une copie de l'état actuel. Pour la dernière modification, Ctrl+Z suffit.</span></span>
+              <button class="btn" onclick="openVersions()">Voir les versions</button>
+            </div>
+            <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Relevé bancaire CSV</span><span class="set-row-sub">Aperçu obligatoire, doublons détectés, règles de catégorisation. Le fichier est lu dans le navigateur.</span></span>
               <button class="btn" onclick="openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un CSV</button>
@@ -1160,6 +1165,16 @@
       <button class="btn" onclick="closeModal('modalPlanGroupe')">Annuler</button>
       <button class="btn btn-gold" onclick="savePlanGroupe()">Enregistrer</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal Versions en ligne (js/historique.js) -->
+<div class="modal-overlay" id="modalVersions">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">Versions enregistrées en ligne</div>
+    <p class="form-hint" style="margin-bottom:12px">Versions conservées 30 jours. La plus récente est en haut.</p>
+    <div id="versionsListe" class="versions-liste"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modalVersions')">Fermer</button></div>
   </div>
 </div>
 
@@ -1301,6 +1316,23 @@
   </div>
 </div>
 
+<!-- Modal Rapprochement (js/rapprochement.js) -->
+<div class="modal-overlay" id="modalRapprochement">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title" id="rapproTitre">Rapprochement</div>
+    <p class="form-hint" style="margin-bottom:12px">Saisissez le solde affiché par votre banque à une date (fin de journée). L'application le compare au solde calculé à partir de vos opérations.</p>
+    <div class="grid-2">
+      <div class="form-group"><label for="rapproDate">Date du relevé</label><input type="date" id="rapproDate" oninput="majApercuRapprochement()"></div>
+      <div class="form-group"><label for="rapproSolde">Solde de la banque (€)</label><input type="number" id="rapproSolde" step="0.01" inputmode="decimal" oninput="majApercuRapprochement()" onkeydown="if(event.key==='Enter')saveRapprochement()"></div>
+    </div>
+    <div id="rapproApercu" class="rappro-apercu"></div>
+    <div class="modal-actions"><button class="btn btn-gold" onclick="saveRapprochement()">Enregistrer le relevé</button></div>
+    <div class="settings-label" style="margin:16px 0 6px">Relevés enregistrés</div>
+    <div id="rapproListe" class="versions-liste"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modalRapprochement')">Fermer</button></div>
+  </div>
+</div>
+
 <!-- Modal Budget -->
 <div class="modal-overlay" id="modalBudget">
   <div class="modal">
@@ -1315,6 +1347,11 @@
       <label for="bCateg">Catégorie</label>
       <div class="categ-chips" id="categChips"></div>
       <input type="text" id="bCateg" placeholder="Ou saisissez librement...">
+    </div>
+    <div class="form-group" id="bRembourseGroup" style="display:none">
+      <label for="bRembourse">Rembourse une dépense ?</label>
+      <select id="bRembourse"></select>
+      <div class="form-hint">Ex. remboursement santé, article retourné : le compte est crédité, mais le montant vient en moins de la dépense choisie au lieu de compter comme revenu.</div>
     </div>
     <div class="form-group"><label for="bLabel">Libellé</label><input type="text" id="bLabel" placeholder="ex: Courses Monoprix, Loyer..."></div>
     <div class="form-group">
@@ -1536,7 +1573,7 @@
       <div id="csvPreview" class="table-wrap" style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)"></div>
     </div>
     <details style="margin-top:16px">
-      <summary style="cursor:pointer;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)">Règles de catégorisation automatique</summary>
+      <summary class="micro-label" style="cursor:pointer">Règles de catégorisation automatique</summary>
       <div id="csvRulesList" style="margin:10px 0"></div>
       <div class="grid-3" style="align-items:end">
         <div class="form-group"><label for="csvRuleMotif">Le libellé contient</label><input type="text" id="csvRuleMotif" placeholder="ex: CARREFOUR"></div>
@@ -1888,47 +1925,50 @@
 </div>
 
 <div class="notif" id="notif"></div>
+<div class="undo-toast" id="undoToast" role="status"><span>Modification enregistrée</span><button type="button" class="btn btn-sm" onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261129h"></script>
-<script src="js/state.js?v=20261129h"></script>
-<script src="js/utils.js?v=20261129h"></script>
-<script src="js/theme.js?v=20261129h"></script>
-<script src="js/auth.js?v=20261129h"></script>
-<script src="js/nav.js?v=20261129h"></script>
-<script src="js/budget.js?v=20261129h"></script>
-<script src="js/comptes.js?v=20261129h"></script>
-<script src="js/liquidites.js?v=20261129h"></script>
-<script src="js/epargne.js?v=20261129h"></script>
-<script src="js/actifs.js?v=20261129h"></script>
-<script src="js/plafonds.js?v=20261129h"></script>
-<script src="js/coherence.js?v=20261129h"></script>
-<script src="js/passifs.js?v=20261129h"></script>
-<script src="js/patrimoine.js?v=20261129h"></script>
-<script src="js/synthese.js?v=20261129h"></script>
-<script src="js/layout.js?v=20261129h"></script>
-<script src="js/devises.js?v=20261129h"></script>
-<script src="js/pea.js?v=20261129h"></script>
-<script src="js/performance.js?v=20261129h"></script>
-<script src="js/market-data.js?v=20261129h"></script>
-<script src="js/salaire.js?v=20261129h"></script>
-<script src="js/transferts.js?v=20261129h"></script>
-<script src="js/compte-detail.js?v=20261129h"></script>
-<script src="js/categories.js?v=20261129h"></script>
-<script src="js/recurrents-widget.js?v=20261129h"></script>
-<script src="js/budget-plan.js?v=20261129h"></script>
-<script src="js/flux.js?v=20261129h"></script>
-<script src="js/prevision.js?v=20261129h"></script>
-<script src="js/immobilier.js?v=20261129h"></script>
-<script src="js/sidebar-accounts.js?v=20261129h"></script>
-<script src="js/render.js?v=20261129h"></script>
-<script src="js/import-export.js?v=20261129h"></script>
-<script src="js/import-csv.js?v=20261129h"></script>
-<script src="js/patrimoine-detail.js?v=20261129h"></script>
-<script src="js/simulations.js?v=20261129h"></script>
-<script src="js/objectifs.js?v=20261129h"></script>
-<script src="js/demo-data.js?v=20261129h"></script>
-<script src="js/main.js?v=20261129h"></script>
+<script src="js/config.js?v=20261203a"></script>
+<script src="js/state.js?v=20261203a"></script>
+<script src="js/utils.js?v=20261203a"></script>
+<script src="js/theme.js?v=20261203a"></script>
+<script src="js/auth.js?v=20261203a"></script>
+<script src="js/nav.js?v=20261203a"></script>
+<script src="js/budget.js?v=20261203a"></script>
+<script src="js/comptes.js?v=20261203a"></script>
+<script src="js/rapprochement.js?v=20261203a"></script>
+<script src="js/liquidites.js?v=20261203a"></script>
+<script src="js/epargne.js?v=20261203a"></script>
+<script src="js/actifs.js?v=20261203a"></script>
+<script src="js/plafonds.js?v=20261203a"></script>
+<script src="js/coherence.js?v=20261203a"></script>
+<script src="js/passifs.js?v=20261203a"></script>
+<script src="js/patrimoine.js?v=20261203a"></script>
+<script src="js/synthese.js?v=20261203a"></script>
+<script src="js/layout.js?v=20261203a"></script>
+<script src="js/devises.js?v=20261203a"></script>
+<script src="js/pea.js?v=20261203a"></script>
+<script src="js/performance.js?v=20261203a"></script>
+<script src="js/market-data.js?v=20261203a"></script>
+<script src="js/salaire.js?v=20261203a"></script>
+<script src="js/transferts.js?v=20261203a"></script>
+<script src="js/compte-detail.js?v=20261203a"></script>
+<script src="js/categories.js?v=20261203a"></script>
+<script src="js/recurrents-widget.js?v=20261203a"></script>
+<script src="js/budget-plan.js?v=20261203a"></script>
+<script src="js/flux.js?v=20261203a"></script>
+<script src="js/prevision.js?v=20261203a"></script>
+<script src="js/immobilier.js?v=20261203a"></script>
+<script src="js/sidebar-accounts.js?v=20261203a"></script>
+<script src="js/render.js?v=20261203a"></script>
+<script src="js/historique.js?v=20261203a"></script>
+<script src="js/import-export.js?v=20261203a"></script>
+<script src="js/import-csv.js?v=20261203a"></script>
+<script src="js/patrimoine-detail.js?v=20261203a"></script>
+<script src="js/simulations.js?v=20261203a"></script>
+<script src="js/objectifs.js?v=20261203a"></script>
+<script src="js/demo-data.js?v=20261203a"></script>
+<script src="js/main.js?v=20261203a"></script>
 </body>
 </html>

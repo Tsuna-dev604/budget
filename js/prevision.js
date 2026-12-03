@@ -57,7 +57,7 @@ function getMouvementsFuturs(fin) {
 // Dépenses courantes (hors récurrents et virements) : moyenne mensuelle des 3 derniers mois complets.
 function depensesVariablesMensuelles(compteId) {
   const ymCourant = today().slice(0,7), m1 = prevYm(ymCourant), m3 = prevYm(prevYm(m1));
-  const total = (state.budget||[]).filter(b=>b.compteId===compteId && b.type==='depense' && !b._recId && b.date
+  const total = (state.budget||[]).map(vueAnalyse).filter(b=>b.compteId===compteId && b.type==='depense' && !b._recId && b.date
     && b.date.slice(0,7)>=m3 && b.date.slice(0,7)<=m1).reduce((s,b)=>s+b.montant, 0);
   return total/3;
 }
@@ -77,6 +77,7 @@ function getPrevisionComptes(n=prevHorizon) {
       const date = addDaysIso(debut, j);
       solde -= parJour;
       while (k<miens.length && miens[k].date<=date) solde += miens[k++].delta;
+      solde = centimes(solde); // un résidu de 1e-12 ne doit pas déclencher d'alerte de découvert
       points.push({date, solde});
       if (solde<min) { min = solde; minDate = date; }
       if (solde<0 && !decouvertDate) decouvertDate = date;

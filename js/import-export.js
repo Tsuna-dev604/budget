@@ -25,7 +25,7 @@ const ID_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 // Champs obligatoires par collection ('?' = facultatif mais, s'il est présent, du bon type).
 // Volontairement minimal : on vérifie la forme dont dépend le code, pas le moindre détail métier.
 const STATE_SCHEMA = {
-  budget:            {id:'id', date:'date', montant:'number', type:['revenu','depense','virement']},
+  budget:            {id:'id', date:'date', montant:'number', type:['revenu','depense','virement'], rembourse:'string?'},
   actifs:            {id:'id', label:'string', category:['liquide','semiliquide','immobilier','physique'], valeur:'number?'},
   passifs:           {id:'id', label:'string', crd:'number'},
   recurrents:        {id:'id', montant:'number'},
@@ -175,6 +175,13 @@ function validateStateShape(data) {
       errors.push('« categories » invalide.');
     }
   }
+  // Rapprochements bancaires (facultatifs) : [{id, date, solde}] par compte.
+  (data.comptes||[]).forEach((c, i)=>{
+    if (errors.length>=8 || !c || c.rapprochements===undefined) return;
+    const ok = Array.isArray(c.rapprochements) && c.rapprochements.every(r=>r && typeof r.id==='string' && ID_PATTERN.test(r.id)
+      && typeof r.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && num(r.solde));
+    if (!ok) errors.push(`comptes[${i}] : « rapprochements » invalide.`);
+  });
   if (data.settings!==undefined && (!data.settings || typeof data.settings!=='object' || Array.isArray(data.settings))) errors.push('« settings » invalide.');
   if (data.salaire!==undefined && data.salaire!==null && (typeof data.salaire!=='object' || Array.isArray(data.salaire))) errors.push('« salaire » invalide.');
   return errors.slice(0,8);

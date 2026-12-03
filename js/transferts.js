@@ -128,7 +128,7 @@ function saveTransfert() {
   const recId = document.getElementById('trEditRecId').value;
   const compteId = document.getElementById('trSource').value;
   const compteDestId = document.getElementById('trDest').value;
-  const montant = parseFloat(document.getElementById('trMontant').value);
+  const montant = centimes(parseFloat(document.getElementById('trMontant').value));
   const date = document.getElementById('trDate').value;
   if (!compteId || !compteDestId || compteId===compteDestId) { notify('Choisissez deux comptes différents', true); return; }
   if (!(montant>0)) { notify('Montant invalide', true); return; }
@@ -225,7 +225,7 @@ function renderTransferts() {
     </div>`;
     return;
   }
-  wrap.innerHTML = recHtml + `${recHtml?`<div class="card-title" style="margin:4px 0 8px">${ic('history')} Derniers virements</div>`:''}<div class="table-wrap"><table>
+  wrap.innerHTML = recHtml + `${recHtml?`<div class="card-title" style="margin:4px 0 8px">${ic('history')} derniers virements</div>`:''}<div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Virement</th><th style="text-align:right">Montant</th><th></th></tr></thead>
     <tbody>${list.slice(0,8).map(b=>`<tr>
       <td style="white-space:nowrap">${esc(fmtDateFr(b.date))}</td>

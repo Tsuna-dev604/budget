@@ -7,13 +7,28 @@ function updateCategChips() {
   const chips = document.getElementById('categChips');
   const cur = document.getElementById('bCateg').value;
   // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
-  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-categ="${esc(c)}" onclick="selectChip(this, this.dataset.categ)"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
+  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-action="choisirCateg" data-categ="${esc(c)}"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
     + `<button type="button" class="categ-chip categ-chip-edit" onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
+  // Remboursement : seulement pour un revenu ; liste des catégories de dépense.
+  const groupe = document.getElementById('bRembourseGroup'), sel = document.getElementById('bRembourse');
+  if (groupe && sel) {
+    groupe.style.display = type==='revenu' ? '' : 'none';
+    const actuel = sel.value;
+    sel.innerHTML = '<option value="">Non : c\'est un revenu</option>'
+      + [...new Set([...CATEG_DEPENSE, actuel].filter(Boolean))].map(c=>`<option value="${esc(c)}">Oui : ${esc(c)}</option>`).join('');
+    sel.value = actuel;
+  }
+}
+// Choisir la catégorie « Remboursement » propose directement de préciser la dépense remboursée.
+function selectChipRemboursement(val) {
+  const sel = document.getElementById('bRembourse');
+  if (val==='Remboursement' && sel && !sel.value) sel.focus();
 }
 function selectChip(el, val) {
   document.querySelectorAll('.categ-chip').forEach(c=>c.classList.remove('sel'));
   el.classList.add('sel');
   document.getElementById('bCateg').value = val;
+  selectChipRemboursement(val);
 }
 
 // ═══════════════════════════════════════
@@ -27,6 +42,7 @@ function openAddBudget() {
   ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('bDate').value = today();
   document.getElementById('bType').value = 'depense';
+  document.getElementById('bRembourse').value = '';
   updateCategChips();
   populateCompteSelects();
   document.getElementById('bCompte').value = '';
@@ -36,19 +52,22 @@ function openAddBudget() {
 function saveBudget() {
   const label    = document.getElementById('bLabel').value.trim();
   const categ    = document.getElementById('bCateg').value.trim();
-  const montant  = parseFloat(document.getElementById('bMontant').value);
+  const montant  = centimes(parseFloat(String(document.getElementById('bMontant').value).replace(',','.')));
   const type     = document.getElementById('bType').value;
   const date     = document.getElementById('bDate').value;
   const compteId = document.getElementById('bCompte').value||null;
+  const rembourse = type==='revenu' ? (document.getElementById('bRembourse').value||'') : '';
   if (!label||!montant||montant<=0){notify('Champs invalides',true);return;}
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){notify('Date invalide',true);return;}
   const modif = !!editBudgetId;
   if (modif) {
     const b = state.budget.find(x=>x.id===editBudgetId);
-    if (b) Object.assign(b,{label,categ,montant,type,date,compteId});
+    if (b) { Object.assign(b,{label,categ,montant,type,date,compteId}); if (rembourse) b.rembourse = rembourse; else delete b.rembourse; }
     editBudgetId = null;
   } else {
-    state.budget.push({id:uid(),label,categ,montant,type,date,compteId});
+    const op = {id:uid(),label,categ,montant,type,date,compteId};
+    if (rembourse) op.rembourse = rembourse;
+    state.budget.push(op);
   }
   closeModal('modalBudget');
   ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
@@ -66,6 +85,7 @@ function editBudget(id) {
   document.getElementById('bType').value = b.type;
   document.getElementById('bCateg').value   = b.categ||'';
   updateCategChips(); // après bCateg : la catégorie actuelle apparaît sélectionnée
+  document.getElementById('bRembourse').value = b.rembourse||'';
   populateCompteSelects();
   document.getElementById('bLabel').value   = b.label;
   document.getElementById('bMontant').value = b.montant;
@@ -104,13 +124,13 @@ function buildMonthTabs() {
   // Mois choisi absent de l'année affichée (changement d'année) : retour à « Tous » plutôt qu'une liste vide.
   if (currentBudgetMonth!=='all' && !months.includes(currentBudgetMonth)) currentBudgetMonth = 'all';
   const tabs = [{v:'all',l:'Tous'},...months.map(m=>({v:m,l:MOIS[parseInt(m)]}))];
-  container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" onclick="selectMonth('${t.v}',this)">${t.l}</div>`).join('');
+  container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" data-action="choisirMois" data-mois="${t.v}">${t.l}</div>`).join('');
 }
 function selectMonth(m, el) {
   currentBudgetMonth = m;
   document.querySelectorAll('.month-tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
-  renderBudgetTable();
+  budgetFiltreChange();
 }
 // Filtre « compte » de la liste des opérations : tous / comptes du budget / un compte / sans compte.
 function buildCompteFilter() {
@@ -178,6 +198,11 @@ function resetBudgetCategFilter() {
   if (sel) sel.value = 'all';
   renderBudgetTable();
 }
+const BUDGET_PAGE = 200;
+let budgetLignesMax = BUDGET_PAGE;
+function afficherPlusOperations(n) { budgetLignesMax = n===Infinity ? Infinity : budgetLignesMax + n; renderBudgetTable(); }
+// Un nouveau filtre repart des 200 premières lignes (appelé par les filtres de la page).
+function budgetFiltreChange() { budgetLignesMax = BUDGET_PAGE; renderBudgetTable(); }
 function renderBudgetTable() {
   buildYearSelect();
   buildMonthTabs();
@@ -205,10 +230,12 @@ function renderBudgetTable() {
   let rev=0, dep=0, vir=0;
   // Seuls les virements d'épargne (sans compte destination) sont signalés : un virement entre deux comptes
   // courants ne fait que déplacer de l'argent.
-  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
+  // Un remboursement diminue les dépenses au lieu d'augmenter les revenus (vueAnalyse, js/comptes.js).
+  items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).map(vueAnalyse).forEach(b=>{if(b.type==='revenu')rev+=b.montant;else if(b.type==='virement'){ if(!b.compteDestId) vir+=b.montant; }else dep+=b.montant;});
+  rev = centimes(rev); dep = centimes(dep);
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
-  const solde = rev-dep;
+  const solde = centimes(rev-dep);
   const s = document.getElementById('bSolde');
   s.textContent = fmt(solde);
   s.className = 'card-value '+(solde>=0?'green':'red');
@@ -237,30 +264,42 @@ function renderBudgetTable() {
     }
   }
 
+  // Pagination : au-delà de quelques centaines de lignes, construire tout le tableau coûte plus que le reste
+  // de la page réuni. Les totaux ci-dessus portent toujours sur toutes les opérations filtrées.
   const tbody = document.getElementById('budgetTbody');
-  tbody.innerHTML = items.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{
+  items.sort((a,b)=>b.date.localeCompare(a.date) || (b.id<a.id?-1:1));
+  const nbTotal = items.length, visibles = items.slice(0, budgetLignesMax);
+  tbody.innerHTML = visibles.map(b=>{
     const transfert = b.type==='virement' && b.compteDestId;
     const compteCell = transfert
       ? `<span class="transfer-cell">${b.compteId?esc(compteLabel(b.compteId)):'Titres'} <span style="color:var(--text3)">→</span> ${esc(compteLabel(b.compteDestId))}</span>`
       : b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>';
-    const typeBadge = b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
+    const typeBadge = estRemboursement(b) ? `<span class="badge badge-green" title="Réduit les dépenses « ${esc(b.rembourse)} »">Rembt · ${esc(b.rembourse)}</span>`
+      : b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
       : b.type==='virement' ? (transfert?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
       : '<span class="badge badge-red">Dépense</span>';
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
-      <td><input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedOpIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)" aria-label="Sélectionner"></td>
-      <td class="highlight" style="white-space:nowrap">${esc(b.date)}</td>
+      <td><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
+      <td class="highlight" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
       <td class="highlight">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
-      <td><span class="badge categ-filter-badge" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" onclick="setBudgetCategFilter(this.dataset.type, this.dataset.categ)" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
+      <td><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td>${compteCell}</td>
       <td>${typeBadge}</td>
-      <td class="${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
+      <td class="num ${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="editBudget('${b.id}')" title="Modifier">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="deleteBudget('${b.id}')" title="Supprimer">${ic('x')}</button>
+        <button class="icon-btn" data-action="modifierOp" data-id="${esc(b.id)}" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" data-action="supprimerOp" data-id="${esc(b.id)}" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
+  if (nbTotal > visibles.length) {
+    const reste = nbTotal - visibles.length;
+    tbody.insertAdjacentHTML('beforeend', `<tr class="table-more"><td colspan="8">
+      ${visibles.length} sur ${nbTotal} opérations affichées
+      <button class="btn btn-sm" data-action="plusOps">Afficher ${Math.min(BUDGET_PAGE, reste)} de plus</button>
+      <button class="btn btn-sm btn-ghost" data-action="toutesOps">Tout afficher</button></td></tr>`);
+  }
 
   renderCategRecap(year);
   renderFlux();                 // js/flux.js
@@ -431,24 +470,34 @@ function detectAnomalies() {
   const ref = getReferenceYearMonth();
   const HIST_MOIS = 6;
   const anomalies = [];
+  // Un seul passage sur les opérations : dépenses du mois de référence, et montants des 6 mois précédents
+  // par catégorie (avant : un filtrage complet par catégorie et par mois, soit un coût quadratique).
+  const moisHist = [];
+  for (let i=1;i<=HIST_MOIS;i++) moisHist.push(addMonths(ref+'-01', -i).slice(0,7));
+  const rangHist = new Map(moisHist.map((m,i)=>[m,i]));
+  const refItems = [];
+  const hist = Object.create(null); // catégorie -> {parMois:[6 totaux], montants:[…]}
+  getBudgetOps().forEach(b=>{
+    if (b.type!=='depense') return;
+    const ym = b.date.slice(0,7), c = b.categ||'Autre';
+    if (ym===ref) { refItems.push(b); return; }
+    const i = rangHist.get(ym);
+    if (i===undefined) return;
+    const h = hist[c] || (hist[c] = {parMois:new Array(HIST_MOIS).fill(0), montants:[]});
+    h.parMois[i] += b.montant;
+    h.montants.push(b.montant);
+  });
 
   // 1. Catégorie dont la dépense du mois dépasse nettement sa moyenne récente
-  const refItems = getBudgetOps().filter(b=>b.type==='depense'&&b.date.startsWith(ref));
   const parCateg = Object.create(null);
   refItems.forEach(b=>{ const c=b.categ||'Autre'; parCateg[c]=(parCateg[c]||0)+b.montant; });
-
   Object.entries(parCateg).forEach(([categ, montant])=>{
-    let total=0, count=0;
-    for (let i=1;i<=HIST_MOIS;i++){
-      const ym = addMonths(ref+'-01', -i).slice(0,7);
-      const m = getBudgetOps().filter(b=>b.type==='depense'&&(b.categ||'Autre')===categ&&b.date.startsWith(ym)).reduce((s,b)=>s+b.montant,0);
-      if (m>0){ total+=m; count++; }
-    }
-    if (count>=2) {
-      const moyenne = total/count;
+    const actifs = (hist[categ]?.parMois||[]).filter(m=>m>0);
+    if (actifs.length>=2) {
+      const moyenne = actifs.reduce((a,v)=>a+v,0)/actifs.length;
       if (moyenne>0 && montant > moyenne*1.3) {
         const pct = (montant/moyenne-1)*100;
-        anomalies.push({sev:pct, icon:ic('alert','ic-warn'), text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${count} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
+        anomalies.push({sev:pct, icon:ic('alert','ic-warn'), text:`Dépenses « ${esc(categ)} » supérieures de ${fmtPct(pct,0)} à la moyenne des ${actifs.length} derniers mois actifs (moyenne : ${fmt(moyenne)}).`});
       }
     }
   });
@@ -456,13 +505,9 @@ function detectAnomalies() {
   // 2. Transaction isolée nettement supérieure à l'habitude de sa catégorie
   refItems.forEach(b=>{
     const categ = b.categ||'Autre';
-    const hist = [];
-    for (let i=1;i<=HIST_MOIS;i++){
-      const ym = addMonths(ref+'-01', -i).slice(0,7);
-      getBudgetOps().filter(x=>x.type==='depense'&&(x.categ||'Autre')===categ&&x.date.startsWith(ym)).forEach(x=>hist.push(x.montant));
-    }
-    if (hist.length>=3) {
-      const moy = hist.reduce((a,v)=>a+v,0)/hist.length;
+    const montants = hist[categ]?.montants || [];
+    if (montants.length>=3) {
+      const moy = montants.reduce((a,v)=>a+v,0)/montants.length;
       if (moy>0 && b.montant > moy*2.5 && b.montant>=100) {
         anomalies.push({sev:(b.montant/moy)*150, icon:ic('alert-circle','ic-danger'), text:`Dépense inhabituelle détectée : ${fmt(b.montant)} pour « ${esc(b.label)} » (${esc(categ)}, ${esc(b.date)}) — nettement au-dessus de vos dépenses habituelles dans cette catégorie (moyenne : ${fmt(moy)}).`});
       }
@@ -662,3 +707,15 @@ function renderRevDep12() {
     stat('Meilleur mois', best ? `${labels[best.i]} · ${fmtPct(best.t,0)}` : '—', 'var(--text)'),
   ].join('') + `<div class="form-hint" style="grid-column:1/-1">Moyennes sur ${n} mois complet${n>1?'s':''} (mois en cours exclu).</div>` : '';
 }
+
+// Actions du tableau des opérations (délégation, js/utils.js)
+enregistrerActions({
+  cocherOp:     el => toggleDepenseCheck(el.dataset.id, el.checked),
+  filtrerCateg: el => setBudgetCategFilter(el.dataset.type, el.dataset.categ),
+  modifierOp:   el => editBudget(el.dataset.id),
+  supprimerOp:  el => deleteBudget(el.dataset.id),
+  choisirCateg: el => selectChip(el, el.dataset.categ),
+  choisirMois:  el => selectMonth(el.dataset.mois, el),
+  plusOps:      () => afficherPlusOperations(BUDGET_PAGE),
+  toutesOps:    () => afficherPlusOperations(Infinity),
+});

@@ -165,7 +165,7 @@ function renderPhysiquesWidget(totalPhysique) {
     return;
   }
   el.innerHTML = `
-    <div style="font-family:var(--font-display);font-size:24px;color:var(--purple);margin-bottom:8px">${fmt(totalPhysique)}</div>
+    <div class="montant-moyen" style="font-size:24px;color:var(--purple);margin-bottom:8px">${fmt(totalPhysique)}</div>
     ${items.map(a=>`<div class="alloc-row">
       <div>${ic(SUBTYPE_ICONS[a.subtype]||'package')} ${esc(a.label)}</div>
       <div style="font-family:var(--font-mono);font-size:12px">${fmt(a.valeur||0)}</div>
@@ -197,8 +197,8 @@ function renderFluxMois() {
 
   const step = (label, val, color) => `
     <div style="text-align:center;flex:1;min-width:110px">
-      <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">${label}</div>
-      <div style="font-family:var(--font-display);font-size:20px;color:${color}">${fmt(val)}</div>
+      <div class="micro-label" style="color:var(--text3);margin-bottom:6px">${label}</div>
+      <div class="montant-moyen" style="color:${color}">${fmt(val)}</div>
     </div>`;
   const arrow = `<div style="color:var(--text3);font-size:18px;padding:0 4px">→</div>`;
 

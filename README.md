@@ -26,6 +26,8 @@ Points notables :
 - **Épargne automatique** (page Liquidités) : un virement mensuel programmé d'un compte vers un livret, un PEL ou une assurance-vie. Au jour choisi, le compte est débité et le livret crédité. L'opération est enregistrée dans le Budget comme un **virement** (badge « Épargne ») : ni dépense ni revenu, elle ne fausse ni les dépenses, ni le taux d'épargne, et le patrimoine net ne change pas. Supprimer un virement du Budget propose d'annuler aussi son effet sur le livret. Sans compte source, le livret est crédité sans débit (le patrimoine net augmente alors d'autant).
 - **PEA / CTO à deux niveaux** : une ligne par titre (quantité, PRU moyen, rendement), qui se déplie pour détailler les achats à prix et dates différents.
 - **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, règles de catégorisation, annulation du dernier import. Le fichier est lu localement dans le navigateur.
+- **Rapprochement bancaire** (page Comptes) : saisissez le solde affiché par la banque à une date ; l'écart avec le solde calculé est affiché sur la carte du compte et dans Patrimoine › Cohérence. « Corriger » ajoute une opération d'ajustement datée du relevé (à n'utiliser qu'après avoir cherché l'opération manquante).
+- **Remboursements** : un revenu peut être rattaché à la catégorie de dépense qu'il rembourse (santé, article retourné…). Le compte est crédité, mais le montant vient en moins de cette dépense dans les récapitulatifs, le budget mensuel, le flux d'argent et le taux d'épargne, au lieu de gonfler les revenus.
 - **Virements entre comptes courants** (ponctuels ou récurrents) : le compte source est débité, le compte destination crédité ; ni revenu ni dépense.
 - **Disposition personnalisable sur chaque page** : « ✎ Modifier la page » pour déplacer, redimensionner (grille de 12 colonnes) ou retirer les blocs ; « ＋ Ajouter » pour les réafficher. Enregistrée dans `settings.layouts` (js/layout.js).
 - **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
@@ -72,6 +74,35 @@ create policy "Modification de ses propres données"
   with check (auth.uid() = user_id);
 ```
 
+Historique des versions (recommandé) : au plus une version par quart d'heure, conservée 30 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
+
+```sql
+create table if not exists public.budget_data_versions (
+  user_id uuid references auth.users(id) on delete cascade,
+  data jsonb,
+  saved_at timestamptz not null default now()
+);
+create index if not exists budget_data_versions_user on public.budget_data_versions(user_id, saved_at desc);
+alter table public.budget_data_versions enable row level security;
+create policy "Lecture de ses propres versions"
+  on public.budget_data_versions for select using (auth.uid() = user_id);
+
+create or replace function public.keep_budget_version() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  -- au plus une version par quart d'heure (la sauvegarde automatique part 1,2 s après chaque modification)
+  if not exists (select 1 from budget_data_versions
+                 where user_id = old.user_id and saved_at > now() - interval '15 minutes') then
+    insert into budget_data_versions(user_id, data) values (old.user_id, old.data);
+  end if;
+  delete from budget_data_versions where user_id = old.user_id and saved_at < now() - interval '30 days';
+  return new;
+end $$;
+drop trigger if exists trg_keep_budget_version on public.budget_data;
+create trigger trg_keep_budget_version before update on public.budget_data
+  for each row execute function public.keep_budget_version();
+```
+
 Chaque utilisateur n'a ainsi accès qu'à sa propre ligne. Si vous aviez déjà créé la table, vérifiez que ces règles (RLS) sont bien actives.
 
 ### 2. Configurer l'application
@@ -95,6 +126,16 @@ Créez un compte depuis l'écran de connexion. Si Supabase demande une confirmat
 
 Le projet est un site statique : GitHub Pages, Netlify, Vercel ou Cloudflare Pages conviennent. Publiez la racine du dépôt, sans commande de build.
 
+## Tests
+
+Les calculs (soldes, échéances, crédits, TRI, import CSV, budget mensuel…) sont testés avec le lanceur intégré à Node (version 18 ou plus), sans dépendance :
+
+```bash
+npm test            # ou : node --test tests/*.test.js
+```
+
+`tests/harness.js` charge les scripts de `index.html` dans un contexte Node avec un DOM factice et une date du jour figée.
+
 ## Structure
 
 ```
@@ -110,7 +151,8 @@ js/
   budget.js           Budget et évolution des dépenses
   salaire.js          Opérations récurrentes
   epargne.js          Épargne automatique (virements compte → livret)
-  comptes.js          Comptes et soldes
+  comptes.js          Comptes et soldes, remboursements (vueAnalyse)
+  rapprochement.js    Rapprochement bancaire (solde constaté vs calculé)
   actifs.js           Actifs
   passifs.js          Passifs
   patrimoine*.js      Patrimoine net, allocation, détail
@@ -134,7 +176,9 @@ js/
   categories.js       Catégories modifiables (Paramètres › Catégories)
   layout.js           Disposition des pages (ordre, taille, visibilité des blocs)
   nav.js, theme.js    Navigation latérale, thèmes et couleur d'accent
+  historique.js       Annuler / rétablir, versions enregistrées en ligne
   main.js             Initialisation
+tests/                Tests des calculs (node --test)
 ```
 
 Les scripts sont chargés dans l'ordre de `index.html` et partagent un état global (`state`). L'état entier est enregistré dans une seule ligne JSON par utilisateur (`budget_data.data`).
@@ -142,6 +186,8 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 ## Données et confidentialité
 
 - Les données sont enregistrées dans votre projet Supabase, sous votre compte.
+- **Annuler / rétablir** : Ctrl+Z et Ctrl+Maj+Z (hors champ de saisie), ou le bouton « Annuler » qui apparaît après chaque modification. Les 20 dernières modifications de la session sont annulables.
+- **Versions en ligne** : voir la table `budget_data_versions` ci-dessus.
 - **Export / import JSON** (Paramètres) : pensez à sauvegarder régulièrement.
   - Le fichier exporté est une enveloppe `{app, schemaVersion, exportedAt, counts, checksum, data}` ; `checksum` est l'empreinte SHA-256 de `data` (JSON canonique, clés triées). Une empreinte absente ou différente (fichier modifié à la main) est signalée dans la confirmation, sans bloquer l'import : la validation de la forme des données reste, elle, obligatoire.
   - La clé Alpha Vantage n'est jamais écrite dans l'export ; à l'import, la clé locale est conservée.

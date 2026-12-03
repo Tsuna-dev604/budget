@@ -7,6 +7,10 @@ const ic = (name, cls='') => `<svg class="ic${cls?' '+cls:''}" aria-hidden="true
 // Échappement HTML : à utiliser pour tout texte saisi ou importé injecté dans un template (protection XSS)
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad2 = n => String(n).padStart(2,'0');
+// Arrondi au centime. Les montants sont des nombres à virgule : 0,1 + 0,2 vaut 0,30000000000000004, et ces
+// écarts s'accumulent sur des milliers d'opérations. On arrondit donc les saisies et chaque résultat qui sert
+// à une comparaison (solde < 0, disponible, écart de rapprochement). Le 1e-7 corrige 1,005 × 100 = 100,4999…
+const centimes = v => { const n = +v; return isFinite(n) ? Math.round(n*100 + Math.sign(n)*1e-7)/100 : 0; };
 // Date LOCALE AAAA-MM-JJ (toISOString() renvoie la date UTC, décalée d'un jour en France)
 const toLocalISO = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 const today = () => toLocalISO(new Date());
@@ -114,6 +118,21 @@ function fiscalLabel(f) {
   const i = fiscalInfo(f);
   return i ? `<span class="badge ${i.badge}">${i.court}</span>` : '';
 }
+// ── Délégation d'événements ──
+// Les éléments générés portent data-action="nom" (+ data-id, data-…) au lieu d'un onclick="f('id')" :
+// aucun identifiant n'est réinjecté dans du code, et un seul écouteur sert tout le document. Seules les
+// actions enregistrées ici sont appelables. Migration progressive : le tableau des opérations d'abord.
+const ACTIONS = Object.create(null);
+function enregistrerActions(obj) { Object.assign(ACTIONS, obj); }
+['click','change'].forEach(type=>document.addEventListener(type, e=>{
+  const el = e.target.closest && e.target.closest('[data-action]');
+  if (!el) return;
+  const evt = el.dataset.actionEvent || (el.matches('input,select') ? 'change' : 'click');
+  if (evt!==type) return;
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) fn(el, e); else console.warn('Action inconnue :', el.dataset.action);
+}));
+
 function notify(msg, err=false) {
   const n = document.getElementById('notif');
   n.textContent = msg;
@@ -125,10 +144,11 @@ function notify(msg, err=false) {
 // Utilisé par le récapitulatif de la page Budget ET par le widget "Où va mon argent ?" de la Synthèse.
 function categBarListHtml(items, type) {
   const map = Object.create(null); // sans prototype : une catégorie libre « constructor » reste une clé ordinaire
-  items.filter(b=>b.type===type).forEach(b=>{
+  items.map(vueAnalyse).filter(b=>b.type===type).forEach(b=>{
     const c = b.categ||'Autre';
     map[c] = (map[c]||0)+b.montant;
   });
+  Object.keys(map).forEach(c=>{ if (!(map[c]>0.004)) delete map[c]; }); // catégorie remboursée en totalité (net ≤ 0)
   const total = Object.values(map).reduce((a,v)=>a+v,0)||1;
   return Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
     <div style="margin-bottom:10px">

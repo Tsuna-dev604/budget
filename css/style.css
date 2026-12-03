@@ -680,3 +680,47 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .coh-grid{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:18px;align-items:start}
 .coh-somme{background:var(--bg4);border-radius:8px;padding:10px 14px}
 @media(max-width:900px){.coh-grid{grid-template-columns:1fr}}
+
+/* ── Annuler (js/historique.js) ── */
+.undo-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:8px 10px 8px 16px;border-radius:var(--radius);font-size:13px;z-index:299;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.undo-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo-toast kbd{font-family:var(--font-mono);font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px}
+.btn-sm{padding:5px 10px}
+.versions-liste{max-height:360px;overflow:auto}
+.versions-table{width:100%;border-collapse:collapse;font-size:13px}
+.versions-table td{padding:6px 4px;border-bottom:1px solid var(--border)}
+.versions-table td.num{text-align:right}
+
+/* ── Rapprochement bancaire (js/rapprochement.js) ── */
+.rappro-line{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--text3)}
+.rappro-line.ok{color:var(--green)}
+.rappro-line.ko{color:var(--red)}
+.rappro-apercu{margin:4px 0 8px}
+.versions-table th{font-size:11px;color:var(--text3);font-weight:500;text-align:left;padding:4px;border-bottom:1px solid var(--border)}
+.versions-table th.num{text-align:right}
+.table-more td{text-align:center;padding:14px;color:var(--text3);font-size:12px}
+.table-more .btn{margin-left:8px}
+
+/* ═══ Lisibilité ═══
+   Casse normale et police du texte pour les libellés, boutons, en-têtes et badges (les majuscules espacées
+   en chasse fixe se lisent mal) ; chiffres tabulaires pour les montants, alignés à droite dans les tableaux
+   pour comparer les ordres de grandeur d'un coup d'œil. */
+.btn,.badge,.card-title,th,label,fieldset.form-group legend,.recap-toggle,.auth-tab,.auth-sub,.month-tab,.sub-tab,
+.immo-metric-label,.mini-stat-label,.settings-label,.settings-nav-group,.layout-menu-title,.sacc-head,.pl-group-name,.rec-date{
+  font-family:var(--font-body);text-transform:none;letter-spacing:0}
+.btn{font-size:13px;font-weight:500;padding:7px 14px}
+.btn-sm{font-size:12px;padding:4px 10px}
+.badge{font-size:11.5px;font-weight:500;padding:2px 8px}
+.card-title{font-size:12.5px;font-weight:500;color:var(--text2)}
+th{font-size:12px;font-weight:500;color:var(--text3)}
+label,fieldset.form-group legend{font-size:12.5px;font-weight:500;color:var(--text2)}
+.month-tab,.recap-toggle,.sub-tab{font-size:12.5px}
+.immo-metric-label,.mini-stat-label{font-size:11.5px}
+.settings-label,.settings-nav-group,.layout-menu-title,.sacc-head{font-size:11.5px;font-weight:600;color:var(--text3)}
+.pl-group-name{font-size:13px;font-weight:600}
+.card-value{font-family:var(--font-body);font-weight:600;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.card-sub{font-family:var(--font-body);font-size:12px}
+td,.sacc-amount,.mini-stat-val,.pl-row{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+.micro-label{font-family:var(--font-body);font-size:12px;font-weight:500;color:var(--text3)}
+.montant-moyen{font-family:var(--font-body);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}

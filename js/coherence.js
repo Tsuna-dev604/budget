@@ -22,6 +22,9 @@ function getControlesCoherence() {
     txt: ecart<0.01 ? `La somme des groupes (${groupes.map(g=>g.label.toLowerCase()).join(', ')}) est égale au patrimoine net : ${fmt(net)}.`
       : `Écart de ${fmt(ecart)} entre la somme des groupes (${fmt(somme)}) et le patrimoine net (${fmt(net)}).`});
 
+  // ── 1 bis. Comptes rapprochés avec un écart (js/rapprochement.js) ──
+  if (typeof controlesRapprochement==='function') out.push(...controlesRapprochement());
+
   // ── 2. Doublons probables ──
   const actifsSaisis = state.actifs.filter(a=>!a._immoRef);
   const vus = new Map();

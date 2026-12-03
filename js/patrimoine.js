@@ -3,7 +3,7 @@
 //  synthese.js, patrimoine-detail.js et (plus tard) simulations.js.
 // ═══════════════════════════════════════
 function getTotalComptes() {
-  return state.comptes.reduce((s,c)=>s+getSoldeCompte(c.id),0);
+  return centimes(state.comptes.reduce((s,c)=>s+getSoldeCompte(c.id),0));
 }
 // Valeur actuelle du portefeuille PEA/CTO (state.peaTitres), aux derniers cours connus.
 // Doit rester cohérente avec le calcul de `valeur` dans peaPositionRow() (js/pea.js).
