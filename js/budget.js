@@ -7,7 +7,7 @@ function updateCategChips() {
   const chips = document.getElementById('categChips');
   const cur = document.getElementById('bCateg').value;
   // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
-  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-categ="${esc(c)}" onclick="selectChip(this, this.dataset.categ)"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
+  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-action="choisirCateg" data-categ="${esc(c)}"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
     + `<button type="button" class="categ-chip categ-chip-edit" onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
   // Remboursement : seulement pour un revenu ; liste des catégories de dépense.
   const groupe = document.getElementById('bRembourseGroup'), sel = document.getElementById('bRembourse');
@@ -124,7 +124,7 @@ function buildMonthTabs() {
   // Mois choisi absent de l'année affichée (changement d'année) : retour à « Tous » plutôt qu'une liste vide.
   if (currentBudgetMonth!=='all' && !months.includes(currentBudgetMonth)) currentBudgetMonth = 'all';
   const tabs = [{v:'all',l:'Tous'},...months.map(m=>({v:m,l:MOIS[parseInt(m)]}))];
-  container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" onclick="selectMonth('${t.v}',this)">${t.l}</div>`).join('');
+  container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" data-action="choisirMois" data-mois="${t.v}">${t.l}</div>`).join('');
 }
 function selectMonth(m, el) {
   currentBudgetMonth = m;
@@ -281,24 +281,24 @@ function renderBudgetTable() {
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
-      <td><input type="checkbox" class="budget-check" data-id="${b.id}" ${checkedOpIds.has(b.id)?'checked':''} onchange="toggleDepenseCheck('${b.id}', this.checked)" aria-label="Sélectionner"></td>
-      <td class="highlight" style="white-space:nowrap">${esc(b.date)}</td>
+      <td><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
+      <td class="highlight" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
       <td class="highlight">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
-      <td><span class="badge categ-filter-badge" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" onclick="setBudgetCategFilter(this.dataset.type, this.dataset.categ)" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
+      <td><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td>${compteCell}</td>
       <td>${typeBadge}</td>
-      <td class="${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
+      <td class="num ${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="editBudget('${b.id}')" title="Modifier">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="deleteBudget('${b.id}')" title="Supprimer">${ic('x')}</button>
+        <button class="icon-btn" data-action="modifierOp" data-id="${esc(b.id)}" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" data-action="supprimerOp" data-id="${esc(b.id)}" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Aucune opération</td></tr>';
   if (nbTotal > visibles.length) {
     const reste = nbTotal - visibles.length;
     tbody.insertAdjacentHTML('beforeend', `<tr class="table-more"><td colspan="8">
       ${visibles.length} sur ${nbTotal} opérations affichées
-      <button class="btn btn-sm" onclick="afficherPlusOperations(${BUDGET_PAGE})">Afficher ${Math.min(BUDGET_PAGE, reste)} de plus</button>
-      <button class="btn btn-sm btn-ghost" onclick="afficherPlusOperations(Infinity)">Tout afficher</button></td></tr>`);
+      <button class="btn btn-sm" data-action="plusOps">Afficher ${Math.min(BUDGET_PAGE, reste)} de plus</button>
+      <button class="btn btn-sm btn-ghost" data-action="toutesOps">Tout afficher</button></td></tr>`);
   }
 
   renderCategRecap(year);
@@ -707,3 +707,15 @@ function renderRevDep12() {
     stat('Meilleur mois', best ? `${labels[best.i]} · ${fmtPct(best.t,0)}` : '—', 'var(--text)'),
   ].join('') + `<div class="form-hint" style="grid-column:1/-1">Moyennes sur ${n} mois complet${n>1?'s':''} (mois en cours exclu).</div>` : '';
 }
+
+// Actions du tableau des opérations (délégation, js/utils.js)
+enregistrerActions({
+  cocherOp:     el => toggleDepenseCheck(el.dataset.id, el.checked),
+  filtrerCateg: el => setBudgetCategFilter(el.dataset.type, el.dataset.categ),
+  modifierOp:   el => editBudget(el.dataset.id),
+  supprimerOp:  el => deleteBudget(el.dataset.id),
+  choisirCateg: el => selectChip(el, el.dataset.categ),
+  choisirMois:  el => selectMonth(el.dataset.mois, el),
+  plusOps:      () => afficherPlusOperations(BUDGET_PAGE),
+  toutesOps:    () => afficherPlusOperations(Infinity),
+});

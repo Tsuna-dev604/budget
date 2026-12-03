@@ -322,8 +322,8 @@ function renderImmoBiensList() {
         <div class="immo-metric"><div class="immo-metric-label">CRD Crédit</div><div class="immo-metric-val" style="color:var(--red)">${fmt(b.creditCRD||0)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Prix d'achat</div><div class="immo-metric-val">${fmt(b.acquisition||b.valeur)}</div></div>
       </div>
-      ${locActifs.length?`<div style="margin-bottom:8px"><div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Locataire actuel</div>${locActifs.map(l=>`<div class="tenant-row"><div class="tenant-status actif"></div><span style="font-weight:500;color:var(--text)">${esc(l.nom)}</span><span style="color:var(--text3);font-size:11px">Depuis ${esc(l.entree)}</span><span class="badge badge-green" style="margin-left:auto">${fmt(l.loyer)}/m</span><span style="color:var(--text3);font-size:11px;margin-left:8px">Caution: ${fmt(l.caution)}</span></div>`).join('')}</div>`:''}
-      ${locHisto.length?`<div><div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Anciens locataires (${locHisto.length})</div>${locHisto.slice(-2).map(l=>`<div class="tenant-row" style="opacity:.6"><div class="tenant-status parti"></div><span style="color:var(--text2)">${esc(l.nom)}</span><span style="color:var(--text3);font-size:11px">${esc(l.entree)} → ${esc(l.sortie)}</span></div>`).join('')}</div>`:''}
+      ${locActifs.length?`<div style="margin-bottom:8px"><div class="micro-label" style="color:var(--text3);margin-bottom:6px">Locataire actuel</div>${locActifs.map(l=>`<div class="tenant-row"><div class="tenant-status actif"></div><span style="font-weight:500;color:var(--text)">${esc(l.nom)}</span><span style="color:var(--text3);font-size:11px">Depuis ${esc(l.entree)}</span><span class="badge badge-green" style="margin-left:auto">${fmt(l.loyer)}/m</span><span style="color:var(--text3);font-size:11px;margin-left:8px">Caution: ${fmt(l.caution)}</span></div>`).join('')}</div>`:''}
+      ${locHisto.length?`<div><div class="micro-label" style="color:var(--text3);margin-bottom:6px">Anciens locataires (${locHisto.length})</div>${locHisto.slice(-2).map(l=>`<div class="tenant-row" style="opacity:.6"><div class="tenant-status parti"></div><span style="color:var(--text2)">${esc(l.nom)}</span><span style="color:var(--text3);font-size:11px">${esc(l.entree)} → ${esc(l.sortie)}</span></div>`).join('')}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -417,7 +417,7 @@ function renderRendement() {
     const roiColor = roiAnnuel>=0?'var(--green)':'var(--red)';
     return `<div class="card" style="margin-bottom:20px">
       <div class="card-header">
-        <span style="font-family:var(--font-display);font-size:18px;color:var(--gold)">${ic('bar-chart')} ${esc(b.label)}</span>
+        <span style="font-size:16px;font-weight:600;color:var(--gold)">${ic('bar-chart')} ${esc(b.label)}</span>
         <span class="badge badge-gray">${getFiscalLabel(b.fiscal)}</span>
       </div>
 

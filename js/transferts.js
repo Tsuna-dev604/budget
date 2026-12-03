@@ -225,7 +225,7 @@ function renderTransferts() {
     </div>`;
     return;
   }
-  wrap.innerHTML = recHtml + `${recHtml?`<div class="card-title" style="margin:4px 0 8px">${ic('history')} Derniers virements</div>`:''}<div class="table-wrap"><table>
+  wrap.innerHTML = recHtml + `${recHtml?`<div class="card-title" style="margin:4px 0 8px">${ic('history')} derniers virements</div>`:''}<div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Virement</th><th style="text-align:right">Montant</th><th></th></tr></thead>
     <tbody>${list.slice(0,8).map(b=>`<tr>
       <td style="white-space:nowrap">${esc(fmtDateFr(b.date))}</td>

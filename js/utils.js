@@ -118,6 +118,21 @@ function fiscalLabel(f) {
   const i = fiscalInfo(f);
   return i ? `<span class="badge ${i.badge}">${i.court}</span>` : '';
 }
+// ── Délégation d'événements ──
+// Les éléments générés portent data-action="nom" (+ data-id, data-…) au lieu d'un onclick="f('id')" :
+// aucun identifiant n'est réinjecté dans du code, et un seul écouteur sert tout le document. Seules les
+// actions enregistrées ici sont appelables. Migration progressive : le tableau des opérations d'abord.
+const ACTIONS = Object.create(null);
+function enregistrerActions(obj) { Object.assign(ACTIONS, obj); }
+['click','change'].forEach(type=>document.addEventListener(type, e=>{
+  const el = e.target.closest && e.target.closest('[data-action]');
+  if (!el) return;
+  const evt = el.dataset.actionEvent || (el.matches('input,select') ? 'change' : 'click');
+  if (evt!==type) return;
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) fn(el, e); else console.warn('Action inconnue :', el.dataset.action);
+}));
+
 function notify(msg, err=false) {
   const n = document.getElementById('notif');
   n.textContent = msg;
