@@ -57,6 +57,7 @@ function clearLocalSession() {
   cloudUpdatedAt = null;
   lastCloudJson = null;
   state = getDefaultState(); // ne jamais garder les données d'un utilisateur déconnecté en mémoire
+  if (typeof undoReset==='function') undoReset(); // pas d'annulation vers les données d'un autre compte
 }
 
 async function doSignOut() {
@@ -88,6 +89,7 @@ async function onAuthReady(user) {
   updateCategChips();
   buildYearSelect();
   renderAllInner();
+  undoReset(); // point de départ de Ctrl+Z (js/historique.js)
   if (state.budget.length===0 && state.actifs.length===0) {
     notify('Compte vierge — importez votre fichier JSON de sauvegarde pour récupérer vos données');
   }

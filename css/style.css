@@ -680,3 +680,13 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .coh-grid{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:18px;align-items:start}
 .coh-somme{background:var(--bg4);border-radius:8px;padding:10px 14px}
 @media(max-width:900px){.coh-grid{grid-template-columns:1fr}}
+
+/* ── Annuler (js/historique.js) ── */
+.undo-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:8px 10px 8px 16px;border-radius:var(--radius);font-size:13px;z-index:299;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.undo-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo-toast kbd{font-family:var(--font-mono);font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px}
+.btn-sm{padding:5px 10px}
+.versions-liste{max-height:360px;overflow:auto}
+.versions-table{width:100%;border-collapse:collapse;font-size:13px}
+.versions-table td{padding:6px 4px;border-bottom:1px solid var(--border)}
+.versions-table td.num{text-align:right}

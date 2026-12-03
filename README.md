@@ -72,6 +72,30 @@ create policy "Modification de ses propres données"
   with check (auth.uid() = user_id);
 ```
 
+Historique des versions (recommandé) : chaque sauvegarde conserve la version précédente pendant 30 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
+
+```sql
+create table if not exists public.budget_data_versions (
+  user_id uuid references auth.users(id) on delete cascade,
+  data jsonb,
+  saved_at timestamptz not null default now()
+);
+create index if not exists budget_data_versions_user on public.budget_data_versions(user_id, saved_at desc);
+alter table public.budget_data_versions enable row level security;
+create policy "Lecture de ses propres versions"
+  on public.budget_data_versions for select using (auth.uid() = user_id);
+
+create or replace function public.keep_budget_version() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into budget_data_versions(user_id, data) values (old.user_id, old.data);
+  delete from budget_data_versions where user_id = old.user_id and saved_at < now() - interval '30 days';
+  return new;
+end $$;
+create trigger trg_keep_budget_version before update on public.budget_data
+  for each row execute function public.keep_budget_version();
+```
+
 Chaque utilisateur n'a ainsi accès qu'à sa propre ligne. Si vous aviez déjà créé la table, vérifiez que ces règles (RLS) sont bien actives.
 
 ### 2. Configurer l'application
@@ -142,6 +166,8 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 ## Données et confidentialité
 
 - Les données sont enregistrées dans votre projet Supabase, sous votre compte.
+- **Annuler / rétablir** : Ctrl+Z et Ctrl+Maj+Z (hors champ de saisie), ou le bouton « Annuler » qui apparaît après chaque modification. Les 20 dernières modifications de la session sont annulables.
+- **Versions en ligne** : voir la table `budget_data_versions` ci-dessus.
 - **Export / import JSON** (Paramètres) : pensez à sauvegarder régulièrement.
   - Le fichier exporté est une enveloppe `{app, schemaVersion, exportedAt, counts, checksum, data}` ; `checksum` est l'empreinte SHA-256 de `data` (JSON canonique, clés triées). Une empreinte absente ou différente (fichier modifié à la main) est signalée dans la confirmation, sans bloquer l'import : la validation de la forme des données reste, elle, obligatoire.
   - La clé Alpha Vantage n'est jamais écrite dans l'export ; à l'import, la clé locale est conservée.

@@ -41,7 +41,10 @@ function renderAll() {
   // La sauvegarde cloud ne doit jamais dépendre du rendu : une erreur d'affichage ne doit pas faire perdre
   // les opérations qui viennent d'être générées ou saisies.
   try { renderAllInner(); }
-  finally { scheduleCloudSave(); } // sauvegarde automatique (debounced) vers Supabase après chaque modification
+  finally {
+    try { undoEnregistrer(); } catch (e) { console.error(e); } // pile d'annulation (js/historique.js)
+    scheduleCloudSave(); // sauvegarde automatique (debounced) vers Supabase après chaque modification
+  }
 }
 
 // Ce que la dernière synchronisation a ajouté : sert à prévenir l'utilisateur (voir notifySyncReport).

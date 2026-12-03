@@ -1090,6 +1090,11 @@
               </div>
             </div>
             <div class="set-row set-row-static">
+              <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
+              <span class="set-row-main"><span class="set-row-title">Versions en ligne</span><span class="set-row-sub">Chaque sauvegarde garde la version précédente pendant 30 jours. Restaurer en télécharge d'abord une copie de l'état actuel. Pour la dernière modification, Ctrl+Z suffit.</span></span>
+              <button class="btn" onclick="openVersions()">Voir les versions</button>
+            </div>
+            <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Relevé bancaire CSV</span><span class="set-row-sub">Aperçu obligatoire, doublons détectés, règles de catégorisation. Le fichier est lu dans le navigateur.</span></span>
               <button class="btn" onclick="openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un CSV</button>
@@ -1160,6 +1165,16 @@
       <button class="btn" onclick="closeModal('modalPlanGroupe')">Annuler</button>
       <button class="btn btn-gold" onclick="savePlanGroupe()">Enregistrer</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal Versions en ligne (js/historique.js) -->
+<div class="modal-overlay" id="modalVersions">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">Versions enregistrées en ligne</div>
+    <p class="form-hint" style="margin-bottom:12px">Une version par sauvegarde, conservée 30 jours. La plus récente est en haut.</p>
+    <div id="versionsListe" class="versions-liste"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modalVersions')">Fermer</button></div>
   </div>
 </div>
 
@@ -1888,6 +1903,7 @@
 </div>
 
 <div class="notif" id="notif"></div>
+<div class="undo-toast" id="undoToast" role="status"><span>Modification enregistrée</span><button type="button" class="btn btn-sm" onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
@@ -1923,6 +1939,7 @@
 <script src="js/immobilier.js?v=20261129h"></script>
 <script src="js/sidebar-accounts.js?v=20261129h"></script>
 <script src="js/render.js?v=20261129h"></script>
+<script src="js/historique.js?v=20261129h"></script>
 <script src="js/import-export.js?v=20261129h"></script>
 <script src="js/import-csv.js?v=20261129h"></script>
 <script src="js/patrimoine-detail.js?v=20261129h"></script>
