@@ -72,7 +72,7 @@ create policy "Modification de ses propres données"
   with check (auth.uid() = user_id);
 ```
 
-Historique des versions (recommandé) : chaque sauvegarde conserve la version précédente pendant 30 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
+Historique des versions (recommandé) : au plus une version par quart d'heure, conservée 30 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
 
 ```sql
 create table if not exists public.budget_data_versions (
@@ -88,10 +88,15 @@ create policy "Lecture de ses propres versions"
 create or replace function public.keep_budget_version() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into budget_data_versions(user_id, data) values (old.user_id, old.data);
+  -- au plus une version par quart d'heure (la sauvegarde automatique part 1,2 s après chaque modification)
+  if not exists (select 1 from budget_data_versions
+                 where user_id = old.user_id and saved_at > now() - interval '15 minutes') then
+    insert into budget_data_versions(user_id, data) values (old.user_id, old.data);
+  end if;
   delete from budget_data_versions where user_id = old.user_id and saved_at < now() - interval '30 days';
   return new;
 end $$;
+drop trigger if exists trg_keep_budget_version on public.budget_data;
 create trigger trg_keep_budget_version before update on public.budget_data
   for each row execute function public.keep_budget_version();
 ```
