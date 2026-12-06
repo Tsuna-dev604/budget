@@ -554,6 +554,7 @@ function renderPeaComptesList() {
     const terAnnuelTotal = rows.reduce((s,r)=>s+r.terAnnuel,0);
     const gardeCumul = rows.reduce((s,r)=>s+r.gardeCumul,0), gardeAnnuel = rows.reduce((s,r)=>s+r.gardeAnnuel,0);
     const cinqAns = c.type!=='CTO' ? peaCinqAns(c) : null;
+    const especes = peaEspeces(c.id);
     const tri = triCompte(c.id);
     const mono = 'font-family:var(--font-mono)';
     const body = rows.length ? rows.map(r=>{
@@ -594,9 +595,12 @@ function renderPeaComptesList() {
           <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
         </div>
       </div>
-      <div class="immo-metrics m6">
+      <div class="immo-metrics m7">
         <div class="immo-metric"><div class="immo-metric-label">Investi</div><div class="immo-metric-val" style="color:var(--gold)">${fmt(investi)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Valeur</div><div class="immo-metric-val" style="color:var(--blue)">${fmt(valeur)}</div></div>
+        <div class="immo-metric" title="Argent présent sur le compte-titres et non investi : virements entrants, ventes et dividendes non rapatriés, moins les achats payés avec. Compté dans le patrimoine. Pour l'augmenter : virement vers « ${esc(c.nom)} (espèces) ».">
+          <div class="immo-metric-label">Espèces</div><div class="immo-metric-val">${fmt(especes)}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">total ${fmt(valeur+especes,0)} · <a href="#" onclick="event.preventDefault();openTransfert(null,{dst:'p:${c.id}'})">+ verser</a></div></div>
         <div class="immo-metric"><div class="immo-metric-label">+/−</div><div class="immo-metric-val" style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Perf.</div><div class="immo-metric-val" style="color:${pvPct>=0?'var(--green)':'var(--red)'}">${pvPct>=0?'+':''}${fmtPct(pvPct,1)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label" title="Taux de rendement interne : tient compte des dates des achats, ventes et dividendes">TRI /an</div><div class="immo-metric-val" style="color:${tri===null?'var(--text3)':tri>=0?'var(--green)':'var(--red)'}">${tri===null?'—':(tri>=0?'+':'')+fmtPct(tri*100,1)}</div></div>
@@ -606,7 +610,6 @@ function renderPeaComptesList() {
       ${cinqAns?`<div class="form-hint" style="margin:-4px 0 10px">${ic('calendar')} ${cinqAns.atteint
         ? `PEA de plus de 5 ans (depuis le ${fmtDateFr(cinqAns.dateCinqAns)}) : les gains retirés ne supportent que les prélèvements sociaux (18,6 %).`
         : `Cap des 5 ans le <strong>${fmtDateFr(cinqAns.dateCinqAns)}</strong> (${cinqAns.resteTexte}) : avant, un retrait clôture le plan et les gains sont taxés à 31,4 %.`}${cinqAns.estimee?` <a href="#" onclick="event.preventDefault();openEditPeaCompte('${c.id}')">Date estimée d'après le premier achat : renseigner la date d'ouverture</a>`:''}</div>`:''}
-      ${peaEspeces(c.id)>0.5?`<div class="form-hint" style="margin:-4px 0 10px">${ic('banknote')} Espèces estimées sur le compte : <strong>${fmt(peaEspeces(c.id))}</strong> (ventes et dividendes non réinvestis ni rapatriés) — comptées dans le patrimoine.</div>`:''}
       ${c.plafond?`<div style="margin-bottom:10px">
         <div class="fire-label"><span>Versements (plafond)</span><span>${fmt(versements,0)} / ${fmt(c.plafond,0)}</span></div>
         <div class="fire-bar-wrap"><div class="fire-bar" style="width:${plafondPct}%"></div></div>
