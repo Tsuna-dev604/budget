@@ -15,6 +15,8 @@ const SECTION_TITLES = {
 };
 
 function showSection(id, tab) {
+  // Page masquée dans Paramètres › Bandeau latéral : inaccessible (liens internes compris).
+  if (id!=='parametres' && navHiddenIds().includes(id)) { notify('Cette page est masquée (Paramètres › Bandeau latéral)', true); return; }
   if (typeof layoutEditingSection!=='undefined' && layoutEditingSection && layoutEditingSection!==id) toggleLayoutEdit(layoutEditingSection, false);
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active'));
@@ -140,7 +142,10 @@ document.addEventListener('keydown', e=>{
 // ═══════════════════════════════════════
 const navHiddenIds = () => (state.settings && Array.isArray(state.settings.navHidden)) ? state.settings.navHidden : [];
 
-function renderNavAdmin() {
+// Masque les entrées choisies et quitte une page masquée. Appelé à chaque rendu (js/render.js), quelle que soit
+// la page affichée : avant, seule la page Paramètres l'appliquait, si bien qu'au rechargement les pages masquées
+// réapparaissaient dans le bandeau.
+function applyNavVisibility() {
   const items = [...document.querySelectorAll('#sidebarNav .nav-item[data-section]')];
   const hidden = new Set(navHiddenIds());
   items.forEach(el=>{ el.style.display = hidden.has(el.dataset.section) ? 'none' : ''; });
@@ -158,7 +163,11 @@ function renderNavAdmin() {
     const mt = document.getElementById('mobileTitle');
     if (mt) mt.textContent = SECTION_TITLES[targetId] || '';
   }
+  return {items, hidden};
+}
 
+function renderNavAdmin() {
+  const {items, hidden} = applyNavVisibility();
   const list = document.getElementById('navAdminList');
   if (!list) return;
   list.innerHTML = items.map(el=>{

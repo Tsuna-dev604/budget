@@ -42,6 +42,7 @@ function renderAllInner() {
   recordPatrimoineSnapshot();
   // Communs à toutes les pages : listes de comptes des fenêtres de saisie, bandeau latéral, badges.
   [populateCompteSelects, renderRecurrentsWidgets, renderSalaireBadge, renderSidebarAccounts].forEach(rendreBloc);
+  rendreBloc(applyNavVisibility); // pages masquées : bandeau et page active, avant de dessiner celle-ci (js/nav.js)
   sectionsAJour.clear();
   renderSection(sectionActive());
   planifierMajTaux();            // taux BCE du jour, en arrière-plan
