@@ -581,12 +581,13 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .set-row-move{opacity:1}
   .page-actions{width:100%}
   .layout-editing .layout-resize{display:none}
-  .immo-metrics,.immo-metrics.m6{grid-template-columns:repeat(2,1fr)}
+  .immo-metrics,.immo-metrics.m6,.immo-metrics.m7{grid-template-columns:repeat(2,1fr)}
   main{padding:16px}
 }
 
 /* ── Performance, rééquilibrage, plafonds, solde prévu, sélection groupée ── */
 .immo-metrics.m6{grid-template-columns:repeat(6,1fr)}
+.immo-metrics.m7{grid-template-columns:repeat(7,1fr)}
 .perf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .perf-kpis .mini-stat-val{font-size:20px}
 .mini-stat-sub{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4}
