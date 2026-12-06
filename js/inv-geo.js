@@ -370,7 +370,7 @@ function geoDessinerCarte(expo) {
           hoverBorderColor:cssVar('--text','#fff'), hoverBorderWidth:1.2}]},
       options:{responsive:true, maintainAspectRatio:false, showOutline:false, showGraticule:false,
         plugins:{legend:{display:false}, tooltip:{filter:ctx=>ctx.raw && ctx.raw.value>0, callbacks:{
-          title:items=>items[0]?.label||'',
+          title:items=>{ const f = geoFeatures[items[0]?.dataIndex]; if (!f) return ''; const iso = NUM_ISO[f.id]; return iso ? geoNomPays(iso) : (f.properties?.name||''); },
           label:ctx=>{ const iso = NUM_ISO[ctx.raw.feature.id]; const p = parIso[iso]; return p ? ` ${fmtPct(p.pct,1)} · ${fmt(p.eur,0)}` : ''; },
           afterLabel:ctx=>{ const p = parIso[NUM_ISO[ctx.raw.feature.id]]; return p ? p.lignes.slice(0,4).map(l=>`  ${l.nom} : ${fmt(l.eur,0)}`).join('\n') : ''; },
         }}},
