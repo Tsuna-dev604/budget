@@ -3,7 +3,7 @@
 //
 //  TRI (taux de rendement interne, « money-weighted ») : taux annuel r tel que la somme actualisée des flux
 //  soit nulle. Flux, vus de l'investisseur : achat = −montant investi (frais inclus), vente = +produit net,
-//  dividende = +montant, valeur actuelle = +valeur au jour du calcul. Il dit ce qu'a rapporté VOTRE argent,
+//  dividende = +montant, droits de garde estimés = −montant, valeur actuelle = +valeur au jour du calcul. Il dit ce qu'a rapporté VOTRE argent,
 //  compte tenu du moment où il a été placé.
 //
 //  TWR (rendement pondéré par le temps) : performance des placements indépendamment du calendrier des apports,
@@ -23,6 +23,9 @@ function perfFlux(titres) {
     peaAchats(t).forEach(a=>{ if (a.date) flux.push({date:a.date, montant:-peaAchatCout(t, a).investi}); });
     peaVentes(t).forEach(v=>{ if (v.date) flux.push({date:v.date, montant:peaVenteProduit(t, v)}); });
     peaDividendes(t).forEach(d=>{ if (d.date) flux.push({date:d.date, montant:d.montant||0}); });
+    // Droits de garde (estimés) : sortie d'argent au 31 décembre de chaque année, prorata de l'année en cours.
+    const compte = (state.peaComptes||[]).find(c=>c.id===t.compteId);
+    peaFraisCourus(t, compte?.gardePct).flux.forEach(f=>flux.push({date:f.date, montant:-f.montant, garde:true}));
   });
   const valeur = titres.reduce((s,t)=>s+peaValeurEur(t), 0);
   if (valeur>0) flux.push({date:today(), montant:valeur});
@@ -80,10 +83,11 @@ function calcTWR() {
 
 function perfSynthese(titres) {
   const flux = perfFlux(titres);
-  const verse = -flux.filter(f=>f.montant<0).reduce((s,f)=>s+f.montant, 0);
+  const verse = -flux.filter(f=>f.montant<0 && !f.garde).reduce((s,f)=>s+f.montant, 0); // achats, frais inclus
+  const garde = -flux.filter(f=>f.garde).reduce((s,f)=>s+f.montant, 0);
   const recu = flux.filter(f=>f.montant>0).reduce((s,f)=>s+f.montant, 0); // ventes, dividendes, valeur actuelle
   const valeur = titres.reduce((s,t)=>s+peaValeurEur(t), 0);
-  return {flux, verse, gain: recu - verse, valeur, tri: xirr(flux), debut: flux[0]?.date || null};
+  return {flux, verse, garde, gain: recu - verse - garde, valeur, tri: xirr(flux), debut: flux[0]?.date || null};
 }
 const pctSigne = (v, d=1) => v===null || v===undefined ? '—' : (v>=0?'+':'') + fmtPct(v*100, d);
 const couleurSigne = v => v===null || v===undefined ? 'var(--text3)' : (v>=0?'var(--green)':'var(--red)');

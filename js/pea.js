@@ -50,6 +50,40 @@ function peaCalc(t, jusqua, ignorerVenteId) {
   if (qty < 1e-9) { qty = 0; base = 0; baseBrute = 0; }
   return {qty, base, baseBrute, realise, parVente};
 }
+// Frais annuels proportionnels (droits de garde, TER) courus depuis l'achat : taux × prix de revient brut des
+// titres détenus, jour après jour (les cours passés ne sont pas connus : estimation, signalée comme telle).
+// Retourne {total, flux:[{date, montant}]} : un montant au 31 décembre de chaque année (date usuelle de
+// prélèvement des droits de garde) et le prorata de l'année en cours, daté d'aujourd'hui.
+function peaFraisCourus(t, pctAnnuel, jusqua) {
+  const taux = (pctAnnuel||0)/100, fin = jusqua || today();
+  if (!(taux>0)) return {total:0, flux:[]};
+  const ev = [];
+  peaAchats(t).forEach(a=>{ if (a.date) ev.push({date:a.date, k:0, q:a.quantite||0, brut:peaAchatCout(t, a).brut}); });
+  peaVentes(t).forEach(v=>{ if (v.date) ev.push({date:v.date, k:1, q:v.quantite||0}); });
+  ev.sort((a,b)=>a.date.localeCompare(b.date) || a.k-b.k);
+  const jours = (a, b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
+  const flux = [];
+  let qty = 0, base = 0, cur = null, acc = 0;
+  const avancer = jusque => {           // accumule de cur (inclus) à jusque (exclu), en coupant à chaque 1er janvier
+    while (cur && cur < jusque) {
+      const an = +cur.slice(0,4), borne = `${an+1}-01-01`;
+      const stop = borne < jusque ? borne : jusque;
+      acc += base*taux*jours(cur, stop)/365.25;
+      if (stop===borne) { if (acc>0.005) flux.push({date:`${an}-12-31`, montant:acc}); acc = 0; }
+      cur = stop;
+    }
+  };
+  for (const e of ev) {
+    if (e.date > fin) break;
+    avancer(e.date);
+    if (!cur) cur = e.date;
+    if (e.k===0) { qty += e.q; base += e.brut; }
+    else if (qty>0) { const part = Math.min(e.q, qty)/qty; base -= base*part; qty -= Math.min(e.q, qty); }
+  }
+  avancer(fin);
+  if (acc>0.005) flux.push({date:fin, montant:acc});
+  return {total:flux.reduce((s,f)=>s+f.montant, 0), flux};
+}
 function peaCoursActuel(t) {
   if (t.cours!==null && t.cours!==undefined) return t.cours;
   if (!Array.isArray(t.achats)) return t.prix||0;
@@ -91,12 +125,20 @@ function migratePeaPositions() {
 }
 
 // ── Ancienneté & fiscalité PEA ──
-function peaAncienneteAns(compteId) {
+// Début de l'horloge fiscale d'un PEA : la loi compte depuis le premier versement. Sans date d'ouverture
+// renseignée sur le compte, on prend le premier achat (estimation, signalée dans l'interface).
+function peaDebutFiscal(compte) {
+  if (!compte) return null;
+  if (compte.dateOuverture) return {date:compte.dateOuverture, estimee:false};
   const dates = [];
-  state.peaTitres.filter(t=>t.compteId===compteId).forEach(t=>peaAchats(t).forEach(a=>{ if (a.date) dates.push(a.date); }));
-  if (!dates.length) return 0;
-  const firstDate = dates.reduce((min,d)=>d<min?d:min, dates[0]);
-  return (new Date() - new Date(firstDate)) / (1000*60*60*24*365.25);
+  state.peaTitres.filter(t=>t.compteId===compte.id).forEach(t=>peaAchats(t).forEach(a=>{ if (a.date) dates.push(a.date); }));
+  if (!dates.length) return null;
+  return {date:dates.reduce((min,d)=>d<min?d:min, dates[0]), estimee:true};
+}
+function peaAncienneteAns(compteId) {
+  const debut = peaDebutFiscal(state.peaComptes.find(c=>c.id===compteId));
+  if (!debut) return 0;
+  return (new Date() - new Date(debut.date+'T00:00:00')) / (1000*60*60*24*365.25);
 }
 function getCompteFiscalInfo(compte) {
   // Taux 2026 (voir FISCALITE, js/utils.js) : PFU 31,4 % ; PEA > 5 ans : prélèvements sociaux seuls (18,6 %).
@@ -112,6 +154,7 @@ function getCompteFiscalInfo(compte) {
 function togglePcPlafondField() {
   const type = document.getElementById('pcType').value;
   document.getElementById('pcPlafondWrap').style.display = type==='CTO'?'none':'block';
+  document.getElementById('pcOuvertureWrap').style.display = type==='CTO'?'none':'block';
   document.getElementById('pcPlafond').value = type==='PEA-PME'?225000:150000;
 }
 
@@ -172,6 +215,7 @@ function openAddPeaCompte() {
   document.getElementById('pcPlafond').value = '150000';
   document.getElementById('pcCourtagePct').value = '0.5';
   document.getElementById('pcGardePct').value = '0';
+  document.getElementById('pcDateOuverture').value = '';
   document.getElementById('pcDeleteBtn').style.display = 'none';
   togglePcPlafondField();
   openModal('modalPeaCompte');
@@ -187,6 +231,7 @@ function openEditPeaCompte(id) {
   document.getElementById('pcPlafond').value = c.plafond||150000;
   document.getElementById('pcCourtagePct').value = c.courtagePct!==undefined?c.courtagePct:0.5;
   document.getElementById('pcGardePct').value = c.gardePct!==undefined?c.gardePct:0;
+  document.getElementById('pcDateOuverture').value = c.dateOuverture||'';
   document.getElementById('pcDeleteBtn').style.display = 'inline-block';
   togglePcPlafondField();
   document.getElementById('pcPlafond').value = c.plafond||150000;
@@ -200,12 +245,16 @@ function savePeaCompte() {
   const plafond = type==='CTO' ? 0 : (parseFloat(document.getElementById('pcPlafond').value)||150000);
   const courtagePct = parseFloat(document.getElementById('pcCourtagePct').value)||0;
   const gardePct = parseFloat(document.getElementById('pcGardePct').value)||0;
+  const dateOuverture = type==='CTO' ? '' : document.getElementById('pcDateOuverture').value;
   if (!nom){notify('Nom du compte requis',true);return;}
+  if (dateOuverture && dateOuverture > today()){notify('La date d\'ouverture ne peut pas être dans le futur',true);return;}
   if (editId) {
     const c = state.peaComptes.find(x=>x.id===editId);
-    if (c) Object.assign(c,{type,nom,banque,plafond,courtagePct,gardePct});
+    if (c) { Object.assign(c,{type,nom,banque,plafond,courtagePct,gardePct}); if (dateOuverture) c.dateOuverture = dateOuverture; else delete c.dateOuverture; }
   } else {
-    state.peaComptes.push({id:uid(),type,nom,banque,plafond,courtagePct,gardePct});
+    const c = {id:uid(),type,nom,banque,plafond,courtagePct,gardePct};
+    if (dateOuverture) c.dateOuverture = dateOuverture;
+    state.peaComptes.push(c);
   }
   closeModal('modalPeaCompte');
   notify(editId?'Compte modifié':'Compte ajouté');
@@ -430,10 +479,12 @@ function peaPositionRow(t) {
   const dividendes = peaDividendes(t).reduce((s,d)=>s+(d.montant||0),0);
   const fiscal = getCompteFiscalInfo(compte);
   const impotEstime = Math.max(0,pv)*fiscal.rate;
+  const garde = peaFraisCourus(t, compte?.gardePct), terCumul = peaFraisCourus(t, t.ter).total;
   return {t, compte, achats, quantite, montantBrut, fxFrais, ttfFrais, fraisCourtage, fraisVentes, totalFrais, investi, totalAchete,
     realise: calc.realise, parVente: calc.parVente, dividendes, solde: quantite===0 && peaVentes(t).length>0,
     pruBrut: quantite>0?montantBrut/quantite:0, pruNet: quantite>0?investi/quantite:0,
-    coursActuel, coursEur, tauxManquant: peaTauxManquant(t), valeur, terAnnuel:valeur*((t.ter||0)/100), pv, pvPct, fiscal, impotEstime,
+    coursActuel, coursEur, tauxManquant: peaTauxManquant(t), valeur, terAnnuel:valeur*((t.ter||0)/100), terCumul,
+    gardeCumul:garde.total, gardeFlux:garde.flux, gardeAnnuel:valeur*((compte?.gardePct||0)/100), pv, pvPct, fiscal, impotEstime,
     pvNetteFiscale: pv - (pv>0?impotEstime:0)};
 }
 
@@ -501,6 +552,8 @@ function renderPeaComptesList() {
     const versements = c.plafond>0 ? peaVersements(c.id) : 0;
     const plafondPct = c.plafond>0?Math.min(100,versements/c.plafond*100):0;
     const terAnnuelTotal = rows.reduce((s,r)=>s+r.terAnnuel,0);
+    const gardeCumul = rows.reduce((s,r)=>s+r.gardeCumul,0), gardeAnnuel = rows.reduce((s,r)=>s+r.gardeAnnuel,0);
+    const cinqAns = c.type!=='CTO' ? peaCinqAns(c) : null;
     const tri = triCompte(c.id);
     const mono = 'font-family:var(--font-mono)';
     const body = rows.length ? rows.map(r=>{
@@ -512,7 +565,7 @@ function renderPeaComptesList() {
         <td style="${mono}">${fmtQte(r.quantite)}</td>
         <td style="${mono}">${fmt(r.pruBrut)}</td>
         <td style="${mono};color:var(--gold)" title="Courtage ${fmt(r.fraisCourtage)} + Change ${fmt(r.fxFrais)} + TTF ${fmt(r.ttfFrais)}">${fmt(r.pruNet)}</td>
-        <td style="${mono};color:var(--red)">${fmt(r.totalFrais)}</td>
+        <td style="${mono};color:var(--red)" title="Courtage ${fmt(r.fraisCourtage)} · Change ${fmt(r.fxFrais)} · TTF ${fmt(r.ttfFrais)} · Frais de vente ${fmt(r.fraisVentes)}${r.gardeCumul>0?` · Droits de garde (estimés) ${fmt(r.gardeCumul)}`:''}${r.terCumul>0?`\nFrais de l'ETF (TER) ≈ ${fmt(r.terCumul)} depuis l'achat : déjà déduits du cours, non comptés ici`:''}">${fmt(r.totalFrais + r.gardeCumul)}</td>
         <td class="gold">${fmt(r.investi)}</td>
         <td style="${mono}" title="${r.t.devise!=='EUR'?'≈ '+fmt(r.coursEur)+' au taux du jour':''}">${fmtDevise(r.coursActuel, r.t.devise)}${r.tauxManquant?` <span class="badge badge-red" title="Taux ${esc(r.t.devise)} inconnu : valeur non convertie">taux ?</span>`:''}</td>
         <td class="blue">${fmt(r.valeur)}</td>
@@ -547,8 +600,12 @@ function renderPeaComptesList() {
         <div class="immo-metric"><div class="immo-metric-label">+/−</div><div class="immo-metric-val" style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Perf.</div><div class="immo-metric-val" style="color:${pvPct>=0?'var(--green)':'var(--red)'}">${pvPct>=0?'+':''}${fmtPct(pvPct,1)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label" title="Taux de rendement interne : tient compte des dates des achats, ventes et dividendes">TRI /an</div><div class="immo-metric-val" style="color:${tri===null?'var(--text3)':tri>=0?'var(--green)':'var(--red)'}">${tri===null?'—':(tri>=0?'+':'')+fmtPct(tri*100,1)}</div></div>
-        <div class="immo-metric"><div class="immo-metric-label">TER annuel est.</div><div class="immo-metric-val" style="color:var(--red)">−${fmt(terAnnuelTotal)}</div></div>
+        <div class="immo-metric" title="Frais de gestion des ETF (TER) : prélevés chaque jour par le fonds sur sa valeur, ils sont déjà inclus dans le cours et donc dans le +/− affiché. Ce n'est pas une perte à ajouter."><div class="immo-metric-label">Frais ETF (TER)</div><div class="immo-metric-val" style="color:var(--text2)">${terAnnuelTotal>0?'≈ '+fmt(terAnnuelTotal,0)+'/an':'—'}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${terAnnuelTotal>0?'déjà inclus dans le cours':'aucun ETF avec TER'}</div></div>
       </div>
+      ${gardeAnnuel>0||gardeCumul>0?`<div class="form-hint" style="margin:-4px 0 6px">${ic('coins')} Droits de garde (${fmtPct(c.gardePct||0)}/an) : ≈ <strong>${fmt(gardeAnnuel,0)}/an</strong> au niveau actuel, ≈ ${fmt(gardeCumul)} depuis le premier achat (estimés sur le prix de revient ; comptés dans la colonne « Frais totaux » et le TRI).</div>`:''}
+      ${cinqAns?`<div class="form-hint" style="margin:-4px 0 10px">${ic('calendar')} ${cinqAns.atteint
+        ? `PEA de plus de 5 ans (depuis le ${fmtDateFr(cinqAns.dateCinqAns)}) : les gains retirés ne supportent que les prélèvements sociaux (18,6 %).`
+        : `Cap des 5 ans le <strong>${fmtDateFr(cinqAns.dateCinqAns)}</strong> (${cinqAns.resteTexte}) : avant, un retrait clôture le plan et les gains sont taxés à 31,4 %.`}${cinqAns.estimee?` <a href="#" onclick="event.preventDefault();openEditPeaCompte('${c.id}')">Date estimée d'après le premier achat : renseigner la date d'ouverture</a>`:''}</div>`:''}
       ${peaEspeces(c.id)>0.5?`<div class="form-hint" style="margin:-4px 0 10px">${ic('banknote')} Espèces estimées sur le compte : <strong>${fmt(peaEspeces(c.id))}</strong> (ventes et dividendes non réinvestis ni rapatriés) — comptées dans le patrimoine.</div>`:''}
       ${c.plafond?`<div style="margin-bottom:10px">
         <div class="fire-label"><span>Versements (plafond)</span><span>${fmt(versements,0)} / ${fmt(c.plafond,0)}</span></div>
@@ -594,10 +651,11 @@ function renderPeaPortefeuille() {
   }
   // Performance totale = (latente + réalisée + dividendes) / tout ce qui a été investi (achats, frais inclus).
   const perfEl = document.getElementById('pkpi-perf');
-  const gainTotal = pvTotal + totalRealise + totalDiv;
+  const totalGarde = toutes.reduce((s,r)=>s+r.gardeCumul,0);
+  const gainTotal = pvTotal + totalRealise + totalDiv - totalGarde;
   const perfPct = totalAchete>0 ? gainTotal/totalAchete*100 : 0;
   perfEl.textContent = (perfPct>=0?'+':'')+fmtPct(perfPct,1);
-  perfEl.title = `Gain total : ${signe(gainTotal)} sur ${fmt(totalAchete)} investis depuis le début`;
+  perfEl.title = `Gain total : ${signe(gainTotal)} sur ${fmt(totalAchete)} investis depuis le début${totalGarde>0?` (droits de garde estimés déduits : ${fmt(totalGarde)})`:''}`;
   colorer(perfEl, perfPct);
 
   // Un instantané par jour de la valeur totale du portefeuille — base de l'historique.
@@ -638,12 +696,16 @@ function renderPeaPortefeuille() {
   renderPeaEvolution();
   renderPeaMouvements(toutes);
   renderPerformance();     // js/performance.js
+  renderInvFrais();        // js/inv-frais.js
+  renderInvGeo();          // js/inv-geo.js
   renderReequilibrage();
 }
 
 // ── Sous-onglets de la page Investissements ──
 function showInvTab(id, el) {
   showSubTab('simu_pea', id, el);
+  // Un graphique Chart.js créé dans un onglet masqué reste vide : on le redessine une fois l'onglet visible.
+  if (id==='inv-frais') renderInvFrais();
 }
 
 // ── Assurance-vie, PEL, crypto & autres investissements non cotés ──

@@ -135,10 +135,14 @@ function validateStateShape(data) {
       });
     });
   });
+  (data.peaComptes||[]).forEach((c, i)=>{
+    if (c && c.dateOuverture!==undefined && !(typeof c.dateOuverture==='string' && /^\d{4}-\d{2}-\d{2}$/.test(c.dateOuverture))) errors.push(`peaComptes[${i}] : « dateOuverture » invalide.`);
+  });
   // Devises : taux figés (€ pour 1 unité) et cibles d'allocation, facultatifs mais numériques s'ils sont présents.
   (data.peaTitres||[]).forEach((t, i)=>{
     if (errors.length>=8 || !t) return;
     if (t.cible!==undefined && !(num(t.cible) && t.cible>=0 && t.cible<=100)) errors.push(`peaTitres[${i}] : « cible » invalide.`);
+    if (t.geoChoix!==undefined && !(typeof t.geoChoix==='string' && /^(idx:[a-z_]+|pays:[A-Z]{2})?$/.test(t.geoChoix))) errors.push(`peaTitres[${i}] : « geoChoix » invalide.`);
     ['achats','ventes'].forEach(champ=>(Array.isArray(t[champ])?t[champ]:[]).forEach((a, j)=>{
       if (a && a.change!==undefined && !(num(a.change) && a.change>0) && errors.length<8) errors.push(`peaTitres[${i}].${champ}[${j}] : taux de change invalide.`);
     }));

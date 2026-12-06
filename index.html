@@ -35,7 +35,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261203c">
+<link rel="stylesheet" href="css/style.css?v=20261206a">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -793,7 +793,7 @@
         <div class="card card-sm" data-block="pv"><div class="card-title">Plus-value latente</div><div class="card-value" id="pkpi-pv">0 €</div><div class="card-sub" id="pkpi-perf-sub">Brute de fiscalité</div></div>
         <div class="card card-sm" data-block="realise"><div class="card-title">Plus-value réalisée</div><div class="card-value" id="pkpi-realise">0 €</div><div class="card-sub">Ventes, frais déduits</div></div>
         <div class="card card-sm" data-block="dividendes"><div class="card-title">Dividendes perçus</div><div class="card-value green" id="pkpi-dividendes">0 €</div><div class="card-sub" id="pkpi-dividendes-sub">—</div></div>
-        <div class="card card-sm" data-block="perf"><div class="card-title">Performance totale</div><div class="card-value" id="pkpi-perf">0 %</div><div class="card-sub">Latente + réalisée + dividendes</div></div>
+        <div class="card card-sm" data-block="perf"><div class="card-title">Performance totale</div><div class="card-value" id="pkpi-perf">0 %</div><div class="card-sub">Latente + réalisée + dividendes, frais déduits</div></div>
       </div>
 
       <div class="page-blocks" data-layout="simu_pea.top" data-layout-label="Vue d'ensemble">
@@ -818,10 +818,15 @@
           <div class="card-header"><span class="card-title">Répartition par ligne — détail</span></div>
           <div id="peaTitresBreakdown" style="font-size:12px"></div>
         </div>
+        <div class="card page-block" data-block="geo" data-span="12" data-label="Exposition géographique">
+          <div class="card-header"><span class="card-title">Exposition géographique</span><span class="card-sub" style="margin:0">Répartie automatiquement d'après l'indice de chaque ETF et la cotation de chaque action</span></div>
+          <div id="invGeoContent"></div>
+        </div>
       </div>
 
       <div class="sub-tabs" style="margin-top:20px">
         <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
+        <div class="sub-tab" onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</div>
         <div class="sub-tab" onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
         <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
         <div class="sub-tab" onclick="showInvTab('inv-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie &amp; autres</div>
@@ -834,6 +839,23 @@
         <div id="peaComptesList">
           <div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono)">Aucun compte. Cliquez sur "+ Ajouter un compte" pour commencer.</div>
         </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="sub-section" id="inv-frais">
+        <div class="page-blocks" data-layout="simu_pea.frais" data-layout-label="Frais &amp; gain net">
+        <div class="card page-block" data-block="cascade" data-span="12" data-label="Du gain brut au net en poche">
+          <div class="card-header"><span class="card-title">Du gain brut au net en poche</span><span class="card-sub" style="margin:0">Chaque frais payé, puis l'impôt si vous vendiez tout aujourd'hui</span></div>
+          <div id="invCascadeContent"></div>
+        </div>
+        <div class="card page-block" data-block="seuils" data-span="12" data-label="Frais et seuil de rentabilité par ligne">
+          <div class="card-header"><span class="card-title">Frais et seuil de rentabilité par ligne</span></div>
+          <div id="invSeuilsContent"></div>
+        </div>
+        <div class="card page-block" data-block="pea5ans" data-span="12" data-label="PEA : cap des 5 ans">
+          <div class="card-header"><span class="card-title">PEA : cap des 5 ans</span></div>
+          <div id="invPeaContent"></div>
         </div>
         </div>
       </div>
@@ -1816,6 +1838,8 @@
       <div class="form-group"><label for="pcCourtagePct">Frais de courtage (%)</label><input type="number" id="pcCourtagePct" step="0.01" value="0.5" placeholder="ex: 0.5"></div>
       <div class="form-group"><label for="pcGardePct">Droits de garde (%/an)</label><input type="number" id="pcGardePct" step="0.01" value="0" placeholder="ex: 0.4"></div>
     </div>
+    <div class="form-group" id="pcOuvertureWrap"><label for="pcDateOuverture">Date d'ouverture (premier versement) — optionnel</label><input type="date" id="pcDateOuverture">
+      <p class="form-hint" style="margin-top:4px">Point de départ des 5 ans du PEA. Vide : date du premier achat (estimation).</p></div>
     <div class="modal-actions">
       <button class="btn btn-danger" onclick="deletePeaCompte()" id="pcDeleteBtn" style="display:none">Supprimer</button>
       <button class="btn" onclick="closeModal('modalPeaCompte')">Annuler</button>
@@ -1929,46 +1953,48 @@
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
-<script src="js/config.js?v=20261203c"></script>
-<script src="js/state.js?v=20261203c"></script>
-<script src="js/utils.js?v=20261203c"></script>
-<script src="js/theme.js?v=20261203c"></script>
-<script src="js/auth.js?v=20261203c"></script>
-<script src="js/nav.js?v=20261203c"></script>
-<script src="js/budget.js?v=20261203c"></script>
-<script src="js/comptes.js?v=20261203c"></script>
-<script src="js/rapprochement.js?v=20261203c"></script>
-<script src="js/liquidites.js?v=20261203c"></script>
-<script src="js/epargne.js?v=20261203c"></script>
-<script src="js/actifs.js?v=20261203c"></script>
-<script src="js/plafonds.js?v=20261203c"></script>
-<script src="js/coherence.js?v=20261203c"></script>
-<script src="js/passifs.js?v=20261203c"></script>
-<script src="js/patrimoine.js?v=20261203c"></script>
-<script src="js/synthese.js?v=20261203c"></script>
-<script src="js/layout.js?v=20261203c"></script>
-<script src="js/devises.js?v=20261203c"></script>
-<script src="js/pea.js?v=20261203c"></script>
-<script src="js/performance.js?v=20261203c"></script>
-<script src="js/market-data.js?v=20261203c"></script>
-<script src="js/salaire.js?v=20261203c"></script>
-<script src="js/transferts.js?v=20261203c"></script>
-<script src="js/compte-detail.js?v=20261203c"></script>
-<script src="js/categories.js?v=20261203c"></script>
-<script src="js/recurrents-widget.js?v=20261203c"></script>
-<script src="js/budget-plan.js?v=20261203c"></script>
-<script src="js/flux.js?v=20261203c"></script>
-<script src="js/prevision.js?v=20261203c"></script>
-<script src="js/immobilier.js?v=20261203c"></script>
-<script src="js/sidebar-accounts.js?v=20261203c"></script>
-<script src="js/render.js?v=20261203c"></script>
-<script src="js/historique.js?v=20261203c"></script>
-<script src="js/import-export.js?v=20261203c"></script>
-<script src="js/import-csv.js?v=20261203c"></script>
-<script src="js/patrimoine-detail.js?v=20261203c"></script>
-<script src="js/simulations.js?v=20261203c"></script>
-<script src="js/objectifs.js?v=20261203c"></script>
-<script src="js/demo-data.js?v=20261203c"></script>
-<script src="js/main.js?v=20261203c"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/state.js?v=20261206a"></script>
+<script src="js/utils.js?v=20261206a"></script>
+<script src="js/theme.js?v=20261206a"></script>
+<script src="js/auth.js?v=20261206a"></script>
+<script src="js/nav.js?v=20261206a"></script>
+<script src="js/budget.js?v=20261206a"></script>
+<script src="js/comptes.js?v=20261206a"></script>
+<script src="js/rapprochement.js?v=20261206a"></script>
+<script src="js/liquidites.js?v=20261206a"></script>
+<script src="js/epargne.js?v=20261206a"></script>
+<script src="js/actifs.js?v=20261206a"></script>
+<script src="js/plafonds.js?v=20261206a"></script>
+<script src="js/coherence.js?v=20261206a"></script>
+<script src="js/passifs.js?v=20261206a"></script>
+<script src="js/patrimoine.js?v=20261206a"></script>
+<script src="js/synthese.js?v=20261206a"></script>
+<script src="js/layout.js?v=20261206a"></script>
+<script src="js/devises.js?v=20261206a"></script>
+<script src="js/pea.js?v=20261206a"></script>
+<script src="js/performance.js?v=20261206a"></script>
+<script src="js/inv-frais.js?v=20261206a"></script>
+<script src="js/inv-geo.js?v=20261206a"></script>
+<script src="js/market-data.js?v=20261206a"></script>
+<script src="js/salaire.js?v=20261206a"></script>
+<script src="js/transferts.js?v=20261206a"></script>
+<script src="js/compte-detail.js?v=20261206a"></script>
+<script src="js/categories.js?v=20261206a"></script>
+<script src="js/recurrents-widget.js?v=20261206a"></script>
+<script src="js/budget-plan.js?v=20261206a"></script>
+<script src="js/flux.js?v=20261206a"></script>
+<script src="js/prevision.js?v=20261206a"></script>
+<script src="js/immobilier.js?v=20261206a"></script>
+<script src="js/sidebar-accounts.js?v=20261206a"></script>
+<script src="js/render.js?v=20261206a"></script>
+<script src="js/historique.js?v=20261206a"></script>
+<script src="js/import-export.js?v=20261206a"></script>
+<script src="js/import-csv.js?v=20261206a"></script>
+<script src="js/patrimoine-detail.js?v=20261206a"></script>
+<script src="js/simulations.js?v=20261206a"></script>
+<script src="js/objectifs.js?v=20261206a"></script>
+<script src="js/demo-data.js?v=20261206a"></script>
+<script src="js/main.js?v=20261206a"></script>
 </body>
 </html>
