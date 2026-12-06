@@ -694,8 +694,6 @@ function renderPeaPortefeuille() {
     </div>`).join('') : '<div style="color:var(--text3);font-size:13px">Aucune position pour le moment</div>';
 
   renderPeaComptesList();
-  renderInvAv();
-  renderPeaHistorique();
   renderPeaEvolution();
   renderPeaMouvements(toutes);
   renderPerformance();     // js/performance.js
@@ -709,58 +707,6 @@ function showInvTab(id, el) {
   showSubTab('simu_pea', id, el);
   // Un graphique Chart.js créé dans un onglet masqué reste vide : on le redessine une fois l'onglet visible.
   if (id==='inv-frais') renderInvFrais();
-}
-
-// ── Assurance-vie, PEL, crypto & autres investissements non cotés ──
-// Ces lignes vivent dans state.actifs (catégorie 'semiliquide') : affichées ici aussi, sans duplication.
-function renderInvAv() {
-  const tbody = document.getElementById('invAvTbody');
-  if (!tbody) return;
-  const items = state.actifs.filter(a=>a.category==='semiliquide');
-  tbody.innerHTML = items.length ? items.map(a=>{
-    const rNet = taxNet(a.taux||0, a.fiscal||'exonere');
-    return `<tr>
-      <td class="highlight">${esc(a.label)}</td>
-      <td class="gold">${fmt(a.valeur)}</td>
-      <td style="color:var(--green);font-family:var(--font-mono)">${a.mensuel>0?'+'+fmt(a.mensuel)+'/m':'—'}</td>
-      <td>${fmtPct(a.taux||0)}</td>
-      <td>${fiscalLabel(a.fiscal||'exonere')}</td>
-      <td class="green">${fmtPct(rNet)}</td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px">Aucune ligne — ajoutez une assurance-vie, un PEL ou un autre investissement depuis Patrimoine</td></tr>';
-}
-
-// ── Historique de la valeur du portefeuille PEA/CTO ──
-function renderPeaHistorique() {
-  const wrap = document.getElementById('peaHistoWrap');
-  if (!wrap) return;
-  const hist = (state.priceHistory||[]).filter(p=>p.id==='__pea_portefeuille__').sort((a,b)=>a.date.localeCompare(b.date));
-  if (hist.length < 2) {
-    wrap.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state-icon">${ic('history')}</div>
-        <div class="empty-state-title">L'historique se construit</div>
-        <div class="empty-state-text">Chaque ouverture de cette page enregistre la valeur du jour de votre portefeuille. Revenez régulièrement pour suivre son évolution réelle.</div>
-      </div>`;
-    return;
-  }
-  const ordered = [...hist].reverse(); // plus récent en premier
-  const rows = ordered.map((p,i)=>{
-    const prev = ordered[i+1];
-    const variation = prev ? p.valeur - prev.valeur : null;
-    return `<tr>
-      <td>${new Date(p.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}</td>
-      <td class="blue">${fmt(p.valeur)}</td>
-      <td class="${variation===null?'':(variation>=0?'green':'red')}">${variation===null?'—':(variation>=0?'+':'')+fmt(variation)}</td>
-    </tr>`;
-  }).join('');
-  wrap.innerHTML = `
-    <div class="table-wrap" style="max-height:420px;overflow-y:auto">
-      <table>
-        <thead><tr><th>Date</th><th>Valeur du portefeuille</th><th>Variation</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>`;
 }
 
 // ═══════════════════════════════════════

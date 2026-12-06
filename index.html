@@ -770,7 +770,7 @@
     <!-- ═══════ PEA (Investissements) ═══════ -->
     <section id="simu_pea" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO, assurance-vie · Achats, ventes et dividendes · Cours en ligne</p></div>
+        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO · Achats, ventes et dividendes · Cours en ligne</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="simu_pea"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
@@ -829,8 +829,6 @@
         <div class="sub-tab" onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</div>
         <div class="sub-tab" onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
         <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
-        <div class="sub-tab" onclick="showInvTab('inv-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie &amp; autres</div>
-        <div class="sub-tab" onclick="showInvTab('inv-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
       </div>
 
       <div class="sub-section active" id="inv-comptes">
@@ -886,28 +884,6 @@
         <div class="card page-block" data-block="journal" data-span="7" data-label="Journal des ventes et dividendes">
           <div class="card-header"><span class="card-title">Journal des ventes et dividendes</span></div>
           <div id="peaMouvementsList"></div>
-        </div>
-        </div>
-      </div>
-
-      <div class="sub-section" id="inv-av">
-        <div class="page-blocks" data-layout="simu_pea.av" data-layout-label="Assurance-vie">
-        <div class="card page-block" data-block="av" data-span="12" data-label="Assurance-vie &amp; autres">
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Libellé</th><th>Valeur</th><th>+/mois</th><th>Taux Brut</th><th>Fiscal</th><th>Taux Net</th></tr></thead>
-              <tbody id="invAvTbody"></tbody>
-            </table>
-          </div>
-        </div>
-        </div>
-      </div>
-
-      <div class="sub-section" id="inv-histo">
-        <div class="page-blocks" data-layout="simu_pea.histo" data-layout-label="Historique">
-        <div class="card page-block" data-block="histo" data-span="12">
-          <div class="card-header"><span class="card-title">Évolution de la valeur du portefeuille PEA/CTO</span></div>
-          <div id="peaHistoWrap"></div>
         </div>
         </div>
       </div>
@@ -1972,7 +1948,7 @@
 <script src="js/synthese.js?v=20261206a"></script>
 <script src="js/layout.js?v=20261206a"></script>
 <script src="js/devises.js?v=20261206a"></script>
-<script src="js/pea.js?v=20261206b"></script>
+<script src="js/pea.js?v=20261206c"></script>
 <script src="js/performance.js?v=20261206a"></script>
 <script src="js/inv-frais.js?v=20261206a"></script>
 <script src="js/inv-geo.js?v=20261206b"></script>
