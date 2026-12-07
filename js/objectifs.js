@@ -132,8 +132,8 @@ function renderObjectifs() {
         <span class="card-title">${esc(o.label)}</span>
         <div style="display:flex;gap:6px;align-items:center">
           <span class="badge badge-blue">${esc(OBJECTIF_SOURCE_LABELS[o.source]||'')}${compteNom?' — '+esc(compteNom):''}</span>
-          <button class="icon-btn" onclick="openEditObjectif('${o.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteObjectif('${o.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openEditObjectif('${o.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteObjectif('${o.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px 0">

@@ -26,9 +26,9 @@ function ecartRapprochement(c, r) {
 // Ligne affichée dans la carte du compte.
 function rapprochementCarteHtml(c) {
   const e = ecartRapprochement(c);
-  if (!e) return `<button type="button" class="link-btn rappro-line" onclick="openRapprochement('${c.id}')">${ic('check')} Comparer au solde de la banque</button>`;
+  if (!e) return `<button type="button" class="link-btn rappro-line" data-onclick="openRapprochement('${c.id}')">${ic('check')} Comparer au solde de la banque</button>`;
   const ok = e.ecart===0;
-  return `<button type="button" class="link-btn rappro-line ${ok?'ok':'ko'}" onclick="openRapprochement('${c.id}')" title="Solde constaté ${fmt(e.constate)} · calculé ${fmt(e.calcule)}">
+  return `<button type="button" class="link-btn rappro-line ${ok?'ok':'ko'}" data-onclick="openRapprochement('${c.id}')" title="Solde constaté ${fmt(e.constate)} · calculé ${fmt(e.calcule)}">
     ${ok ? ic('check','ic-ok') : ic('alert','ic-warn')} ${ok ? 'Juste' : 'Écart '+fmt(e.ecart)} au ${esc(fmtDateFr(e.date))}</button>`;
 }
 
@@ -114,8 +114,8 @@ function renderListeRapprochements() {
     return `<tr><td>${esc(fmtDateFr(r.date))}</td><td class="num">${fmt(r.solde)}</td>
       <td class="num" style="color:${e.ecart===0?'var(--green)':'var(--red)'}">${e.ecart===0?'—':fmt(e.ecart)}</td>
       <td class="num"><div class="row-actions" style="justify-content:flex-end">
-        ${e.ecart!==0?`<button class="btn btn-sm" onclick="corrigerEcartRapprochement('${r.id}')">Corriger</button>`:''}
-        <button class="icon-btn del" onclick="deleteRapprochement('${r.id}')" title="Supprimer ce relevé">${ic('x')}</button></div></td></tr>`;
+        ${e.ecart!==0?`<button class="btn btn-sm" data-onclick="corrigerEcartRapprochement('${r.id}')">Corriger</button>`:''}
+        <button class="icon-btn del" data-onclick="deleteRapprochement('${r.id}')" title="Supprimer ce relevé">${ic('x')}</button></div></td></tr>`;
   }).join('')}</tbody></table>` : '<div class="form-hint">Aucun relevé pour ce compte.</div>';
 }
 

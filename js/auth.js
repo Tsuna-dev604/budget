@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════
 let currentUser = null;
 let authMode = 'signin';
+const MOT_DE_PASSE_MIN = 12; // à régler aussi dans Supabase (Authentication › mot de passe), seule règle qui fait foi
 let saveTimer = null;
 let isLoadingCloud = false;
 let cloudReady = false; // true seulement si le chargement cloud a réussi : évite d'écraser le cloud par un état vide
@@ -16,6 +17,8 @@ let saveInFlight = null, saveAgain = false;
 // à chaque rendu, y compris un simple changement de page : sans cette comparaison, chaque clic dans le menu
 // réécrivait toutes les données dans Supabase (trafic inutile et conflits entre onglets plus fréquents).
 let lastCloudJson = null;
+// true quand les données en ligne ont été refusées par le contrôle d'intégrité (voir signalerDonneesRejetees).
+let cloudDonneesRejetees = false;
 
 function switchAuthTab(mode) {
   authMode = mode;
@@ -36,17 +39,28 @@ async function submitAuth() {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   if (!email || !password) { setAuthMsg('Email et mot de passe requis.', 'error'); return; }
+  if (authMode === 'signup' && password.length < MOT_DE_PASSE_MIN) { setAuthMsg(`Mot de passe trop court : ${MOT_DE_PASSE_MIN} caractères minimum.`, 'error'); return; }
   setAuthMsg('', '');
   if (authMode === 'signin') {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) { setAuthMsg(error.message, 'error'); return; }
-    await onAuthReady(data.user);
+    await apresConnexion(data.user);
   } else {
     const { data, error } = await sb.auth.signUp({ email, password });
     if (error) { setAuthMsg(error.message, 'error'); return; }
-    if (data.session) { await onAuthReady(data.user); }
+    if (data.session) { await apresConnexion(data.user); }
     else setAuthMsg('Compte créé. Vérifiez votre email pour confirmer, puis connectez-vous.', 'ok');
   }
+}
+
+// Mot de passe validé (ou session reprise) : si la double authentification est active, le code est demandé
+// AVANT de charger quoi que ce soit (js/double-auth.js). En cas d'erreur, on ne charge rien (échec fermé).
+async function apresConnexion(user) {
+  let codeRequis;
+  try { codeRequis = await mfaEtapeRequise(); }
+  catch (e) { console.error(e); setAuthMsg('Vérification de la double authentification impossible. Vérifiez votre connexion.', 'error'); return; }
+  if (codeRequis) { afficherEtapeMfa(true); return; }
+  await onAuthReady(user);
 }
 
 // Données locales retirées de la mémoire (déconnexion, y compris depuis un autre onglet).
@@ -56,6 +70,7 @@ function clearLocalSession() {
   cloudReady = false;
   cloudUpdatedAt = null;
   lastCloudJson = null;
+  cloudDonneesRejetees = false;
   state = getDefaultState(); // ne jamais garder les données d'un utilisateur déconnecté en mémoire
   if (typeof undoReset==='function') undoReset(); // pas d'annulation vers les données d'un autre compte
 }
@@ -66,7 +81,7 @@ async function doSignOut() {
   clearLocalSession();
   document.body.classList.remove('authed');
   document.getElementById('authOverlay').classList.remove('hidden');
-  document.getElementById('authFormWrap').style.display = '';
+  afficherEtapeMfa(false);
   document.getElementById('authLoading').style.display = 'none';
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';
@@ -90,28 +105,57 @@ async function onAuthReady(user) {
   buildYearSelect();
   renderAllInner();
   undoReset(); // point de départ de Ctrl+Z (js/historique.js)
-  if (state.budget.length===0 && state.actifs.length===0) {
-    notify('Compte vierge — importez votre fichier JSON de sauvegarde pour récupérer vos données');
+  renderMfaReglage(); // Paramètres › Compte (js/double-auth.js)
+  if (!cloudDonneesRejetees && state.budget.length===0 && state.actifs.length===0) {
+    // Avec les règles RLS du README, une session sans double authentification ne voit aucune ligne.
+    const avecMfa = await mfaFacteurVerifie().catch(()=>null);
+    notify(avecMfa ? 'Compte vierge — importez votre fichier JSON de sauvegarde pour récupérer vos données'
+      : 'Aucune donnée — si la base exige la double authentification, activez-la (Paramètres › Compte) ; sinon importez votre sauvegarde JSON');
   }
 }
 
 async function loadCloudState() {
   isLoadingCloud = true;
   cloudReady = false;
+  cloudDonneesRejetees = false;
   state = getDefaultState();
   cloudUpdatedAt = null;
   try {
     const { data, error } = await sb.from('budget_data').select('data, updated_at').eq('user_id', currentUser.id).maybeSingle();
     if (error) { console.error(error); notify('Erreur de chargement cloud — synchronisation suspendue pour protéger vos données', true); return; }
     if (data) {
-      if (data.data) state = { ...getDefaultState(), ...data.data };
       cloudUpdatedAt = data.updated_at || null;
+      // Même contrôle qu'à l'import d'un fichier : un identifiant piégé (ex. « x');… ») ne doit jamais
+      // atteindre un attribut data-onclick. Données refusées = rien n'est affiché ni réécrit (cloudReady reste
+      // false) ; une restauration de version ou un import les remplacera (voir cloudDonneesRejetees).
+      const erreurs = data.data ? validateStateShape(data.data) : [];
+      if (erreurs.length) { signalerDonneesRejetees(data.data, erreurs); return; }
+      if (data.data) state = { ...getDefaultState(), ...data.data };
       lastCloudJson = JSON.stringify(state);
     }
     cloudReady = true; // (aucune donnée en base = compte vierge : on part de l'état initial)
   } finally {
     isLoadingCloud = false;
   }
+}
+
+// Données en ligne refusées par validateStateShape (js/import-export.js). Elles restent en base, intactes :
+// on propose de les télécharger pour examen, puis de restaurer une version ou d'importer une sauvegarde.
+function signalerDonneesRejetees(donnees, erreurs) {
+  cloudDonneesRejetees = true;
+  console.error('Données en ligne refusées :', erreurs);
+  const voir = confirm('Les données en ligne ne passent pas le contrôle d\'intégrité :\n' + erreurs[0]
+    + '\n\nPar sécurité, elles ne sont ni affichées ni modifiées.\n\n'
+    + 'OK = télécharger ces données brutes pour les examiner.\n'
+    + 'Ensuite : Paramètres › Import / Export › Versions en ligne pour restaurer une version saine, ou importez une sauvegarde.');
+  if (voir) downloadJson(donnees, `budget-patrimoine-DONNEES-REFUSEES-${today()}.json`);
+}
+// Une restauration ou un import validés remplacent les données refusées : la synchronisation peut reprendre.
+function reprendreApresRejet() {
+  if (!cloudDonneesRejetees) return;
+  cloudDonneesRejetees = false;
+  cloudReady = true;
+  lastCloudJson = null;
 }
 
 function scheduleCloudSave() {
@@ -152,7 +196,11 @@ async function writeCloudState() {
   const { data, error } = res;
   if (error) {
     if (error.code === '23505') { onCloudConflict(); return; } // ligne créée entre-temps par un autre appareil
-    console.error(error); notify('Échec de la synchronisation cloud', true); return;
+    console.error(error);
+    notify(error.code === '42501' // refus RLS : la base exige la double authentification (README)
+      ? 'Enregistrement refusé par la base : activez la double authentification (Paramètres › Compte), puis reconnectez-vous'
+      : 'Échec de la synchronisation cloud', true);
+    return;
   }
   if (!data || !data.length) { onCloudConflict(); return; } // ligne modifiée ailleurs : rien n'a été écrasé
   cloudUpdatedAt = data[0].updated_at;
@@ -182,6 +230,13 @@ async function refreshFromCloudIfChanged() {
   const full = await sb.from('budget_data').select('data, updated_at').eq('user_id', userId).maybeSingle();
   // Modification locale survenue pendant la requête, ou déconnexion : on ne remplace rien.
   if (full.error || !full.data || cloudSavePending() || !currentUser || currentUser.id !== userId) return false;
+  const erreurs = full.data.data ? validateStateShape(full.data.data) : [];
+  if (erreurs.length) { // version d'un autre appareil refusée : on garde l'état affiché et on suspend la synchro
+    cloudReady = false;
+    cloudUpdatedAt = full.data.updated_at; // la prochaine écriture validée (restauration, import) remplacera cette ligne
+    signalerDonneesRejetees(full.data.data, erreurs);
+    return false;
+  }
   state = { ...getDefaultState(), ...(full.data.data || {}) };
   cloudUpdatedAt = full.data.updated_at;
   lastCloudJson = JSON.stringify(state);
@@ -197,7 +252,7 @@ async function initAuth() {
   }
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user) {
-    await onAuthReady(session.user);
+    await apresConnexion(session.user);
   }
   sb.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') {

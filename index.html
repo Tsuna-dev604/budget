@@ -3,39 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Content-Security-Policy : limite les destinations réseau (connect-src) et les sources de scripts.
-     'unsafe-inline' reste nécessaire pour les onclick="…" et le script anti-flash du thème : la CSP est donc une
-     défense en profondeur (elle bloque l'exfiltration vers un domaine tiers et tout script externe), pas une garantie
-     contre l'injection HTML — celle-ci est traitée par l'échappement (esc()). Si l'URL du projet Supabase change
-     (js/config.js), mettre à jour connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://api.frankfurter.dev 'self' https://ebdnlakdfwqbkwakzmbv.supabase.co https://www.alphavantage.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Content-Security-Policy : aucun script en ligne n'est autorisé (script-src 'self', sans 'unsafe-inline').
+     Les actions des boutons passent par des attributs data-onclick / data-onchange / data-oninput / data-onkeydown,
+     lus par js/actions.js sans eval. Une injection HTML ne peut donc pas exécuter de JavaScript.
+     Limite connue : une CSP n'empêche pas une page de naviguer vers un autre site ; elle ne remplace pas l'échappement (esc()).
+     La même politique, avec frame-ancestors en plus, est envoyée en en-tête HTTP par _headers : garder les deux identiques
+     (vérifié par tests/securite.test.js). Si l'URL du projet Supabase change (js/config.js), mettre à jour connect-src ici et dans _headers. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://api.frankfurter.dev 'self' https://ebdnlakdfwqbkwakzmbv.supabase.co https://www.alphavantage.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gestion Patrimoine & Immobilier</title>
 <!-- Anti-flash thème : pose data-theme / sidebar-collapsed avant le premier paint -->
-<script>
-(function(){
-  try {
-    var themes = ['dark','black','slate','light','cream','blue'];
-    var theme = localStorage.getItem('theme');
-    if (themes.indexOf(theme) < 0) theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
-    var root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    // Couleur d'accent personnalisée (même calcul que applyAccentVars, js/theme.js)
-    var a = localStorage.getItem('accent');
-    if (a && /^#[0-9a-f]{6}$/i.test(a)) {
-      var lum = [1,3,5].map(function(i){ var v = parseInt(a.slice(i,i+2),16)/255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
-      root.style.setProperty('--gold', a);
-      root.style.setProperty('--gold2', 'color-mix(in srgb, '+a+' 80%, white)');
-      root.style.setProperty('--on-accent', (0.2126*lum[0]+0.7152*lum[1]+0.0722*lum[2]) > 0.45 ? '#111111' : '#ffffff');
-    }
-    if (localStorage.getItem('sidebarCollapsed') === '1') document.documentElement.classList.add('sidebar-collapsed');
-  } catch(e) {}
-})();
-</script>
+<script src="js/theme-early.js?v=20261207a"></script>
 <script src="vendor/chart-4.4.1.umd.js"></script>
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206b">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -48,8 +30,8 @@
     <div class="auth-logo">Gestion Budget</div>
     <div class="auth-sub">Accès privé — Supabase</div>
     <div class="auth-tabs">
-      <div class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Connexion</div>
-      <div class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">Créer un compte</div>
+      <div class="auth-tab active" id="tabSignIn" data-onclick="switchAuthTab('signin')">Connexion</div>
+      <div class="auth-tab" id="tabSignUp" data-onclick="switchAuthTab('signup')">Créer un compte</div>
     </div>
     <div id="authFormWrap">
       <div class="form-group">
@@ -58,10 +40,21 @@
       </div>
       <div class="form-group">
         <label for="authPassword">Mot de passe</label>
-        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitAuth()">
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" data-onkeydown="if(event.key==='Enter')submitAuth()">
       </div>
-      <button class="btn btn-gold" style="width:100%" id="authSubmitBtn" onclick="submitAuth()">Se connecter</button>
+      <button class="btn btn-gold" style="width:100%" id="authSubmitBtn" data-onclick="submitAuth()">Se connecter</button>
       <div class="auth-msg" id="authMsg"></div>
+    </div>
+    <!-- Étape du code de double authentification (js/double-auth.js) -->
+    <div id="authMfaWrap" style="display:none">
+      <div class="form-group">
+        <label for="authMfaCode">Code de double authentification</label>
+        <input type="text" id="authMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" data-onkeydown="if(event.key==='Enter')submitMfaCode()">
+        <div class="form-hint" style="margin-top:6px">Les 6 chiffres affichés par votre application d'authentification.</div>
+      </div>
+      <button class="btn btn-gold" style="width:100%" data-onclick="submitMfaCode()">Valider</button>
+      <button class="btn" style="width:100%;margin-top:8px" data-onclick="doSignOut()">Annuler</button>
+      <div class="auth-msg" id="authMfaMsg"></div>
     </div>
     <div class="auth-loading" id="authLoading" style="display:none">Chargement de vos données…</div>
   </div>
@@ -79,38 +72,38 @@
           <span class="logo-sub">Gestion Budget</span>
         </span>
       </div>
-      <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="Réduire / étendre la navigation" aria-label="Réduire la navigation">⟨</button>
+      <button class="sidebar-collapse-btn" data-onclick="toggleSidebar()" title="Réduire / étendre la navigation" aria-label="Réduire la navigation">⟨</button>
     </div>
 
     <nav class="sidebar-nav" id="sidebarNav">
-      <div class="nav-item active" data-section="synthese" title="Synthèse" onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></div>
-      <div class="nav-item" data-section="plan" title="Budget" onclick="showSection('plan',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
-      <div class="nav-item" data-section="budget" title="Opérations" onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="nav-label">Opérations</span></div>
-      <div class="nav-item" data-section="comptes" title="Comptes" onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Comptes</span></div>
-      <div class="nav-item" data-section="actifs" title="Patrimoine" onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></div>
-      <div class="nav-item" data-section="simu_pea" title="Investissements" onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
-      <div class="nav-item" data-section="immobilier" title="Immobilier" onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
-      <div class="nav-item" data-section="simulations" title="Simulations" onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
-      <div class="nav-item" data-section="objectifs" title="Objectifs" onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
+      <div class="nav-item active" data-section="synthese" title="Synthèse" data-onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></div>
+      <div class="nav-item" data-section="plan" title="Budget" data-onclick="showSection('plan',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
+      <div class="nav-item" data-section="budget" title="Opérations" data-onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="nav-label">Opérations</span></div>
+      <div class="nav-item" data-section="comptes" title="Comptes" data-onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Comptes</span></div>
+      <div class="nav-item" data-section="actifs" title="Patrimoine" data-onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></div>
+      <div class="nav-item" data-section="simu_pea" title="Investissements" data-onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
+      <div class="nav-item" data-section="immobilier" title="Immobilier" data-onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
+      <div class="nav-item" data-section="simulations" title="Simulations" data-onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
+      <div class="nav-item" data-section="objectifs" title="Objectifs" data-onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
       <div class="sidebar-accounts" id="sidebarAccounts"></div>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="nav-item" data-section="parametres" title="Paramètres" onclick="showSection('parametres',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="nav-label">Paramètres</span></div>
+      <div class="nav-item" data-section="parametres" title="Paramètres" data-onclick="showSection('parametres',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="nav-label">Paramètres</span></div>
       <div class="sidebar-user">
         <span class="sidebar-user-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
         <span class="sidebar-user-email" id="sidebarUserEmail"></span>
-        <button type="button" class="privacy-btn" id="privacyBtn" onclick="toggleAmountsHidden()" title="Masquer les montants" aria-label="Masquer les montants" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg></button>
+        <button type="button" class="privacy-btn" id="privacyBtn" data-onclick="toggleAmountsHidden()" title="Masquer les montants" aria-label="Masquer les montants" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg></button>
       </div>
     </div>
   </aside>
 
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarMobile()"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay" data-onclick="closeSidebarMobile()"></div>
 
   <div class="main-area">
     <div class="mobile-topbar">
-      <button class="mobile-menu-btn" onclick="openSidebarMobile()" aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+      <button class="mobile-menu-btn" data-onclick="openSidebarMobile()" aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       <span class="mobile-title" id="mobileTitle">Synthèse</span>
       <span class="user-badge" id="userBadge"></span>
     </div>
@@ -160,19 +153,19 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Évolution du patrimoine</span>
           <div class="month-tabs" style="margin-bottom:0" id="periodeButtons">
-            <div class="month-tab periode-btn" data-periode="1m" onclick="selectPeriode('1m')">1 mois</div>
-            <div class="month-tab periode-btn" data-periode="3m" onclick="selectPeriode('3m')">3 mois</div>
-            <div class="month-tab periode-btn" data-periode="6m" onclick="selectPeriode('6m')">6 mois</div>
-            <div class="month-tab periode-btn active" data-periode="1a" onclick="selectPeriode('1a')">1 an</div>
-            <div class="month-tab periode-btn" data-periode="3a" onclick="selectPeriode('3a')">3 ans</div>
-            <div class="month-tab periode-btn" data-periode="5a" onclick="selectPeriode('5a')">5 ans</div>
-            <div class="month-tab periode-btn" data-periode="tout" onclick="selectPeriode('tout')">Tout</div>
+            <div class="month-tab periode-btn" data-periode="1m" data-onclick="selectPeriode('1m')">1 mois</div>
+            <div class="month-tab periode-btn" data-periode="3m" data-onclick="selectPeriode('3m')">3 mois</div>
+            <div class="month-tab periode-btn" data-periode="6m" data-onclick="selectPeriode('6m')">6 mois</div>
+            <div class="month-tab periode-btn active" data-periode="1a" data-onclick="selectPeriode('1a')">1 an</div>
+            <div class="month-tab periode-btn" data-periode="3a" data-onclick="selectPeriode('3a')">3 ans</div>
+            <div class="month-tab periode-btn" data-periode="5a" data-onclick="selectPeriode('5a')">5 ans</div>
+            <div class="month-tab periode-btn" data-periode="tout" data-onclick="selectPeriode('tout')">Tout</div>
           </div>
         </div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--font-mono);font-size:11px">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-net" checked style="width:auto" onchange="toggleSerie('net')"> <span style="color:var(--gold)">● Patrimoine net</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-actifs" checked style="width:auto" onchange="toggleSerie('actifs')"> <span style="color:var(--green)">● Total actifs</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-passifs" style="width:auto" onchange="toggleSerie('passifs')"> <span style="color:var(--red)">● Total dettes</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-net" checked style="width:auto" data-onchange="toggleSerie('net')"> <span style="color:var(--gold)">● Patrimoine net</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-actifs" checked style="width:auto" data-onchange="toggleSerie('actifs')"> <span style="color:var(--green)">● Total actifs</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0"><input type="checkbox" id="serieToggle-passifs" style="width:auto" data-onchange="toggleSerie('passifs')"> <span style="color:var(--red)">● Total dettes</span></label>
         </div>
         <div id="patrimoineChartWrap" class="chart-wrap" style="height:260px"><canvas id="chartPatrimoineEvol"></canvas></div>
         <div id="patrimoineChartEmpty" class="empty-state" style="display:none">
@@ -186,9 +179,9 @@
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <div><span class="card-title">Où va mon argent ?</span><div id="depensesPeriodeLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-top:4px"></div></div>
             <div class="month-tabs" style="margin-bottom:0">
-              <div class="month-tab dep-periode-btn active" data-dep-periode="mois" onclick="selectDepPeriode('mois')">Mois</div>
-              <div class="month-tab dep-periode-btn" data-dep-periode="trimestre" onclick="selectDepPeriode('trimestre')">Trimestre</div>
-              <div class="month-tab dep-periode-btn" data-dep-periode="annee" onclick="selectDepPeriode('annee')">Année</div>
+              <div class="month-tab dep-periode-btn active" data-dep-periode="mois" data-onclick="selectDepPeriode('mois')">Mois</div>
+              <div class="month-tab dep-periode-btn" data-dep-periode="trimestre" data-onclick="selectDepPeriode('trimestre')">Trimestre</div>
+              <div class="month-tab dep-periode-btn" data-dep-periode="annee" data-onclick="selectDepPeriode('annee')">Année</div>
             </div>
           </div>
           <div id="depensesWidgetList"></div>
@@ -227,26 +220,26 @@
           <div class="layout-toolbar" data-layout-section="plan"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
           <div class="layout-menu" id="planOutils">
-            <button class="btn" type="button" onclick="toggleSimpleMenu(event,'planOutils')">⋯ Outils</button>
+            <button class="btn" type="button" data-onclick="toggleSimpleMenu(event,'planOutils')">⋯ Outils</button>
             <div class="layout-menu-list">
-              <button type="button" onclick="closeLayoutMenus();planCopierMoisPrecedent()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Reprendre les montants du mois précédent</button>
-              <button type="button" onclick="closeLayoutMenus();planPreRemplirMoyenne()"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Pré-remplir avec la moyenne des 3 derniers mois</button>
-              <button type="button" onclick="closeLayoutMenus();openSettings('categories')"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> Gérer les catégories</button>
+              <button type="button" data-onclick="closeLayoutMenus();planCopierMoisPrecedent()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Reprendre les montants du mois précédent</button>
+              <button type="button" data-onclick="closeLayoutMenus();planPreRemplirMoyenne()"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Pré-remplir avec la moyenne des 3 derniers mois</button>
+              <button type="button" data-onclick="closeLayoutMenus();openSettings('categories')"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> Gérer les catégories</button>
               <div class="layout-menu-sep"></div>
-              <button type="button" onclick="closeLayoutMenus();reinitialiserPlanBudget()"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer le budget</button>
+              <button type="button" data-onclick="closeLayoutMenus();reinitialiserPlanBudget()"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer le budget</button>
             </div>
           </div>
-          <button class="btn btn-gold" type="button" onclick="openPlanGroupe()">+ Groupe</button>
+          <button class="btn btn-gold" type="button" data-onclick="openPlanGroupe()">+ Groupe</button>
         </div>
       </div>
 
       <div class="card card-sm plan-period">
-        <button class="icon-btn" type="button" onclick="planChangerMois(-1)" title="Mois précédent" aria-label="Mois précédent"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+        <button class="icon-btn" type="button" data-onclick="planChangerMois(-1)" title="Mois précédent" aria-label="Mois précédent"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
         <strong id="planMoisLabel" class="plan-mois"></strong>
         <span id="planMoisBadge" class="badge badge-gold">En cours</span>
-        <button class="icon-btn" type="button" onclick="planChangerMois(1)" title="Mois suivant" aria-label="Mois suivant"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+        <button class="icon-btn" type="button" data-onclick="planChangerMois(1)" title="Mois suivant" aria-label="Mois suivant"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
         <span id="planMoisInfo" class="plan-mois-info"></span>
-        <button class="link-btn" type="button" id="planRetourBtn" onclick="planMoisCourant()">Revenir au mois en cours</button>
+        <button class="link-btn" type="button" id="planRetourBtn" data-onclick="planMoisCourant()">Revenir au mois en cours</button>
       </div>
 
       <div id="planVide" class="card" style="display:none">
@@ -255,8 +248,8 @@
           <div class="empty-state-title">Construire votre budget</div>
           <div class="empty-state-text" id="planVideHint"></div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
-            <button class="btn btn-gold" type="button" onclick="creerPlanBudget(true)">Créer à partir de mes dépenses</button>
-            <button class="btn" type="button" onclick="creerPlanBudget(false)">Partir d'un budget vide</button>
+            <button class="btn btn-gold" type="button" data-onclick="creerPlanBudget(true)">Créer à partir de mes dépenses</button>
+            <button class="btn" type="button" data-onclick="creerPlanBudget(false)">Partir d'un budget vide</button>
           </div>
         </div>
       </div>
@@ -285,7 +278,7 @@
             <div class="card pl-card"><div class="card-title">Revenus &amp; reste à attribuer</div><div id="planRevenus"></div></div>
             <div class="card pl-card"><div class="card-title">Contrôles de cohérence</div><div id="planControles"></div></div>
             <div class="card pl-card"><div class="card-title">Alloué vs dépensé · 6 mois</div><div class="chart-wrap" style="height:170px"><canvas id="chartPlanHisto"></canvas></div><div class="form-hint" id="planHistoSub" style="margin-top:6px"></div></div>
-            <div class="card pl-card"><div class="card-title">Note du mois</div><textarea id="planNote" maxlength="1000" rows="3" placeholder="Ex. : anniversaire, réparation prévue…" onchange="setPlanNote(this.value)"></textarea></div>
+            <div class="card pl-card"><div class="card-title">Note du mois</div><textarea id="planNote" maxlength="1000" rows="3" placeholder="Ex. : anniversaire, réparation prévue…" data-onchange="setPlanNote(this.value)"></textarea></div>
             <details class="card pl-card pl-aide"><summary class="card-title">Comment fonctionne le budget</summary>
               <p>Chaque <strong>ligne</strong> regroupe une ou plusieurs catégories de dépense. Son <strong>activité</strong> est la somme des dépenses du mois dans ces catégories (comptes du budget uniquement).</p>
               <p><strong>Disponible</strong> = report du mois précédent + alloué − activité. Le report se règle par ligne : repartir de zéro, reporter l'excédent, ou reporter excédent et dépassement (utile pour une enveloppe annuelle comme les vacances).</p>
@@ -309,33 +302,33 @@
           <div class="layout-toolbar" data-layout-section="budget"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
           <div class="layout-menu" id="budgetToolsMenu">
-            <button class="btn" type="button" onclick="toggleBudgetToolsMenu(event)" title="Récurrents, échéances, import CSV">⋯ Outils</button>
+            <button class="btn" type="button" data-onclick="toggleBudgetToolsMenu(event)" title="Récurrents, échéances, import CSV">⋯ Outils</button>
             <div class="layout-menu-list">
-              <button type="button" onclick="closeLayoutMenus();openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Opérations récurrentes</button>
-              <button type="button" onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute aux Opérations les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
+              <button type="button" data-onclick="closeLayoutMenus();openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Opérations récurrentes</button>
+              <button type="button" data-onclick="closeLayoutMenus();applyEcheancesNow()" title="Ajoute aux Opérations les opérations arrivées à échéance">⟳ Appliquer les échéances</button>
               <div class="layout-menu-sep"></div>
-              <button type="button" onclick="closeLayoutMenus();openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un relevé CSV</button>
+              <button type="button" data-onclick="closeLayoutMenus();openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un relevé CSV</button>
             </div>
           </div>
-          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes : courants, livrets, comptes-titres"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
-          <button class="btn btn-gold" type="button" onclick="openAddBudget()">+ Opération</button>
+          <button class="btn" type="button" data-onclick="openTransfert()" title="Virement entre deux comptes : courants, livrets, comptes-titres"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
+          <button class="btn btn-gold" type="button" data-onclick="openAddBudget()">+ Opération</button>
         </div>
       </div>
 
       <!-- Barre de filtres : période sur la 1re ligne, critères sur la 2e -->
       <div class="card card-sm budget-filters">
         <div class="budget-filters-row">
-          <select id="filterBudgetYear" class="select-sm" title="Année" onchange="buildMonthTabs();budgetFiltreChange()"></select>
+          <select id="filterBudgetYear" class="select-sm" title="Année" data-onchange="buildMonthTabs();budgetFiltreChange()"></select>
           <div class="month-tabs month-tabs-scroll" id="monthTabs"></div>
         </div>
         <div class="budget-filters-row">
-          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" oninput="budgetFiltreChange()" aria-label="Rechercher un libellé"></div>
-          <select id="filterBudgetType" class="select-sm" title="Type d'opération" onchange="budgetFiltreChange()">
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="filterBudgetSearch" placeholder="Rechercher un libellé…" data-oninput="budgetFiltreChange()" aria-label="Rechercher un libellé"></div>
+          <select id="filterBudgetType" class="select-sm" title="Type d'opération" data-onchange="budgetFiltreChange()">
             <option value="all">Tous types</option><option value="revenu">Revenus</option><option value="depense">Dépenses</option><option value="virement">Virements</option>
           </select>
-          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" onchange="budgetFiltreChange()"></select>
-          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" onchange="budgetFiltreChange()"><option value="all">Toutes catégories</option></select>
-          <button class="btn btn-ghost" type="button" id="budgetFiltersReset" onclick="resetBudgetFilters()" title="Retirer tous les filtres"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Filtres</button>
+          <select id="filterBudgetCompte" class="select-sm" title="Filtrer les opérations par compte" data-onchange="budgetFiltreChange()"></select>
+          <select id="filterBudgetCateg" class="select-sm" title="Filtrer les opérations par catégorie" data-onchange="budgetFiltreChange()"><option value="all">Toutes catégories</option></select>
+          <button class="btn btn-ghost" type="button" id="budgetFiltersReset" data-onclick="resetBudgetFilters()" title="Retirer tous les filtres"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Filtres</button>
         </div>
       </div>
 
@@ -351,20 +344,20 @@
         <div class="card-header"><span class="card-title">Opérations</span><span id="budgetMonthLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span></div>
         <div id="budgetCategFilterInfo" class="table-banner" style="display:none">
           <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-filter"></use></svg> Filtre catégorie — <span id="budgetCategFilterText"></span></span>
-          <button class="icon-btn" onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Retirer le filtre</button>
+          <button class="icon-btn" data-onclick="resetBudgetCategFilter()" title="Afficher toutes les catégories"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Retirer le filtre</button>
         </div>
         <div id="depenseSelectionBar" class="table-banner table-banner-muted" style="display:none">
           <span style="color:var(--text2)"><svg class="ic" aria-hidden="true"><use href="#i-square-check"></use></svg> <span id="depenseSelectionCount">0</span> · Total : <span id="depenseSelectionTotal" style="font-weight:600">0 €</span></span>
           <div class="bulk-bar">
-            <select id="bulkCateg" onchange="bulkSetCateg(this.value)" aria-label="Changer la catégorie des opérations cochées"></select>
-            <select id="bulkCompte" onchange="bulkSetCompte(this.value)" aria-label="Changer le compte des opérations cochées"></select>
-            <button class="icon-btn del" onclick="bulkDelete()" title="Supprimer les opérations cochées"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer</button>
-            <button class="icon-btn" onclick="clearDepenseSelection()" title="Tout décocher">Tout décocher</button>
+            <select id="bulkCateg" data-onchange="bulkSetCateg(this.value)" aria-label="Changer la catégorie des opérations cochées"></select>
+            <select id="bulkCompte" data-onchange="bulkSetCompte(this.value)" aria-label="Changer le compte des opérations cochées"></select>
+            <button class="icon-btn del" data-onclick="bulkDelete()" title="Supprimer les opérations cochées"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer</button>
+            <button class="icon-btn" data-onclick="clearDepenseSelection()" title="Tout décocher">Tout décocher</button>
           </div>
         </div>
         <div class="table-wrap ops-scroll" id="opsScroll">
           <table>
-            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th class="num">Montant</th><th></th></tr></thead>
+            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAllDepenses" data-onchange="toggleAllVisibleDepenses(this.checked)" title="Cocher/décocher toutes les opérations visibles"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Compte</th><th>Type</th><th class="num">Montant</th><th></th></tr></thead>
             <tbody id="budgetTbody"></tbody>
           </table>
         </div>
@@ -374,9 +367,9 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-split"></use></svg> Flux d'argent</span><span id="fluxLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-left:10px"></span></div>
           <div class="segmented">
-            <div class="recap-toggle flux-top" data-top="5" onclick="setFluxTop(5)">Top 5</div>
-            <div class="recap-toggle flux-top active" data-top="8" onclick="setFluxTop(8)">Top 8</div>
-            <div class="recap-toggle flux-top" data-top="12" onclick="setFluxTop(12)">Top 12</div>
+            <div class="recap-toggle flux-top" data-top="5" data-onclick="setFluxTop(5)">Top 5</div>
+            <div class="recap-toggle flux-top active" data-top="8" data-onclick="setFluxTop(8)">Top 8</div>
+            <div class="recap-toggle flux-top" data-top="12" data-onclick="setFluxTop(12)">Top 12</div>
           </div>
         </div>
         <div id="fluxKpis" class="flux-kpis"></div>
@@ -408,9 +401,9 @@
           <div style="display:flex;align-items:center;gap:8px">
             <span id="recapPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
             <div class="segmented">
-              <div id="recapToggleMois" class="recap-toggle active" onclick="setRecapView('mois')">Mois</div>
-              <div id="recapToggleTrimestre" class="recap-toggle" onclick="setRecapView('trimestre')">Trimestre</div>
-              <div id="recapToggleAnnee" class="recap-toggle" onclick="setRecapView('annee')">Année</div>
+              <div id="recapToggleMois" class="recap-toggle active" data-onclick="setRecapView('mois')">Mois</div>
+              <div id="recapToggleTrimestre" class="recap-toggle" data-onclick="setRecapView('trimestre')">Trimestre</div>
+              <div id="recapToggleAnnee" class="recap-toggle" data-onclick="setRecapView('annee')">Année</div>
             </div>
           </div>
         </div>
@@ -455,8 +448,8 @@
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="comptes"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn" type="button" onclick="openTransfert()" title="Virement entre deux comptes courants"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
-          <button class="btn btn-gold" type="button" onclick="openAddCompte()">+ Nouveau compte</button>
+          <button class="btn" type="button" data-onclick="openTransfert()" title="Virement entre deux comptes courants"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Virement</button>
+          <button class="btn btn-gold" type="button" data-onclick="openAddCompte()">+ Nouveau compte</button>
         </div>
       </div>
 
@@ -490,8 +483,8 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title">Virements entre comptes</span><div class="card-sub" id="transfertsSub"></div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" type="button" onclick="openTransfertRecurrentNouveau()" title="Virement automatique chaque mois"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Récurrent</button>
-            <button class="btn" type="button" onclick="openTransfert()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement</button>
+            <button class="btn" type="button" data-onclick="openTransfertRecurrentNouveau()" title="Virement automatique chaque mois"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Récurrent</button>
+            <button class="btn" type="button" data-onclick="openTransfert()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement</button>
           </div>
         </div>
         <div id="transfertsList"></div>
@@ -506,11 +499,11 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title">Solde prévu</span><div class="card-sub">Opérations futures, récurrents et épargne programmée</div></div>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <label class="check-row" style="margin:0" title="Moyenne des dépenses non récurrentes des 3 derniers mois complets, étalée chaque jour"><input type="checkbox" id="prevVariables" onchange="togglePrevVariables(this.checked)"> Dépenses courantes estimées</label>
+            <label class="check-row" style="margin:0" title="Moyenne des dépenses non récurrentes des 3 derniers mois complets, étalée chaque jour"><input type="checkbox" id="prevVariables" data-onchange="togglePrevVariables(this.checked)"> Dépenses courantes estimées</label>
             <div class="month-tabs" style="margin-bottom:0">
-              <div class="month-tab prev-horizon-btn active" data-h="30" onclick="setPrevHorizon(30)">30 j</div>
-              <div class="month-tab prev-horizon-btn" data-h="60" onclick="setPrevHorizon(60)">60 j</div>
-              <div class="month-tab prev-horizon-btn" data-h="90" onclick="setPrevHorizon(90)">90 j</div>
+              <div class="month-tab prev-horizon-btn active" data-h="30" data-onclick="setPrevHorizon(30)">30 j</div>
+              <div class="month-tab prev-horizon-btn" data-h="60" data-onclick="setPrevHorizon(60)">60 j</div>
+              <div class="month-tab prev-horizon-btn" data-h="90" data-onclick="setPrevHorizon(90)">90 j</div>
             </div>
           </div>
         </div>
@@ -525,7 +518,7 @@
             <span class="card-title">Épargne automatique</span>
             <div class="card-sub" id="virementsEpargneSub"></div>
           </div>
-          <button class="btn btn-gold" onclick="openVirementEpargne()">+ Programmer un virement</button>
+          <button class="btn btn-gold" data-onclick="openVirementEpargne()">+ Programmer un virement</button>
         </div>
         <div id="virementsEpargneList"></div>
       </div>
@@ -535,10 +528,10 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Historique des soldes</span>
           <div class="month-tabs" style="margin-bottom:0">
-            <div class="month-tab liq-periode-btn" data-periode="6m" onclick="selectLiquiditesPeriode('6m')">6 mois</div>
-            <div class="month-tab liq-periode-btn active" data-periode="1a" onclick="selectLiquiditesPeriode('1a')">1 an</div>
-            <div class="month-tab liq-periode-btn" data-periode="3a" onclick="selectLiquiditesPeriode('3a')">3 ans</div>
-            <div class="month-tab liq-periode-btn" data-periode="tout" onclick="selectLiquiditesPeriode('tout')">Tout</div>
+            <div class="month-tab liq-periode-btn" data-periode="6m" data-onclick="selectLiquiditesPeriode('6m')">6 mois</div>
+            <div class="month-tab liq-periode-btn active" data-periode="1a" data-onclick="selectLiquiditesPeriode('1a')">1 an</div>
+            <div class="month-tab liq-periode-btn" data-periode="3a" data-onclick="selectLiquiditesPeriode('3a')">3 ans</div>
+            <div class="month-tab liq-periode-btn" data-periode="tout" data-onclick="selectLiquiditesPeriode('tout')">Tout</div>
           </div>
         </div>
         <div id="liquiditesLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px"></div>
@@ -559,8 +552,8 @@
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="actifs"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn" onclick="openAddPassif()">+ Passif</button>
-          <button class="btn btn-gold" onclick="openAddActif()">+ Actif</button>
+          <button class="btn" data-onclick="openAddPassif()">+ Passif</button>
+          <button class="btn btn-gold" data-onclick="openAddActif()">+ Actif</button>
         </div>
       </div>
 
@@ -573,10 +566,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showPatrimoineTab('patr-vue',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Vue d'ensemble</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-alloc',this)"><svg class="ic" aria-hidden="true"><use href="#i-pie-chart"></use></svg> Allocation</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-variation',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Variation du patrimoine</div>
-        <div class="sub-tab" onclick="showPatrimoineTab('patr-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
+        <div class="sub-tab active" data-onclick="showPatrimoineTab('patr-vue',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Vue d'ensemble</div>
+        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-alloc',this)"><svg class="ic" aria-hidden="true"><use href="#i-pie-chart"></use></svg> Allocation</div>
+        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-variation',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Variation du patrimoine</div>
+        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
       </div>
 
       <!-- ── Vue d'ensemble : actifs & passifs ── -->
@@ -697,9 +690,9 @@
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="immobilier"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn" onclick="openLocataireModal()">+ Locataire</button>
-          <button class="btn" onclick="openChargeModal()">+ Charge</button>
-          <button class="btn btn-gold" onclick="openImmoActifModal()">+ Bien immobilier</button>
+          <button class="btn" data-onclick="openLocataireModal()">+ Locataire</button>
+          <button class="btn" data-onclick="openChargeModal()">+ Charge</button>
+          <button class="btn btn-gold" data-onclick="openImmoActifModal()">+ Bien immobilier</button>
         </div>
       </div>
 
@@ -712,10 +705,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showImmoTab('bien-list',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Mes Biens</div>
-        <div class="sub-tab" onclick="showImmoTab('locataires',this)"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg> Locataires</div>
-        <div class="sub-tab" onclick="showImmoTab('charges-tab',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Charges &amp; Taxes</div>
-        <div class="sub-tab" onclick="showImmoTab('rendement',this)"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> Rendement &amp; ROI</div>
+        <div class="sub-tab active" data-onclick="showImmoTab('bien-list',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Mes Biens</div>
+        <div class="sub-tab" data-onclick="showImmoTab('locataires',this)"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg> Locataires</div>
+        <div class="sub-tab" data-onclick="showImmoTab('charges-tab',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Charges &amp; Taxes</div>
+        <div class="sub-tab" data-onclick="showImmoTab('rendement',this)"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> Rendement &amp; ROI</div>
       </div>
 
       <div class="sub-section active" id="bien-list">
@@ -775,15 +768,15 @@
           <div class="layout-toolbar" data-layout-section="simu_pea"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
           <div class="layout-menu" id="peaToolsMenu">
-            <button class="btn" type="button" onclick="togglePeaToolsMenu(event)">⋯ Outils</button>
+            <button class="btn" type="button" data-onclick="togglePeaToolsMenu(event)">⋯ Outils</button>
             <div class="layout-menu-list">
-              <button type="button" onclick="closeLayoutMenus();refreshAllPeaCours()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser tous les cours</button>
-              <button type="button" onclick="closeLayoutMenus();openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Clé API des cours</button>
+              <button type="button" data-onclick="closeLayoutMenus();refreshAllPeaCours()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser tous les cours</button>
+              <button type="button" data-onclick="closeLayoutMenus();openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Clé API des cours</button>
               <div class="layout-menu-sep"></div>
-              <button type="button" onclick="closeLayoutMenus();openAddPeaCompte()">+ Ajouter un compte PEA / CTO</button>
+              <button type="button" data-onclick="closeLayoutMenus();openAddPeaCompte()">+ Ajouter un compte PEA / CTO</button>
             </div>
           </div>
-          <button class="btn btn-gold" type="button" onclick="openAddPeaTitre()">+ Position</button>
+          <button class="btn btn-gold" type="button" data-onclick="openAddPeaTitre()">+ Position</button>
         </div>
       </div>
 
@@ -825,10 +818,10 @@
       </div>
 
       <div class="sub-tabs" style="margin-top:20px">
-        <div class="sub-tab active" onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
-        <div class="sub-tab" onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</div>
-        <div class="sub-tab" onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
-        <div class="sub-tab" onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
+        <div class="sub-tab active" data-onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
+        <div class="sub-tab" data-onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</div>
+        <div class="sub-tab" data-onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
+        <div class="sub-tab" data-onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
       </div>
 
       <div class="sub-section active" id="inv-comptes">
@@ -899,9 +892,9 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" onclick="showSimuTab('simu-patr',this)"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Patrimoine</div>
-        <div class="sub-tab" onclick="showSimuTab('simu-immo',this)"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Immobilier</div>
-        <div class="sub-tab" onclick="showSimuTab('simu-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</div>
+        <div class="sub-tab active" data-onclick="showSimuTab('simu-patr',this)"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Patrimoine</div>
+        <div class="sub-tab" data-onclick="showSimuTab('simu-immo',this)"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Immobilier</div>
+        <div class="sub-tab" data-onclick="showSimuTab('simu-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</div>
       </div>
 
       <!-- ── Simulateur patrimonial (§19, §20) ── -->
@@ -909,27 +902,27 @@
         <div class="page-blocks" data-layout="simulations.patr" data-layout-label="Patrimoine">
         <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="month-tabs">
-            <div class="month-tab simu-scenario-btn" data-scenario="prudent" onclick="selectSimuScenario('prudent')">Prudent</div>
-            <div class="month-tab simu-scenario-btn active" data-scenario="central" onclick="selectSimuScenario('central')">Central</div>
-            <div class="month-tab simu-scenario-btn" data-scenario="dynamique" onclick="selectSimuScenario('dynamique')">Dynamique</div>
+            <div class="month-tab simu-scenario-btn" data-scenario="prudent" data-onclick="selectSimuScenario('prudent')">Prudent</div>
+            <div class="month-tab simu-scenario-btn active" data-scenario="central" data-onclick="selectSimuScenario('central')">Central</div>
+            <div class="month-tab simu-scenario-btn" data-scenario="dynamique" data-onclick="selectSimuScenario('dynamique')">Dynamique</div>
           </div>
           <div class="grid-3">
-            <div class="form-group"><label for="simuPPatrimoine">Patrimoine net initial (€)</label><input type="number" id="simuPPatrimoine" oninput="renderSimuPatrimoine()"></div>
-            <div class="form-group"><label for="simuPEpargne">Épargne mensuelle (€)</label><input type="number" id="simuPEpargne" oninput="renderSimuPatrimoine()"></div>
-            <div class="form-group"><label for="simuPCroissance">Croissance de l'épargne (%/an)</label><input type="number" step="0.1" id="simuPCroissance" oninput="renderSimuPatrimoine()" title="Regroupe l'évolution des revenus et de l'effort d'épargne"></div>
-            <div class="form-group"><label for="simuPRendement">Rendement annuel estimé (%)</label><input type="number" step="0.1" id="simuPRendement" oninput="renderSimuPatrimoine()"></div>
-            <div class="form-group"><label for="simuPImmo">Évolution immobilière (%/an)</label><input type="number" step="0.1" id="simuPImmo" oninput="renderSimuPatrimoine()"></div>
-            <div class="form-group"><label for="simuPInflation">Inflation (%/an)</label><input type="number" step="0.1" id="simuPInflation" oninput="renderSimuPatrimoine()"></div>
+            <div class="form-group"><label for="simuPPatrimoine">Patrimoine net initial (€)</label><input type="number" id="simuPPatrimoine" data-oninput="renderSimuPatrimoine()"></div>
+            <div class="form-group"><label for="simuPEpargne">Épargne mensuelle (€)</label><input type="number" id="simuPEpargne" data-oninput="renderSimuPatrimoine()"></div>
+            <div class="form-group"><label for="simuPCroissance">Croissance de l'épargne (%/an)</label><input type="number" step="0.1" id="simuPCroissance" data-oninput="renderSimuPatrimoine()" title="Regroupe l'évolution des revenus et de l'effort d'épargne"></div>
+            <div class="form-group"><label for="simuPRendement">Rendement annuel estimé (%)</label><input type="number" step="0.1" id="simuPRendement" data-oninput="renderSimuPatrimoine()"></div>
+            <div class="form-group"><label for="simuPImmo">Évolution immobilière (%/an)</label><input type="number" step="0.1" id="simuPImmo" data-oninput="renderSimuPatrimoine()"></div>
+            <div class="form-group"><label for="simuPInflation">Inflation (%/an)</label><input type="number" step="0.1" id="simuPInflation" data-oninput="renderSimuPatrimoine()"></div>
           </div>
           <div class="month-tabs" style="margin-top:4px">
-            <div class="month-tab simu-duree-btn" data-duree="5" onclick="selectSimuDuree(5)">5 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="10" onclick="selectSimuDuree(10)">10 ans</div>
-            <div class="month-tab simu-duree-btn active" data-duree="15" onclick="selectSimuDuree(15)">15 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="20" onclick="selectSimuDuree(20)">20 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="30" onclick="selectSimuDuree(30)">30 ans</div>
+            <div class="month-tab simu-duree-btn" data-duree="5" data-onclick="selectSimuDuree(5)">5 ans</div>
+            <div class="month-tab simu-duree-btn" data-duree="10" data-onclick="selectSimuDuree(10)">10 ans</div>
+            <div class="month-tab simu-duree-btn active" data-duree="15" data-onclick="selectSimuDuree(15)">15 ans</div>
+            <div class="month-tab simu-duree-btn" data-duree="20" data-onclick="selectSimuDuree(20)">20 ans</div>
+            <div class="month-tab simu-duree-btn" data-duree="30" data-onclick="selectSimuDuree(30)">30 ans</div>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--text2);cursor:pointer">
-            <input type="checkbox" id="simuPChoc" onchange="renderSimuPatrimoine()"> Tester un choc de marché immédiat (krach −30 % sur les actifs financiers)
+            <input type="checkbox" id="simuPChoc" data-onchange="renderSimuPatrimoine()"> Tester un choc de marché immédiat (krach −30 % sur les actifs financiers)
           </label>
         </div>
 
@@ -950,16 +943,16 @@
         <div class="page-blocks" data-layout="simulations.immo" data-layout-label="Immobilier">
         <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="grid-3">
-            <div class="form-group"><label for="simuIPrix">Prix du bien (€)</label><input type="number" id="simuIPrix" value="250000" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuIApport">Apport (€)</label><input type="number" id="simuIApport" value="30000" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuINotaire">Frais de notaire (€)</label><input type="number" id="simuINotaire" value="18000" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuITravaux">Travaux (€)</label><input type="number" id="simuITravaux" value="0" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuIDuree">Durée du crédit (ans)</label><input type="number" id="simuIDuree" value="25" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuITaux">Taux du crédit (%)</label><input type="number" step="0.01" id="simuITaux" value="3.5" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuIAssurance">Assurance emprunteur (%/an du capital)</label><input type="number" step="0.01" id="simuIAssurance" value="0.30" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuICharges">Charges mensuelles estimées (€)</label><input type="number" id="simuICharges" value="80" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuITaxeFonciere">Taxe foncière annuelle (€)</label><input type="number" id="simuITaxeFonciere" value="1200" oninput="renderSimuImmobilier()"></div>
-            <div class="form-group"><label for="simuILoyer">Loyer potentiel mensuel (€)</label><input type="number" id="simuILoyer" value="0" oninput="renderSimuImmobilier()" title="Laisser à 0 pour une résidence principale"></div>
+            <div class="form-group"><label for="simuIPrix">Prix du bien (€)</label><input type="number" id="simuIPrix" value="250000" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuIApport">Apport (€)</label><input type="number" id="simuIApport" value="30000" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuINotaire">Frais de notaire (€)</label><input type="number" id="simuINotaire" value="18000" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuITravaux">Travaux (€)</label><input type="number" id="simuITravaux" value="0" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuIDuree">Durée du crédit (ans)</label><input type="number" id="simuIDuree" value="25" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuITaux">Taux du crédit (%)</label><input type="number" step="0.01" id="simuITaux" value="3.5" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuIAssurance">Assurance emprunteur (%/an du capital)</label><input type="number" step="0.01" id="simuIAssurance" value="0.30" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuICharges">Charges mensuelles estimées (€)</label><input type="number" id="simuICharges" value="80" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuITaxeFonciere">Taxe foncière annuelle (€)</label><input type="number" id="simuITaxeFonciere" value="1200" data-oninput="renderSimuImmobilier()"></div>
+            <div class="form-group"><label for="simuILoyer">Loyer potentiel mensuel (€)</label><input type="number" id="simuILoyer" value="0" data-oninput="renderSimuImmobilier()" title="Laisser à 0 pour une résidence principale"></div>
           </div>
         </div>
         <div class="page-block" data-block="resultat" data-span="12" data-label="Résultat"><div id="simuImmoResult"></div></div>
@@ -971,12 +964,12 @@
         <div class="page-blocks" data-layout="simulations.av" data-layout-label="Assurance-vie">
         <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="grid-3">
-            <div class="form-group"><label for="simuAVInitial">Versement initial (€)</label><input type="number" id="simuAVInitial" value="10000" oninput="renderSimuAV()"></div>
-            <div class="form-group"><label for="simuAVMensuel">Versement mensuel (€)</label><input type="number" id="simuAVMensuel" value="200" oninput="renderSimuAV()"></div>
-            <div class="form-group"><label for="simuAVDuree">Durée (ans)</label><input type="number" id="simuAVDuree" value="15" oninput="renderSimuAV()"></div>
-            <div class="form-group"><label for="simuAVRendement">Rendement annuel estimé (%)</label><input type="number" step="0.1" id="simuAVRendement" value="4" oninput="renderSimuAV()"></div>
-            <div class="form-group"><label for="simuAVFraisVers">Frais sur versement (%)</label><input type="number" step="0.1" id="simuAVFraisVers" value="0" oninput="renderSimuAV()"></div>
-            <div class="form-group"><label for="simuAVFraisGestion">Frais de gestion annuels (%)</label><input type="number" step="0.1" id="simuAVFraisGestion" value="0.6" oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVInitial">Versement initial (€)</label><input type="number" id="simuAVInitial" value="10000" data-oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVMensuel">Versement mensuel (€)</label><input type="number" id="simuAVMensuel" value="200" data-oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVDuree">Durée (ans)</label><input type="number" id="simuAVDuree" value="15" data-oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVRendement">Rendement annuel estimé (%)</label><input type="number" step="0.1" id="simuAVRendement" value="4" data-oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVFraisVers">Frais sur versement (%)</label><input type="number" step="0.1" id="simuAVFraisVers" value="0" data-oninput="renderSimuAV()"></div>
+            <div class="form-group"><label for="simuAVFraisGestion">Frais de gestion annuels (%)</label><input type="number" step="0.1" id="simuAVFraisGestion" value="0.6" data-oninput="renderSimuAV()"></div>
           </div>
         </div>
         <div class="page-block" data-block="resultat" data-span="12" data-label="Résultat"><div id="simuAVResult"></div></div>
@@ -991,7 +984,7 @@
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="objectifs"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn btn-gold" onclick="openAddObjectif()">+ Objectif</button>
+          <button class="btn btn-gold" data-onclick="openAddObjectif()">+ Objectif</button>
         </div>
       </div>
       <div class="page-blocks" data-layout="objectifs.blocks" data-layout-label="Blocs">
@@ -1036,12 +1029,17 @@
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title" id="userBadgeSettings">—</span><span class="set-row-sub">Données synchronisées avec Supabase</span></span>
-              <button class="btn btn-danger" onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-log-out"></use></svg> Déconnexion</button>
+              <button class="btn btn-danger" data-onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-log-out"></use></svg> Déconnexion</button>
+            </div>
+            <div class="set-row set-row-static">
+              <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+              <span class="set-row-main"><span class="set-row-title">Double authentification</span><span class="set-row-sub" id="mfaStatut">—</span></span>
+              <button class="btn" type="button" id="mfaBtn" data-onclick="openMfaReglage()">Activer</button>
             </div>
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Masquer les montants</span><span class="set-row-sub">Remplace tous les montants par « •••• € » sur cet appareil. Aussi disponible avec l'œil en bas de la barre latérale.</span></span>
-              <button class="btn" type="button" id="privacyBtnSettings" onclick="toggleAmountsHidden()">Masquer</button>
+              <button class="btn" type="button" id="privacyBtnSettings" data-onclick="toggleAmountsHidden()">Masquer</button>
             </div>
           </div>
 
@@ -1049,16 +1047,16 @@
           <div class="settings-panel card" data-panel="categories">
             <div class="settings-panel-head">
               <div><h3 class="settings-title">Catégories</h3><p class="settings-sub">Classent vos dépenses et revenus dans les Opérations, le Budget et les graphiques</p></div>
-              <button class="btn" type="button" onclick="openCategorieModal(categTypeAffiche, null)"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg> Ajouter une catégorie</button>
+              <button class="btn" type="button" data-onclick="openNouvelleCategorie()"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg> Ajouter une catégorie</button>
             </div>
             <div class="segmented" style="display:inline-flex;margin-bottom:12px">
-              <div class="recap-toggle" data-categ-type="depense" onclick="selectCategType('depense')">Dépenses <span class="seg-count"></span></div>
-              <div class="recap-toggle" data-categ-type="revenu" onclick="selectCategType('revenu')">Revenus <span class="seg-count"></span></div>
+              <div class="recap-toggle" data-categ-type="depense" data-onclick="selectCategType('depense')">Dépenses <span class="seg-count"></span></div>
+              <div class="recap-toggle" data-categ-type="revenu" data-onclick="selectCategType('revenu')">Revenus <span class="seg-count"></span></div>
             </div>
             <div class="set-list" id="categSettingsList"></div>
             <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px">
               <p class="form-hint">Renommer une catégorie met à jour les opérations, les récurrents, les règles d'import et le budget prévisionnel. Les virements gardent leurs propres catégories.</p>
-              <button type="button" class="link-btn form-hint" id="categRestore" style="color:var(--gold)" onclick="restaurerCategoriesParDefaut()"></button>
+              <button type="button" class="link-btn form-hint" id="categRestore" style="color:var(--gold)" data-onclick="restaurerCategoriesParDefaut()"></button>
             </div>
           </div>
 
@@ -1067,9 +1065,9 @@
             <div class="settings-panel-head"><div><h3 class="settings-title">Opérations récurrentes</h3><p class="settings-sub">Salaires, dépenses fixes et virements ajoutés automatiquement au Budget à leur date</p></div></div>
             <div id="salaryBadgeWrapSettings" style="margin-bottom:14px"></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button class="btn btn-gold" onclick="openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Gérer les opérations récurrentes</button>
-              <button class="btn" onclick="openTransfertRecurrentNouveau()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement récurrent</button>
-              <button class="btn" onclick="applyEcheancesNow()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Appliquer les échéances</button>
+              <button class="btn btn-gold" data-onclick="openRecurrentsModal()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Gérer les opérations récurrentes</button>
+              <button class="btn" data-onclick="openTransfertRecurrentNouveau()"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg> Nouveau virement récurrent</button>
+              <button class="btn" data-onclick="applyEcheancesNow()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Appliquer les échéances</button>
             </div>
           </div>
 
@@ -1082,20 +1080,20 @@
                 <span class="set-row-sub">Fichier complet avec empreinte SHA-256 (détecte toute corruption ou modification à l'import). La clé API n'y figure pas.</span>
                 <span class="set-row-sub" id="lastExportInfo" style="font-family:var(--font-mono)"></span></span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-                <button class="btn" onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> Exporter</button>
-                <button class="btn" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer</button>
-                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                <button class="btn" data-onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> Exporter</button>
+                <button class="btn" data-onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" data-onchange="importData(event)">
               </div>
             </div>
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Versions en ligne</span><span class="set-row-sub">Une version au plus par quart d'heure, gardée 30 jours. Restaurer en télécharge d'abord une copie de l'état actuel. Pour la dernière modification, Ctrl+Z suffit.</span></span>
-              <button class="btn" onclick="openVersions()">Voir les versions</button>
+              <button class="btn" data-onclick="openVersions()">Voir les versions</button>
             </div>
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Relevé bancaire CSV</span><span class="set-row-sub">Aperçu obligatoire, doublons détectés, règles de catégorisation. Le fichier est lu dans le navigateur.</span></span>
-              <button class="btn" onclick="openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un CSV</button>
+              <button class="btn" data-onclick="openImportCsv()"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> Importer un CSV</button>
             </div>
           </div>
 
@@ -1103,7 +1101,7 @@
           <div class="settings-panel card" data-panel="navigation">
             <div class="settings-panel-head">
               <div><h3 class="settings-title">Bandeau latéral</h3><p class="settings-sub">Pages affichées dans la navigation. Masquer une page ne supprime aucune donnée ; « Paramètres » reste toujours visible.</p></div>
-              <button class="btn" onclick="resetNavAdmin()" title="Réafficher toutes les pages">Tout réafficher</button>
+              <button class="btn" data-onclick="resetNavAdmin()" title="Réafficher toutes les pages">Tout réafficher</button>
             </div>
             <div id="navAdminList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
           </div>
@@ -1111,14 +1109,14 @@
           <!-- ── Cours en ligne ── -->
           <div class="settings-panel card" data-panel="cours">
             <div class="settings-panel-head"><div><h3 class="settings-title">Cours en ligne</h3><p class="settings-sub">Clé API Alpha Vantage utilisée pour actualiser les cours PEA / CTO</p></div></div>
-            <button class="btn" onclick="openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Paramètres de l'API</button>
+            <button class="btn" data-onclick="openApiSettingsModal()"><svg class="ic" aria-hidden="true"><use href="#i-key"></use></svg> Paramètres de l'API</button>
           </div>
 
           <!-- ── Devises (js/devises.js) ── -->
           <div class="settings-panel card" data-panel="devises">
             <div class="settings-panel-head">
               <div><h3 class="settings-title">Devises</h3><p class="settings-sub">Conversion en euros des positions cotées en devise étrangère. Taux de référence de la BCE (mis à jour une fois par jour ouvré), ou saisi à la main s'il est indisponible. Les achats et ventes gardent le taux du jour de l'opération.</p></div>
-              <button class="btn" onclick="majTauxBCE(true)" title="Récupérer les derniers taux de la BCE"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser</button>
+              <button class="btn" data-onclick="majTauxBCE(true)" title="Récupérer les derniers taux de la BCE"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser</button>
             </div>
             <div id="devisesSettingsList" class="set-list"></div>
           </div>
@@ -1147,9 +1145,9 @@
       <p class="form-hint" style="margin:0 0 8px">Une catégorie n'appartient qu'à une ligne : la cocher ici la retire de sa ligne actuelle (indiquée en gris).</p>
       <div id="plCategs" class="pl-categs"></div></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="plDeleteBtn" style="margin-right:auto" onclick="deletePlanLigne()">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPlanLigne')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePlanLigne()">Enregistrer</button>
+      <button class="btn btn-danger" id="plDeleteBtn" style="margin-right:auto" data-onclick="deletePlanLigne()">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPlanLigne')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePlanLigne()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1159,20 +1157,39 @@
     <input type="hidden" id="pgId">
     <div class="form-group"><label for="pgNom">Nom du groupe</label><input type="text" id="pgNom" maxlength="40" placeholder="ex : Charges fixes"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="pgDeleteBtn" style="margin-right:auto" onclick="deletePlanGroupe()">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPlanGroupe')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePlanGroupe()">Enregistrer</button>
+      <button class="btn btn-danger" id="pgDeleteBtn" style="margin-right:auto" data-onclick="deletePlanGroupe()">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPlanGroupe')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePlanGroupe()">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <!-- Modal Versions en ligne (js/historique.js) -->
+<!-- Modal Double authentification (js/double-auth.js) -->
+<div class="modal-overlay" id="modalMfa">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">Activer la double authentification</div>
+    <p class="form-hint">1. Scannez ce QR code avec une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 2FAS…).</p>
+    <img id="mfaQr" class="mfa-qr" alt="QR code de double authentification">
+    <p class="form-hint">Sans appareil photo, saisissez cette clé dans l'application : <code id="mfaSecret" class="mfa-secret"></code></p>
+    <div class="form-group" style="margin-top:12px">
+      <label for="mfaCodeActivation">2. Code affiché par l'application</label>
+      <input type="text" id="mfaCodeActivation" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" data-onkeydown="if(event.key==='Enter')confirmerActivationMfa()">
+    </div>
+    <div class="form-hint" id="mfaActivationMsg" style="color:var(--red);min-height:18px"></div>
+    <div class="modal-actions">
+      <button class="btn" data-onclick="annulerActivationMfa()">Annuler</button>
+      <button class="btn btn-gold" data-onclick="confirmerActivationMfa()">Activer</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalVersions">
   <div class="modal" style="max-width:520px">
     <div class="modal-title">Versions enregistrées en ligne</div>
     <p class="form-hint" style="margin-bottom:12px">Versions conservées 30 jours. La plus récente est en haut.</p>
     <div id="versionsListe" class="versions-liste"></div>
-    <div class="modal-actions"><button class="btn" onclick="closeModal('modalVersions')">Fermer</button></div>
+    <div class="modal-actions"><button class="btn" data-onclick="closeModal('modalVersions')">Fermer</button></div>
   </div>
 </div>
 
@@ -1193,9 +1210,9 @@
       <div class="form-group" id="catRemplacementWrap" style="margin:10px 0 0"><label for="catRemplacement">En cas de suppression, déplacer vers</label><select id="catRemplacement"></select></div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-danger" style="margin-right:auto" id="catDeleteBtn" onclick="deleteCategorie()"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer</button>
-      <button class="btn" onclick="closeModal('modalCategorie')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveCategorie()">Enregistrer</button>
+      <button class="btn btn-danger" style="margin-right:auto" id="catDeleteBtn" data-onclick="deleteCategorie()"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalCategorie')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveCategorie()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1217,8 +1234,8 @@
     <div class="card-title" style="margin:18px 0 8px">Mouvements</div>
     <div id="cdMouvements"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="ouvrirPageCompteDetail()"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg> Ouvrir la page</button>
-      <button class="btn btn-gold" onclick="closeModal('modalCompteDetail')">Fermer</button>
+      <button class="btn" data-onclick="ouvrirPageCompteDetail()"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg> Ouvrir la page</button>
+      <button class="btn btn-gold" data-onclick="closeModal('modalCompteDetail')">Fermer</button>
     </div>
   </div>
 </div>
@@ -1229,27 +1246,27 @@
     <div class="modal-title" id="trModalTitle">Virement entre comptes</div>
     <input type="hidden" id="trEditId"><input type="hidden" id="trEditRecId">
     <div class="transfer-pair">
-      <div class="form-group"><label for="trSource">Depuis</label><select id="trSource" onchange="updateTransfertInfo()"></select></div>
-      <button type="button" class="icon-btn transfer-swap" onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg></button>
-      <div class="form-group"><label for="trDest">Vers</label><select id="trDest" onchange="updateTransfertInfo()"></select></div>
+      <div class="form-group"><label for="trSource">Depuis</label><select id="trSource" data-onchange="updateTransfertInfo()"></select></div>
+      <button type="button" class="icon-btn transfer-swap" data-onclick="swapTransfertComptes()" title="Inverser les comptes" aria-label="Inverser les comptes"><svg class="ic" aria-hidden="true"><use href="#i-transfer"></use></svg></button>
+      <div class="form-group"><label for="trDest">Vers</label><select id="trDest" data-onchange="updateTransfertInfo()"></select></div>
     </div>
     <div class="grid-2">
-      <div class="form-group"><label for="trMontant">Montant (€)</label><input type="number" id="trMontant" min="0" step="0.01" placeholder="0" oninput="updateTransfertInfo()"></div>
-      <div class="form-group"><label for="trDate" id="trDateLabel">Date</label><input type="date" id="trDate" onchange="onTransfertDateChange()"></div>
+      <div class="form-group"><label for="trMontant">Montant (€)</label><input type="number" id="trMontant" min="0" step="0.01" placeholder="0" data-oninput="updateTransfertInfo()"></div>
+      <div class="form-group"><label for="trDate" id="trDateLabel">Date</label><input type="date" id="trDate" data-onchange="onTransfertDateChange()"></div>
     </div>
     <div class="form-group"><label for="trLabel">Libellé</label><input type="text" id="trLabel" placeholder="ex: Alimentation compte joint"></div>
     <div class="repeat-box" id="trRepeatBox">
-      <label class="check-row" id="trRepeatToggle"><input type="checkbox" id="trRepeat" onchange="toggleTransfertRepeat()"> <svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Répéter chaque mois</label>
+      <label class="check-row" id="trRepeatToggle"><input type="checkbox" id="trRepeat" data-onchange="toggleTransfertRepeat()"> <svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg> Répéter chaque mois</label>
       <div class="grid-2" id="trRepeatFields" style="display:none;margin-top:12px">
-        <div class="form-group" style="margin-bottom:0"><label for="trJour">Jour du mois (1-31)</label><input type="number" id="trJour" min="1" max="31" oninput="updateTransfertInfo()"></div>
-        <div class="form-group" style="margin-bottom:0"><label for="trFin">Jusqu'à (vide = sans fin)</label><input type="month" id="trFin" oninput="updateTransfertInfo()"></div>
+        <div class="form-group" style="margin-bottom:0"><label for="trJour">Jour du mois (1-31)</label><input type="number" id="trJour" min="1" max="31" data-oninput="updateTransfertInfo()"></div>
+        <div class="form-group" style="margin-bottom:0"><label for="trFin">Jusqu'à (vide = sans fin)</label><input type="month" id="trFin" data-oninput="updateTransfertInfo()"></div>
       </div>
     </div>
     <div id="trInfo" class="form-hint"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" onclick="deleteTransfertDepuisModale()">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalTransfert')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveTransfert()">Enregistrer</button>
+      <button class="btn btn-danger" id="trDeleteBtn" style="display:none;margin-right:auto" data-onclick="deleteTransfertDepuisModale()">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalTransfert')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveTransfert()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1261,18 +1278,18 @@
     <input type="hidden" id="pvTitreId"><input type="hidden" id="pvEditId">
     <div class="form-hint" id="pvTitreLabel" style="margin-bottom:14px"></div>
     <div class="grid-2">
-      <div class="form-group"><label for="pvDate">Date</label><input type="date" id="pvDate" onchange="fxPrefill('pv');updatePeaVenteInfo()"></div>
-      <div class="form-group"><label for="pvQte">Quantité vendue</label><input type="number" id="pvQte" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
-      <div class="form-group"><label for="pvPrix" id="pvPrixLabel">Prix unitaire (€)</label><input type="number" id="pvPrix" min="0" step="any" oninput="updatePeaVenteInfo()"></div>
-      <div class="form-group"><label for="pvFrais">Frais (€)</label><input type="number" id="pvFrais" min="0" step="0.01" value="0" oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvDate">Date</label><input type="date" id="pvDate" data-onchange="fxPrefill('pv');updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvQte">Quantité vendue</label><input type="number" id="pvQte" min="0" step="any" data-oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvPrix" id="pvPrixLabel">Prix unitaire (€)</label><input type="number" id="pvPrix" min="0" step="any" data-oninput="updatePeaVenteInfo()"></div>
+      <div class="form-group"><label for="pvFrais">Frais (€)</label><input type="number" id="pvFrais" min="0" step="0.01" value="0" data-oninput="updatePeaVenteInfo()"></div>
     </div>
-    <div class="form-group" id="pvFxWrap" style="display:none"><label for="pvChange" id="pvChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="pvChange" step="0.000001" min="0" placeholder="Vide = taux du jour" oninput="updatePeaVenteInfo()"></div>
+    <div class="form-group" id="pvFxWrap" style="display:none"><label for="pvChange" id="pvChangeLabel">Taux de change (€ pour 1 unité)</label><input type="number" id="pvChange" step="0.000001" min="0" placeholder="Vide = taux du jour" data-oninput="updatePeaVenteInfo()"></div>
     <div class="form-group"><label for="pvCompte">Produit de la vente crédité sur</label><select id="pvCompte"></select></div>
     <div id="pvInfo" class="form-hint"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="pvDeleteBtn" style="display:none;margin-right:auto" onclick="deletePeaMouvement('ventes', document.getElementById('pvTitreId').value, document.getElementById('pvEditId').value)">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPeaVente')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePeaVente()">Enregistrer</button>
+      <button class="btn btn-danger" id="pvDeleteBtn" style="display:none;margin-right:auto" data-onclick="deletePeaMouvement('ventes', document.getElementById('pvTitreId').value, document.getElementById('pvEditId').value)">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPeaVente')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePeaVente()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1290,9 +1307,9 @@
     <div class="form-group"><label for="pdCompte">Crédité sur</label><select id="pdCompte"></select></div>
     <p class="form-hint">Crédité sur un compte courant, le dividende est ajouté aux Opérations comme revenu « Dividendes ». Sinon, il reste dans le compte-titres (espèces non suivies) et n'apparaît qu'ici.</p>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="pdDeleteBtn" style="display:none;margin-right:auto" onclick="deletePeaMouvement('dividendes', document.getElementById('pdTitreId').value, document.getElementById('pdEditId').value)">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPeaDividende')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePeaDividende()">Enregistrer</button>
+      <button class="btn btn-danger" id="pdDeleteBtn" style="display:none;margin-right:auto" data-onclick="deletePeaMouvement('dividendes', document.getElementById('pdTitreId').value, document.getElementById('pdEditId').value)">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPeaDividende')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePeaDividende()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1307,9 +1324,9 @@
     <div class="form-group"><label for="cptSoldeInitial">Solde initial (€)</label><input type="number" id="cptSoldeInitial" step="0.01" placeholder="0"></div>
     <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cptInclureBudget" checked> Compter ce compte dans le budget</label><div style="font-size:11px;color:var(--text3);margin-top:4px">Décoché : les opérations et le solde du compte restent suivis, mais n'entrent pas dans les revenus, dépenses et récapitulatifs du budget.</div></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="cptDeleteBtn" style="display:none" onclick="deleteCompte()">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalCompte')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveCompte()">Enregistrer</button>
+      <button class="btn btn-danger" id="cptDeleteBtn" style="display:none" data-onclick="deleteCompte()">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalCompte')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveCompte()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1320,14 +1337,14 @@
     <div class="modal-title" id="rapproTitre">Rapprochement</div>
     <p class="form-hint" style="margin-bottom:12px">Saisissez le solde affiché par votre banque à une date (fin de journée). L'application le compare au solde calculé à partir de vos opérations.</p>
     <div class="grid-2">
-      <div class="form-group"><label for="rapproDate">Date du relevé</label><input type="date" id="rapproDate" oninput="majApercuRapprochement()"></div>
-      <div class="form-group"><label for="rapproSolde">Solde de la banque (€)</label><input type="number" id="rapproSolde" step="0.01" inputmode="decimal" oninput="majApercuRapprochement()" onkeydown="if(event.key==='Enter')saveRapprochement()"></div>
+      <div class="form-group"><label for="rapproDate">Date du relevé</label><input type="date" id="rapproDate" data-oninput="majApercuRapprochement()"></div>
+      <div class="form-group"><label for="rapproSolde">Solde de la banque (€)</label><input type="number" id="rapproSolde" step="0.01" inputmode="decimal" data-oninput="majApercuRapprochement()" data-onkeydown="if(event.key==='Enter')saveRapprochement()"></div>
     </div>
     <div id="rapproApercu" class="rappro-apercu"></div>
-    <div class="modal-actions"><button class="btn btn-gold" onclick="saveRapprochement()">Enregistrer le relevé</button></div>
+    <div class="modal-actions"><button class="btn btn-gold" data-onclick="saveRapprochement()">Enregistrer le relevé</button></div>
     <div class="settings-label" style="margin:16px 0 6px">Relevés enregistrés</div>
     <div id="rapproListe" class="versions-liste"></div>
-    <div class="modal-actions"><button class="btn" onclick="closeModal('modalRapprochement')">Fermer</button></div>
+    <div class="modal-actions"><button class="btn" data-onclick="closeModal('modalRapprochement')">Fermer</button></div>
   </div>
 </div>
 
@@ -1337,7 +1354,7 @@
     <div class="modal-title" id="budgetModalTitle">Nouvelle Opération</div>
     <div class="form-group">
       <label for="bType">Type</label>
-      <select id="bType" onchange="updateCategChips()">
+      <select id="bType" data-onchange="updateCategChips()">
         <option value="revenu">Revenu</option><option value="depense">Dépense</option>
       </select>
     </div>
@@ -1361,8 +1378,8 @@
       <div class="form-group"><label for="bDate">Date</label><input type="date" id="bDate"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalBudget')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveBudget()">Enregistrer</button>
+      <button class="btn" data-onclick="closeModal('modalBudget')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveBudget()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1375,7 +1392,7 @@
 
     <div class="form-group">
       <label for="aCategory">Catégorie d'actif</label>
-      <select id="aCategory" onchange="toggleActifFields()">
+      <select id="aCategory" data-onchange="toggleActifFields()">
         <option value="liquide">Liquide — Livret A, LDD, Cash</option>
         <option value="semiliquide">Semi-liquide — PEL, Assurance-vie, Crypto</option>
         <option value="immobilier">Immobilier</option>
@@ -1447,8 +1464,8 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalActif')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveActif()">Enregistrer</button>
+      <button class="btn" data-onclick="closeModal('modalActif')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveActif()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1471,8 +1488,8 @@
     <div class="form-group"><label id="opMontantLabel" for="opMontant">Montant (€)</label><input type="number" id="opMontant" placeholder="0"></div>
     <div id="opDateWrap" class="form-group"><label for="opDate">Date de l'opération</label><input type="date" id="opDate"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalActifOp')">Annuler</button>
-      <button class="btn btn-gold" onclick="applyActifOp()">Appliquer</button>
+      <button class="btn" data-onclick="closeModal('modalActifOp')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="applyActifOp()">Appliquer</button>
     </div>
   </div>
 </div>
@@ -1493,9 +1510,9 @@
     </div>
     <div class="form-group"><label for="pJour">Jour de prélèvement (1-31)</label><input type="number" id="pJour" min="1" max="31" value="1"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" onclick="deletePassif(document.getElementById('pEditId').value)" id="pDeleteBtn" style="display:none">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPassif')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePassif()">Enregistrer</button>
+      <button class="btn btn-danger" data-onclick="deletePassif(document.getElementById('pEditId').value)" id="pDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPassif')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePassif()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1508,7 +1525,7 @@
     <div class="form-group"><label for="oLabel">Libellé</label><input type="text" id="oLabel" placeholder="ex: Fonds de sécurité, Apport immobilier..."></div>
     <div class="form-group">
       <label for="oSource">Montant suivi</label>
-      <select id="oSource" onchange="toggleObjectifSourceFields()">
+      <select id="oSource" data-onchange="toggleObjectifSourceFields()">
         <option value="manuel">Montant suivi manuellement</option>
         <option value="patrimoine">Patrimoine net global</option>
         <option value="compte">Un compte spécifique</option>
@@ -1533,9 +1550,9 @@
       <div class="form-group"><label for="oEcheance">Échéance</label><input type="month" id="oEcheance"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-danger" onclick="deleteObjectif(document.getElementById('oEditId').value)" id="oDeleteBtn" style="display:none">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalObjectif')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveObjectif()">Enregistrer</button>
+      <button class="btn btn-danger" data-onclick="deleteObjectif(document.getElementById('oEditId').value)" id="oDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalObjectif')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveObjectif()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1547,24 +1564,24 @@
     <div class="grid-2">
       <div class="form-group">
         <label for="csvFile">Fichier CSV (export de votre banque)</label>
-        <button type="button" class="btn" onclick="document.getElementById('csvFile').click()">Choisir un fichier…</button>
-        <input type="file" id="csvFile" accept=".csv,.txt,text/csv" style="display:none" onchange="csvOnFile(event)">
+        <button type="button" class="btn" data-onclick="document.getElementById('csvFile').click()">Choisir un fichier…</button>
+        <input type="file" id="csvFile" accept=".csv,.txt,text/csv" style="display:none" data-onchange="csvOnFile(event)">
         <span id="csvFileName" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-left:10px"></span>
       </div>
       <div class="form-group">
         <label for="csvCompte">Compte de rattachement</label>
-        <select id="csvCompte" onchange="csvRebuild()"><option value="">— Aucun compte —</option></select>
+        <select id="csvCompte" data-onchange="csvRebuild()"><option value="">— Aucun compte —</option></select>
       </div>
     </div>
     <div id="csvMapping" style="display:none">
       <div class="grid-3">
-        <div class="form-group"><label for="csvColDate">Colonne Date</label><select id="csvColDate" onchange="csvRebuild()"></select></div>
-        <div class="form-group"><label for="csvColLabel">Colonne Libellé</label><select id="csvColLabel" onchange="csvRebuild()"></select></div>
-        <div class="form-group"><label for="csvColMontant">Montant unique (signé)</label><select id="csvColMontant" onchange="csvRebuild()"></select></div>
-        <div class="form-group"><label for="csvColDebit">Colonne Débit</label><select id="csvColDebit" onchange="csvRebuild()"></select></div>
-        <div class="form-group"><label for="csvColCredit">Colonne Crédit</label><select id="csvColCredit" onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColDate">Colonne Date</label><select id="csvColDate" data-onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColLabel">Colonne Libellé</label><select id="csvColLabel" data-onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColMontant">Montant unique (signé)</label><select id="csvColMontant" data-onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColDebit">Colonne Débit</label><select id="csvColDebit" data-onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColCredit">Colonne Crédit</label><select id="csvColCredit" data-onchange="csvRebuild()"></select></div>
         <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:10px">
-          <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="csvHasHeader" style="width:auto" onchange="csvRebuild()"> La 1re ligne est un en-tête</label>
+          <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="csvHasHeader" style="width:auto" data-onchange="csvRebuild()"> La 1re ligne est un en-tête</label>
         </div>
       </div>
       <div id="csvSummary" style="font-family:var(--font-mono);font-size:12px;color:var(--gold);margin:4px 0 10px"></div>
@@ -1576,15 +1593,15 @@
       <div class="grid-3" style="align-items:end">
         <div class="form-group"><label for="csvRuleMotif">Le libellé contient</label><input type="text" id="csvRuleMotif" placeholder="ex: CARREFOUR"></div>
         <div class="form-group"><label for="csvRuleType">Type</label>
-          <select id="csvRuleType" onchange="csvRuleTypeChanged()"><option value="depense">Dépense</option><option value="revenu">Revenu</option></select></div>
+          <select id="csvRuleType" data-onchange="csvRuleTypeChanged()"><option value="depense">Dépense</option><option value="revenu">Revenu</option></select></div>
         <div class="form-group"><label for="csvRuleCateg">Catégorie</label><select id="csvRuleCateg"></select></div>
       </div>
-      <button type="button" class="btn" onclick="csvAddRule()">+ Ajouter la règle</button>
+      <button type="button" class="btn" data-onclick="csvAddRule()">+ Ajouter la règle</button>
     </details>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="csvUndoBtn" style="display:none;margin-right:auto" onclick="undoLastImport()">Annuler le dernier import</button>
-      <button class="btn" onclick="closeModal('modalImportCsv')">Annuler</button>
-      <button class="btn btn-gold" id="csvConfirmBtn" onclick="csvConfirmImport()" disabled>Importer</button>
+      <button class="btn btn-danger" id="csvUndoBtn" style="display:none;margin-right:auto" data-onclick="undoLastImport()">Annuler le dernier import</button>
+      <button class="btn" data-onclick="closeModal('modalImportCsv')">Annuler</button>
+      <button class="btn btn-gold" id="csvConfirmBtn" data-onclick="csvConfirmImport()" disabled>Importer</button>
     </div>
   </div>
 </div>
@@ -1594,20 +1611,20 @@
   <div class="modal">
     <div class="modal-title" id="vrModalTitle">Nouveau virement programmé</div>
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Chaque mois, au jour choisi et jamais en avance : le compte est débité et le livret crédité. Ce n'est pas une dépense, votre patrimoine net ne change pas.</p>
-    <div class="form-group"><label for="vrActif">Vers (livret / épargne)</label><select id="vrActif" onchange="onVirementActifChange()"></select></div>
-    <div class="form-group"><label for="vrCompte">Depuis le compte</label><select id="vrCompte" onchange="updateVirementInfo()"></select></div>
+    <div class="form-group"><label for="vrActif">Vers (livret / épargne)</label><select id="vrActif" data-onchange="onVirementActifChange()"></select></div>
+    <div class="form-group"><label for="vrCompte">Depuis le compte</label><select id="vrCompte" data-onchange="updateVirementInfo()"></select></div>
     <div class="grid-2">
       <div class="form-group"><label for="vrMontant">Montant mensuel (€)</label><input type="number" id="vrMontant" min="0" step="0.01" placeholder="200"></div>
-      <div class="form-group"><label for="vrJour">Jour du mois (1-31)</label><input type="number" id="vrJour" min="1" max="31" value="1" oninput="updateVirementInfo()"></div>
+      <div class="form-group"><label for="vrJour">Jour du mois (1-31)</label><input type="number" id="vrJour" min="1" max="31" value="1" data-oninput="updateVirementInfo()"></div>
     </div>
     <div class="form-group" id="vrRattrapageWrap">
-      <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="vrRattrapage" onchange="updateVirementInfo()"> Appliquer aussi l'échéance de ce mois-ci si son jour est passé</label>
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="vrRattrapage" data-onchange="updateVirementInfo()"> Appliquer aussi l'échéance de ce mois-ci si son jour est passé</label>
     </div>
     <div id="vrInfo" style="font-size:12px;color:var(--text3);font-family:var(--font-mono);margin-bottom:8px"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="vrStopBtn" onclick="stopVirementEpargne()" style="margin-right:auto;display:none">Arrêter</button>
-      <button class="btn" onclick="closeModal('modalVirement')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveVirementEpargne()">Enregistrer</button>
+      <button class="btn btn-danger" id="vrStopBtn" data-onclick="stopVirementEpargne()" style="margin-right:auto;display:none">Arrêter</button>
+      <button class="btn" data-onclick="closeModal('modalVirement')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveVirementEpargne()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1619,8 +1636,8 @@
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--font-mono)">Salaires, virements reçus, dépenses fixes… Chaque opération est ajoutée aux Opérations le jour choisi de chaque mois — jamais en avance.</p>
     <div id="recurrentsList"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalRecurrents')">Fermer</button>
-      <button class="btn btn-gold" onclick="openRecurrentForm()">+ Ajouter</button>
+      <button class="btn" data-onclick="closeModal('modalRecurrents')">Fermer</button>
+      <button class="btn btn-gold" data-onclick="openRecurrentForm()">+ Ajouter</button>
     </div>
   </div>
 </div>
@@ -1632,7 +1649,7 @@
     <input type="hidden" id="salEditId">
     <div class="grid-2">
       <div class="form-group"><label for="salType">Type</label>
-        <select id="salType" onchange="onRecurrentTypeChange()">
+        <select id="salType" data-onchange="onRecurrentTypeChange()">
           <option value="revenu">Revenu (salaire, virement reçu…)</option>
           <option value="depense">Dépense fixe</option>
           <option value="virement">Virement entre mes comptes</option>
@@ -1677,9 +1694,9 @@
       </div>
     </fieldset>
     <div class="modal-actions">
-      <button class="btn btn-danger" onclick="deleteRecurrent(document.getElementById('salEditId').value)" id="salDeleteBtn" style="display:none">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalRecurrent')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveRecurrent()">Enregistrer</button>
+      <button class="btn btn-danger" data-onclick="deleteRecurrent(document.getElementById('salEditId').value)" id="salDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalRecurrent')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveRecurrent()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1715,8 +1732,8 @@
     </div>
     <div class="form-group"><label for="immoAdresse">Adresse</label><input type="text" id="immoAdresse" placeholder="ex: 12 rue des Fleurs, 44000 Nantes"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalImmoActif')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveImmoBien()">Enregistrer</button>
+      <button class="btn" data-onclick="closeModal('modalImmoActif')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveImmoBien()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1740,9 +1757,9 @@
     </div>
     <div class="form-group"><label for="locNotes">Notes</label><textarea id="locNotes" rows="2" placeholder="État des lieux, remarques..."></textarea></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="locDeleteBtn" style="display:none;margin-right:auto" onclick="deleteLocataire(document.getElementById('locEditId').value)">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalLocataire')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveLocataire()">Enregistrer</button>
+      <button class="btn btn-danger" id="locDeleteBtn" style="display:none;margin-right:auto" data-onclick="deleteLocataire(document.getElementById('locEditId').value)">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalLocataire')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveLocataire()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1756,7 +1773,7 @@
       <select id="chargeBienId"></select>
     </div>
     <div class="form-group"><label for="chargeType">Type de charge</label>
-      <select id="chargeType" onchange="updateChargeLabel()">
+      <select id="chargeType" data-onchange="updateChargeLabel()">
         <option value="taxe_fonciere">Taxe foncière</option>
         <option value="assurance_pno">Assurance PNO (propriétaire non occupant)</option>
         <option value="assurance_loyers">Assurance loyers impayés</option>
@@ -1786,9 +1803,9 @@
     </div>
     <div class="form-group"><label for="chargeDate">Date / Année de référence</label><input type="date" id="chargeDate"></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="chargeDeleteBtn" style="display:none;margin-right:auto" onclick="deleteCharge(document.getElementById('chargeEditId').value)">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalCharge')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveCharge()">Enregistrer</button>
+      <button class="btn btn-danger" id="chargeDeleteBtn" style="display:none;margin-right:auto" data-onclick="deleteCharge(document.getElementById('chargeEditId').value)">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalCharge')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveCharge()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1799,7 +1816,7 @@
     <div class="modal-title" id="peaCompteModalTitle">Nouveau Compte</div>
     <input type="hidden" id="pcEditId">
     <div class="form-group"><label for="pcType">Type de compte</label>
-      <select id="pcType" onchange="togglePcPlafondField()">
+      <select id="pcType" data-onchange="togglePcPlafondField()">
         <option value="PEA">PEA — Plan d'Épargne en Actions</option>
         <option value="PEA-PME">PEA-PME</option>
         <option value="CTO">CTO — Compte-Titres Ordinaire</option>
@@ -1817,9 +1834,9 @@
     <div class="form-group" id="pcOuvertureWrap"><label for="pcDateOuverture">Date d'ouverture (premier versement) — optionnel</label><input type="date" id="pcDateOuverture">
       <p class="form-hint" style="margin-top:4px">Point de départ des 5 ans du PEA. Vide : date du premier achat (estimation).</p></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" onclick="deletePeaCompte()" id="pcDeleteBtn" style="display:none">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPeaCompte')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePeaCompte()">Enregistrer</button>
+      <button class="btn btn-danger" data-onclick="deletePeaCompte()" id="pcDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPeaCompte')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePeaCompte()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1836,7 +1853,7 @@
     </div>
     <div class="grid-2">
       <div class="form-group"><label for="ptDevise">Devise</label>
-        <select id="ptDevise" onchange="toggleFxFraisField()">
+        <select id="ptDevise" data-onchange="toggleFxFraisField()">
           <option value="EUR">EUR (€)</option>
           <option value="USD">USD ($)</option>
           <option value="GBP">GBP (£)</option>
@@ -1854,7 +1871,7 @@
     <div class="grid-2">
       <div class="form-group"><label for="ptCours">Cours actuel — optionnel</label><input type="number" id="ptCours" step="0.01" min="0" placeholder="Vide = dernier prix d'achat"></div>
       <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:10px">
-        <button type="button" class="btn btn-blue" style="width:100%" onclick="fetchPeaTitreCoursForm()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Récupérer le cours (API)</button>
+        <button type="button" class="btn btn-blue" style="width:100%" data-onclick="fetchPeaTitreCoursForm()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Récupérer le cours (API)</button>
       </div>
     </div>
     <div id="ptCoursMeta" style="font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-top:-8px;margin-bottom:12px"></div>
@@ -1862,7 +1879,7 @@
       <hr class="divider" style="margin:8px 0 14px">
       <div class="card-title" style="margin-bottom:12px">Premier achat</div>
       <div class="grid-2">
-        <div class="form-group"><label for="ptDate">Date d'achat</label><input type="date" id="ptDate" onchange="fxPrefill('pt')"></div>
+        <div class="form-group"><label for="ptDate">Date d'achat</label><input type="date" id="ptDate" data-onchange="fxPrefill('pt')"></div>
         <div class="form-group"><label for="ptQte">Quantité</label><input type="number" id="ptQte" step="0.0001" min="0" placeholder="ex: 10"></div>
       </div>
       <div class="grid-2">
@@ -1876,8 +1893,8 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalPeaTitre')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePeaTitre()">Enregistrer</button>
+      <button class="btn" data-onclick="closeModal('modalPeaTitre')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePeaTitre()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1889,7 +1906,7 @@
     <input type="hidden" id="paTitreId"><input type="hidden" id="paEditId">
     <div style="font-family:var(--font-mono);font-size:13px;color:var(--gold);margin-bottom:16px" id="paTitreLabel"></div>
     <div class="grid-2">
-      <div class="form-group"><label for="paDate">Date d'achat</label><input type="date" id="paDate" onchange="fxPrefill('pa')"></div>
+      <div class="form-group"><label for="paDate">Date d'achat</label><input type="date" id="paDate" data-onchange="fxPrefill('pa')"></div>
       <div class="form-group"><label for="paQte">Quantité</label><input type="number" id="paQte" step="0.0001" min="0" placeholder="ex: 5"></div>
     </div>
     <div class="grid-2">
@@ -1903,9 +1920,9 @@
     <div class="form-group"><label for="paCompte">Payé depuis</label><select id="paCompte"></select>
       <p class="form-hint" style="margin-top:6px">Choisir un compte courant le débite du montant investi (frais inclus). À laisser sur « espèces » si le virement vers le courtier est déjà saisi dans les Opérations, pour ne pas compter l'argent deux fois.</p></div>
     <div class="modal-actions">
-      <button class="btn btn-danger" id="paDeleteBtn" style="display:none" onclick="deletePeaAchat(document.getElementById('paTitreId').value, document.getElementById('paEditId').value)">Supprimer</button>
-      <button class="btn" onclick="closeModal('modalPeaAchat')">Annuler</button>
-      <button class="btn btn-gold" onclick="savePeaAchat()">Enregistrer</button>
+      <button class="btn btn-danger" id="paDeleteBtn" style="display:none" data-onclick="deletePeaAchat(document.getElementById('paTitreId').value, document.getElementById('paEditId').value)">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalPeaAchat')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="savePeaAchat()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1918,58 +1935,60 @@
     <div class="form-group"><label for="settApiKey">Clé API Alpha Vantage</label><input type="text" id="settApiKey" placeholder="ex: A1B2C3D4E5F6G7H8"></div>
     <div class="form-group"><label for="settCacheTtl">Durée du cache local (minutes)</label><input type="number" id="settCacheTtl" value="15" min="1" placeholder="15"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('modalApiSettings')">Annuler</button>
-      <button class="btn btn-gold" onclick="saveApiSettings()">Enregistrer</button>
+      <button class="btn" data-onclick="closeModal('modalApiSettings')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveApiSettings()">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <div class="notif" id="notif"></div>
-<div class="undo-toast" id="undoToast" role="status"><span>Modification enregistrée</span><button type="button" class="btn btn-sm" onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
+<div class="undo-toast" id="undoToast" role="status"><span>Modification enregistrée</span><button type="button" class="btn btn-sm" data-onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
+<script src="js/actions.js?v=20261207a"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/state.js?v=20261206a"></script>
-<script src="js/utils.js?v=20261206a"></script>
+<script src="js/utils.js?v=20261207a"></script>
 <script src="js/theme.js?v=20261206a"></script>
-<script src="js/auth.js?v=20261206a"></script>
-<script src="js/nav.js?v=20261206b"></script>
-<script src="js/budget.js?v=20261206a"></script>
-<script src="js/comptes.js?v=20261206a"></script>
-<script src="js/rapprochement.js?v=20261206a"></script>
-<script src="js/liquidites.js?v=20261206a"></script>
-<script src="js/epargne.js?v=20261206a"></script>
-<script src="js/actifs.js?v=20261206a"></script>
+<script src="js/auth.js?v=20261207a"></script>
+<script src="js/double-auth.js?v=20261207a"></script>
+<script src="js/nav.js?v=20261207a"></script>
+<script src="js/budget.js?v=20261207a"></script>
+<script src="js/comptes.js?v=20261207a"></script>
+<script src="js/rapprochement.js?v=20261207a"></script>
+<script src="js/liquidites.js?v=20261207a"></script>
+<script src="js/epargne.js?v=20261207a"></script>
+<script src="js/actifs.js?v=20261207a"></script>
 <script src="js/plafonds.js?v=20261206a"></script>
 <script src="js/coherence.js?v=20261206a"></script>
-<script src="js/passifs.js?v=20261206a"></script>
+<script src="js/passifs.js?v=20261207a"></script>
 <script src="js/patrimoine.js?v=20261206a"></script>
 <script src="js/synthese.js?v=20261206a"></script>
-<script src="js/layout.js?v=20261206a"></script>
+<script src="js/layout.js?v=20261207a"></script>
 <script src="js/devises.js?v=20261206a"></script>
-<script src="js/pea.js?v=20261206c"></script>
+<script src="js/pea.js?v=20261207a"></script>
 <script src="js/performance.js?v=20261206a"></script>
-<script src="js/inv-frais.js?v=20261206a"></script>
-<script src="js/inv-geo.js?v=20261206b"></script>
+<script src="js/inv-frais.js?v=20261207a"></script>
+<script src="js/inv-geo.js?v=20261207a"></script>
 <script src="js/market-data.js?v=20261206a"></script>
-<script src="js/salaire.js?v=20261206a"></script>
-<script src="js/transferts.js?v=20261206a"></script>
-<script src="js/compte-detail.js?v=20261206a"></script>
-<script src="js/categories.js?v=20261206a"></script>
-<script src="js/recurrents-widget.js?v=20261206a"></script>
-<script src="js/budget-plan.js?v=20261206a"></script>
+<script src="js/salaire.js?v=20261207a"></script>
+<script src="js/transferts.js?v=20261207a"></script>
+<script src="js/compte-detail.js?v=20261207a"></script>
+<script src="js/categories.js?v=20261207a"></script>
+<script src="js/recurrents-widget.js?v=20261207a"></script>
+<script src="js/budget-plan.js?v=20261207a"></script>
 <script src="js/flux.js?v=20261206a"></script>
 <script src="js/prevision.js?v=20261206a"></script>
-<script src="js/immobilier.js?v=20261206a"></script>
-<script src="js/sidebar-accounts.js?v=20261206a"></script>
+<script src="js/immobilier.js?v=20261207a"></script>
+<script src="js/sidebar-accounts.js?v=20261207a"></script>
 <script src="js/render.js?v=20261206b"></script>
-<script src="js/historique.js?v=20261206a"></script>
-<script src="js/import-export.js?v=20261206a"></script>
-<script src="js/import-csv.js?v=20261206a"></script>
+<script src="js/historique.js?v=20261207a"></script>
+<script src="js/import-export.js?v=20261207a"></script>
+<script src="js/import-csv.js?v=20261207a"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261206a"></script>
-<script src="js/objectifs.js?v=20261206a"></script>
+<script src="js/objectifs.js?v=20261207a"></script>
 <script src="js/demo-data.js?v=20261206a"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>

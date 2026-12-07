@@ -81,7 +81,7 @@ function renderRecurrentsWidgets() {
   const html = debits.length ? `
     <div class="card-header" style="margin-bottom:10px">
       <span class="card-title">Paiements récurrents</span>
-      <button class="icon-btn" type="button" onclick="openRecurrentsModal()" title="Gérer les opérations récurrentes">${ic('sliders')}</button>
+      <button class="icon-btn" type="button" data-onclick="openRecurrentsModal()" title="Gérer les opérations récurrentes">${ic('sliders')}</button>
     </div>
     <div class="rec-head"><div><span class="rec-amount">${fmt(mensuel)}</span>${pct!==null?`<span class="rec-pct${pct>50?' warn':''}" title="Part du revenu mensuel moyen (3 derniers mois complets)">${fmtPct(pct,1)} du revenu moyen</span>`:''}</div></div>
     <div class="rec-sub">${debits.length} actif${debits.length>1?'s':''} · ~${fmt(mensuel*12,0)} par an</div>
@@ -94,7 +94,7 @@ function renderRecurrentsWidgets() {
     <div class="empty-state" style="padding:24px 12px">
       <div class="empty-state-icon">${ic('calendar')}</div>
       <div class="empty-state-text">Aucune dépense ni virement récurrent. Ajoutez vos abonnements, loyer ou mensualités de crédit pour les voir sur les 30 prochains jours.</div>
-      <button class="btn" style="margin-top:12px" onclick="openRecurrentsModal()">${ic('repeat')} Opérations récurrentes</button>
+      <button class="btn" style="margin-top:12px" data-onclick="openRecurrentsModal()">${ic('repeat')} Opérations récurrentes</button>
     </div>`;
   cibles.forEach(el=>{ el.innerHTML = html; });
 }

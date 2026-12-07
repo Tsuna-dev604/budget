@@ -305,8 +305,8 @@ function renderImmoBiensList() {
         <div style="display:flex;gap:6px">
           <span class="badge badge-gray">${getFiscalLabel(b.fiscal)}</span>
           <span class="badge ${locActifs.length?'badge-green':'badge-red'}">${locActifs.length?'Loué':'Vacant'}</span>
-          <button class="icon-btn" onclick="openEditImmoBien('${b.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteImmoBien('${b.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openEditImmoBien('${b.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteImmoBien('${b.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       <div class="immo-metrics">
@@ -342,8 +342,8 @@ function renderLocatairesTable() {
         <td>${fmt(l.caution)}</td>
         <td><span class="badge ${locataireEnPlace(l)?'badge-green':'badge-gray'}">${locataireEnPlace(l)?'Actif':'Parti'}</span></td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openLocataireModal('${l.id}')" title="Modifier (date de sortie…)">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteLocataire('${l.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openLocataireModal('${l.id}')" title="Modifier (date de sortie…)">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteLocataire('${l.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Aucun locataire enregistré</td></tr>';
@@ -364,8 +364,8 @@ function renderChargesTable() {
         <td class="gold">${fmt(c.montant*(freqMens[c.freq]||0))}/m</td>
         <td style="color:var(--text3)">${esc(c.date||'—')}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openChargeModal('${c.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteCharge('${c.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openChargeModal('${c.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteCharge('${c.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Aucune charge enregistrée</td></tr>';

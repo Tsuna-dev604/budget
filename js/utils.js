@@ -119,7 +119,7 @@ function fiscalLabel(f) {
   return i ? `<span class="badge ${i.badge}">${i.court}</span>` : '';
 }
 // ── Délégation d'événements ──
-// Les éléments générés portent data-action="nom" (+ data-id, data-…) au lieu d'un onclick="f('id')" :
+// Les éléments générés portent data-action="nom" (+ data-id, data-…) au lieu d'un data-onclick="f('id')" (js/actions.js) :
 // aucun identifiant n'est réinjecté dans du code, et un seul écouteur sert tout le document. Seules les
 // actions enregistrées ici sont appelables. Migration progressive : le tableau des opérations d'abord.
 const ACTIONS = Object.create(null);

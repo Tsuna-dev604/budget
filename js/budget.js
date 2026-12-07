@@ -8,7 +8,7 @@ function updateCategChips() {
   const cur = document.getElementById('bCateg').value;
   // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
   chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-action="choisirCateg" data-categ="${esc(c)}"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
-    + `<button type="button" class="categ-chip categ-chip-edit" onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
+    + `<button type="button" class="categ-chip categ-chip-edit" data-onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
   // Remboursement : seulement pour un revenu ; liste des catégories de dépense.
   const groupe = document.getElementById('bRembourseGroup'), sel = document.getElementById('bRembourse');
   if (groupe && sel) {

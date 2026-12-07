@@ -507,8 +507,8 @@ function renderPeaAchatsDetail(r) {
       <td class="${x.pv>=0?'green':'red'}">${x.pv>=0?'+':''}${fmt(x.pv)}</td>
       <td class="${x.pvPct>=0?'green':'red'}">${x.pvPct>=0?'+':''}${fmtPct(x.pvPct,1)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="openEditPeaAchat('${t.id}','${x.a.id}')" title="Modifier l'achat">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="deletePeaAchat('${t.id}','${x.a.id}')" title="Supprimer l'achat">${ic('x')}</button>
+        <button class="icon-btn" data-onclick="openEditPeaAchat('${t.id}','${x.a.id}')" title="Modifier l'achat">${ic('pencil')}</button>
+        <button class="icon-btn del" data-onclick="deletePeaAchat('${t.id}','${x.a.id}')" title="Supprimer l'achat">${ic('x')}</button>
       </div></td>
     </tr>`).join('');
   return `<tr><td colspan="13" style="padding:4px 12px 14px;background:transparent">
@@ -516,9 +516,9 @@ function renderPeaAchatsDetail(r) {
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <span class="card-title">Achats — ${esc(t.nom)} (${r.achats.length})</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaVente('${t.id}')" ${r.quantite>0?'':'disabled'}>${ic('arrow-down-right')} Vente</button>
-          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openPeaDividende('${t.id}')">${ic('banknote')} Dividende</button>
-          <button class="btn btn-gold" style="padding:6px 12px;font-size:10px" onclick="openAddPeaAchat('${t.id}')">+ Achat</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" data-onclick="openPeaVente('${t.id}')" ${r.quantite>0?'':'disabled'}>${ic('arrow-down-right')} Vente</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" data-onclick="openPeaDividende('${t.id}')">${ic('banknote')} Dividende</button>
+          <button class="btn btn-gold" style="padding:6px 12px;font-size:10px" data-onclick="openAddPeaAchat('${t.id}')">+ Achat</button>
         </div>
       </div>
       <div class="table-wrap"><table>
@@ -560,7 +560,7 @@ function renderPeaComptesList() {
     const body = rows.length ? rows.map(r=>{
       const open = peaExpanded.has(r.t.id);
       return `
-      <tr style="cursor:pointer" onclick="togglePeaPosition('${r.t.id}')" title="Cliquer pour voir / ajouter des achats">
+      <tr style="cursor:pointer" data-onclick="togglePeaPosition('${r.t.id}')" title="Cliquer pour voir / ajouter des achats">
         <td style="width:22px;color:var(--text3)">${ic(open?'chevron-down':'chevron-right')}</td>
         <td class="highlight" style="min-width:170px">${esc(r.t.nom)}<div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">${r.t.ticker?esc(r.t.ticker)+' · ':''}${r.t.devise!=='EUR'?esc(r.t.devise)+' · ':''}${r.achats.length} achat${r.achats.length>1?'s':''}${peaVentes(r.t).length?` · ${peaVentes(r.t).length} vente${peaVentes(r.t).length>1?'s':''}`:''}${r.dividendes>0?` · div. ${fmt(r.dividendes,0)}`:''}${r.solde?' · <span class="badge badge-gray">Soldée</span>':''}</div></td>
         <td style="${mono}">${fmtQte(r.quantite)}</td>
@@ -574,10 +574,10 @@ function renderPeaComptesList() {
         <td class="${r.pvPct>=0?'green':'red'}">${r.pvPct>=0?'+':''}${fmtPct(r.pvPct,1)}</td>
         <td style="${mono};color:var(--red)">${r.pv>0?'−'+fmt(r.impotEstime):'—'}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="event.stopPropagation();fetchPeaTitreCours('${r.t.id}')" title="Actualiser le cours (API)">${ic('refresh')}</button>
+          <button class="icon-btn" data-onclick="event.stopPropagation();fetchPeaTitreCours('${r.t.id}')" title="Actualiser le cours (API)">${ic('refresh')}</button>
 
-          <button class="icon-btn" onclick="event.stopPropagation();openEditPeaTitre('${r.t.id}')" title="Modifier la position / le cours">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="event.stopPropagation();deletePeaTitre('${r.t.id}')" title="Supprimer la position">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="event.stopPropagation();openEditPeaTitre('${r.t.id}')" title="Modifier la position / le cours">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="event.stopPropagation();deletePeaTitre('${r.t.id}')" title="Supprimer la position">${ic('x')}</button>
         </div></td>
       </tr>${open?renderPeaAchatsDetail(r):''}`;
     }).join('') : '<tr><td colspan="13" style="text-align:center;color:var(--text3);padding:16px">Aucune position dans ce compte</td></tr>';
@@ -589,10 +589,10 @@ function renderPeaComptesList() {
           ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">${ic('bank')} ${esc(c.banque)} · Courtage ${fmtPct(c.courtagePct||0)} · Garde ${fmtPct(c.gardePct||0)}/an</div>`:''}
         </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="btn" style="padding:6px 12px;font-size:10px" onclick="openAddPeaTitre('${c.id}')">+ Position</button>
-          <button class="icon-btn" onclick="openTransfert(null,{dst:'p:${c.id}'})" title="Virement d'espèces depuis ou vers un autre compte">${ic('transfer')}</button>
-          <button class="icon-btn" onclick="openEditPeaCompte('${c.id}')" title="Modifier le compte">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
+          <button class="btn" style="padding:6px 12px;font-size:10px" data-onclick="openAddPeaTitre('${c.id}')">+ Position</button>
+          <button class="icon-btn" data-onclick="openTransfert(null,{dst:'p:${c.id}'})" title="Virement d'espèces depuis ou vers un autre compte">${ic('transfer')}</button>
+          <button class="icon-btn" data-onclick="openEditPeaCompte('${c.id}')" title="Modifier le compte">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deletePeaCompte('${c.id}')" title="Supprimer le compte">${ic('x')}</button>
         </div>
       </div>
       <div class="immo-metrics m7">
@@ -600,7 +600,7 @@ function renderPeaComptesList() {
         <div class="immo-metric"><div class="immo-metric-label">Valeur</div><div class="immo-metric-val" style="color:var(--blue)">${fmt(valeur)}</div></div>
         <div class="immo-metric" title="Argent présent sur le compte-titres et non investi : virements entrants, ventes et dividendes non rapatriés, moins les achats payés avec. Compté dans le patrimoine. Pour l'augmenter : virement vers « ${esc(c.nom)} (espèces) ».">
           <div class="immo-metric-label">Espèces</div><div class="immo-metric-val">${fmt(especes)}</div>
-          <div style="font-size:10px;color:var(--text3);margin-top:2px">total ${fmt(valeur+especes,0)} · <a href="#" onclick="event.preventDefault();openTransfert(null,{dst:'p:${c.id}'})">+ verser</a></div></div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">total ${fmt(valeur+especes,0)} · <a href="#" data-onclick="event.preventDefault();openTransfert(null,{dst:'p:${c.id}'})">+ verser</a></div></div>
         <div class="immo-metric"><div class="immo-metric-label">+/−</div><div class="immo-metric-val" style="color:${pv>=0?'var(--green)':'var(--red)'}">${pv>=0?'+':''}${fmt(pv)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Perf.</div><div class="immo-metric-val" style="color:${pvPct>=0?'var(--green)':'var(--red)'}">${pvPct>=0?'+':''}${fmtPct(pvPct,1)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label" title="Taux de rendement interne : tient compte des dates des achats, ventes et dividendes">TRI /an</div><div class="immo-metric-val" style="color:${tri===null?'var(--text3)':tri>=0?'var(--green)':'var(--red)'}">${tri===null?'—':(tri>=0?'+':'')+fmtPct(tri*100,1)}</div></div>
@@ -609,7 +609,7 @@ function renderPeaComptesList() {
       ${gardeAnnuel>0||gardeCumul>0?`<div class="form-hint" style="margin:-4px 0 6px">${ic('coins')} Droits de garde (${fmtPct(c.gardePct||0)}/an) : ≈ <strong>${fmt(gardeAnnuel,0)}/an</strong> au niveau actuel, ≈ ${fmt(gardeCumul)} depuis le premier achat (estimés sur le prix de revient ; comptés dans la colonne « Frais totaux » et le TRI).</div>`:''}
       ${cinqAns?`<div class="form-hint" style="margin:-4px 0 10px">${ic('calendar')} ${cinqAns.atteint
         ? `PEA de plus de 5 ans (depuis le ${fmtDateFr(cinqAns.dateCinqAns)}) : les gains retirés ne supportent que les prélèvements sociaux (18,6 %).`
-        : `Cap des 5 ans le <strong>${fmtDateFr(cinqAns.dateCinqAns)}</strong> (${cinqAns.resteTexte}) : avant, un retrait clôture le plan et les gains sont taxés à 31,4 %.`}${cinqAns.estimee?` <a href="#" onclick="event.preventDefault();openEditPeaCompte('${c.id}')">Date estimée d'après le premier achat : renseigner la date d'ouverture</a>`:''}</div>`:''}
+        : `Cap des 5 ans le <strong>${fmtDateFr(cinqAns.dateCinqAns)}</strong> (${cinqAns.resteTexte}) : avant, un retrait clôture le plan et les gains sont taxés à 31,4 %.`}${cinqAns.estimee?` <a href="#" data-onclick="event.preventDefault();openEditPeaCompte('${c.id}')">Date estimée d'après le premier achat : renseigner la date d'ouverture</a>`:''}</div>`:''}
       ${c.plafond?`<div style="margin-bottom:10px">
         <div class="fire-label"><span>Versements (plafond)</span><span>${fmt(versements,0)} / ${fmt(c.plafond,0)}</span></div>
         <div class="fire-bar-wrap"><div class="fire-bar" style="width:${plafondPct}%"></div></div>
@@ -892,8 +892,8 @@ function peaMouvementsRows(titres, parVenteParam, avecTitre=true) {
       <td class="${l.kind==='vente'?'blue':'green'}">${fmt(montant)}</td>
       <td class="${l.kind==='vente' ? ((l.pv||0)>=0?'green':'red') : ''}">${l.kind==='vente' ? `${(l.pv||0)>=0?'+':''}${fmt(l.pv||0)}` : '—'}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="${edit}" title="Modifier">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="${del}" title="Supprimer">${ic('x')}</button>
+        <button class="icon-btn" data-onclick="${edit}" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" data-onclick="${del}" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`;
   }).join('');

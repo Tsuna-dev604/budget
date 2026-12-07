@@ -236,10 +236,10 @@ function csvRenderPreview() {
     <thead><tr><th style="width:34px"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th style="text-align:right">Montant</th><th>Statut</th></tr></thead>
     <tbody>${c.rows.map(r=>`
       <tr style="${(r.dup||r.dupRec)?'opacity:.6':''}">
-        <td><input type="checkbox" ${csvIncluded(r)?'checked':''} onchange="csvToggleRow(${r.i}, this.checked)"></td>
+        <td><input type="checkbox" ${csvIncluded(r)?'checked':''} data-onchange="csvToggleRow(${r.i}, this.checked)"></td>
         <td class="highlight">${r.date}</td>
         <td>${esc(r.label)}</td>
-        <td><select style="padding:4px 8px;font-size:12px;width:auto" onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select></td>
+        <td><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select></td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
         <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold">Déjà générée (récurrent)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
@@ -309,7 +309,7 @@ function csvRulesRender() {
       <div><span style="font-family:var(--font-mono);font-size:12px;color:var(--text)">contient « ${esc(r.motif)} »</span>
         <span style="color:var(--text3);margin:0 8px">→</span>${esc(r.categ)}
         <span class="badge ${r.type==='revenu'?'badge-green':'badge-red'}" style="margin-left:8px">${r.type==='revenu'?'Revenu':'Dépense'}</span></div>
-      <button class="icon-btn del" onclick="csvDeleteRule('${r.id}')">${ic('x')}</button>
+      <button class="icon-btn del" data-onclick="csvDeleteRule('${r.id}')">${ic('x')}</button>
     </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:6px 0">Aucune règle. Exemple : « CARREFOUR » → Alimentation.</div>';
 }
 function csvAddRule() {

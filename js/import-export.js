@@ -17,8 +17,9 @@ const EXPORT_APP_ID = 'budget-patrimoine';
 const STATE_SCHEMA_VERSION = 1;
 const IMPORT_MAX_BYTES = 20*1024*1024;
 
-// Les identifiants sont insérés dans des attributs onclick="f('ID')" : un guillemet ou une apostrophe y
-// casserait le JavaScript (esc() ne protège pas dans ce contexte, le navigateur décode l'HTML avant d'exécuter).
+// Les identifiants sont insérés dans des attributs data-onclick="f('ID')" (lus par js/actions.js) : un guillemet
+// ou une apostrophe y ajouterait un appel à une autre fonction de l'application (esc() ne protège pas dans ce
+// contexte, le navigateur décode l'HTML avant). Ce contrôle s'applique aussi aux données chargées en ligne (js/auth.js).
 // uid() ne produit que [a-z0-9] ; les ids de démonstration ou dérivés (…_a, rec_…) n'utilisent que _ . -.
 const ID_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 
@@ -357,6 +358,7 @@ async function importFromText(text) {
   };
 
   state = next;
+  reprendreApresRejet(); // données en ligne refusées au chargement : celles-ci les remplacent
 
   runAutoSync();
   renderAll();

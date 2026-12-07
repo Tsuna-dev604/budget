@@ -174,6 +174,8 @@ function restaurerCategoriesParDefaut() {
 //  Fenêtre d'ajout / de modification
 // ═══════════════════════════════════════
 let categEdition = null; // {type, index} ; index null = nouvelle catégorie
+// Bouton « Ajouter » de Paramètres › Catégories : nouvelle catégorie du type affiché.
+function openNouvelleCategorie() { openCategorieModal(categTypeAffiche, null); }
 function openCategorieModal(type, index) {
   const list = getCategObjets(type);
   const c = index!==null && index!==undefined ? list[index] : null;

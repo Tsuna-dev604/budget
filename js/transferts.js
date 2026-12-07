@@ -189,7 +189,7 @@ function updateTransfertInfo() {
   if (src===dst) { info.innerHTML = '<span style="color:var(--red)">Choisissez deux comptes différents.</span>'; return; }
   const recOrigine = info.dataset.recOrigine;
   const noteRec = recOrigine && getRecurrents().some(r=>r.id===recOrigine)
-    ? `<div style="margin-bottom:6px">${ic('repeat')} Échéance d'un virement récurrent : la modification ne concerne que ce mois. <button type="button" class="link-btn" style="color:var(--gold)" onclick="openTransfertRecurrent('${esc(recOrigine)}')">Modifier la récurrence</button></div>` : '';
+    ? `<div style="margin-bottom:6px">${ic('repeat')} Échéance d'un virement récurrent : la modification ne concerne que ce mois. <button type="button" class="link-btn" style="color:var(--gold)" data-onclick="openTransfertRecurrent('${esc(recOrigine)}')">Modifier la récurrence</button></div>` : '';
   if (document.getElementById('trRepeat').checked) {
     const date = document.getElementById('trDate').value || today();
     const jour = clampJourMois(document.getElementById('trJour').value);
@@ -302,8 +302,8 @@ function renderTransfertsRecurrents() {
       <td style="white-space:nowrap">${prochain ? esc(fmtDateFr(prochain)) : 'Terminé'}</td>
       <td class="blue" style="text-align:right;white-space:nowrap">${fmt(r.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="openTransfertRecurrent('${r.id}')" title="Modifier">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>
+        <button class="icon-btn" data-onclick="openTransfertRecurrent('${r.id}')" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" data-onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`).join('')}</tbody></table></div>`;
 }
@@ -334,8 +334,8 @@ function renderTransferts() {
         <div class="transfer-cell" style="color:var(--text3)">${esc(pocheLabel(pocheSrc(b)))} → ${esc(pocheLabel(pocheDst(b)))}</div></td>
       <td class="blue" style="text-align:right;white-space:nowrap">${fmt(b.montant)}</td>
       <td><div class="row-actions">
-        <button class="icon-btn" onclick="openTransfert('${b.id}')" title="Modifier">${ic('pencil')}</button>
-        <button class="icon-btn del" onclick="deleteTransfert('${b.id}')" title="Supprimer">${ic('x')}</button>
+        <button class="icon-btn" data-onclick="openTransfert('${b.id}')" title="Modifier">${ic('pencil')}</button>
+        <button class="icon-btn del" data-onclick="deleteTransfert('${b.id}')" title="Supprimer">${ic('x')}</button>
       </div></td>
     </tr>`).join('')}</tbody>
   </table></div>${list.length>8 ? `<p class="form-hint" style="margin-top:8px">${list.length-8} virement(s) plus ancien(s) : filtrez les Opérations sur le type « Virements ».</p>` : ''}`;

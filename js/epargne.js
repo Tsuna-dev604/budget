@@ -129,8 +129,8 @@ function renderVirementsEpargne() {
           <td>${prochain ? (prochain<=now ? '<span class="badge badge-gold">À appliquer</span>' : fmtDateFr(prochain)) : '—'}</td>
           <td style="color:var(--text3)">${a.dernierVersementDate ? fmtDateFr(a.dernierVersementDate) : '—'}</td>
           <td><div class="row-actions">
-            <button class="icon-btn" onclick="openVirementEpargne('${a.id}')" title="Modifier">${ic('pencil')}</button>
-            <button class="icon-btn del" onclick="stopVirementEpargne('${a.id}')" title="Arrêter">${ic('x')}</button>
+            <button class="icon-btn" data-onclick="openVirementEpargne('${a.id}')" title="Modifier">${ic('pencil')}</button>
+            <button class="icon-btn del" data-onclick="stopVirementEpargne('${a.id}')" title="Arrêter">${ic('x')}</button>
           </div></td>
         </tr>`;
       }).join('')}</tbody>

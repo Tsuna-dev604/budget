@@ -159,7 +159,7 @@ function renderInvCascade() {
     </tr>`).join('');
   wrap.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <select id="invFraisScope" onchange="setInvFraisScope(this.value)" style="max-width:320px">${options}</select>
+      <select id="invFraisScope" data-onchange="setInvFraisScope(this.value)" style="max-width:320px">${options}</select>
       <span class="form-hint" style="margin:0">${fmt(c.investi)} placés depuis le début (achats et frais d'achat)</span>
     </div>
     <div class="inv-cascade-grid">
@@ -243,7 +243,7 @@ function renderInvPeaCinqAns() {
       </div>
       <div class="fire-bar-wrap" style="margin:8px 0 4px"><div class="fire-bar" style="width:${info.progression}%"></div></div>
       <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text3)">
-        <span>${info.estimee?'Premier achat':'Ouverture'} : ${fmtDateFr(info.debut)}${info.estimee?` · <a href="#" onclick="event.preventDefault();openEditPeaCompte('${c.id}')">renseigner la date d'ouverture</a>`:''}</span><span>${fmtPct(info.progression,0)}</span>
+        <span>${info.estimee?'Premier achat':'Ouverture'} : ${fmtDateFr(info.debut)}${info.estimee?` · <a href="#" data-onclick="event.preventDefault();openEditPeaCompte('${c.id}')">renseigner la date d'ouverture</a>`:''}</span><span>${fmtPct(info.progression,0)}</span>
       </div>
       <div class="pea-5ans-grid">
         <div class="mini-stat"><div class="mini-stat-label">Gain du plan</div><div class="mini-stat-val" style="color:${gain>=0?'var(--green)':'var(--red)'}">${gain>=0?'+':''}${fmt(gain)}</div><div class="mini-stat-sub">latent + réalisé + dividendes − garde</div></div>

@@ -107,6 +107,25 @@ create trigger trg_keep_budget_version before update on public.budget_data
 
 Chaque utilisateur n'a ainsi accès qu'à sa propre ligne. Si vous aviez déjà créé la table, vérifiez que ces règles (RLS) sont bien actives.
 
+Double authentification (recommandé) : sans elle, un mot de passe volé suffit à lire et modifier toutes les données.
+
+1. Dans Supabase, section *Authentication* : longueur minimale du mot de passe à **12 caractères**, et facteur **TOTP** activé pour la MFA.
+2. Dans l'application : *Paramètres › Compte › Double authentification › Activer*, scannez le QR code et saisissez le premier code.
+3. Seulement ensuite, exigez-la côté base. Ces règles *restrictive* s'ajoutent aux précédentes : une session ouverte avec le seul mot de passe (`aal1`) ne lit et n'écrit plus rien, même en appelant l'API directement.
+
+```sql
+create policy "Double authentification exigée" on public.budget_data
+  as restrictive for all to authenticated
+  using ((select auth.jwt()->>'aal') = 'aal2')
+  with check ((select auth.jwt()->>'aal') = 'aal2');
+
+create policy "Double authentification exigée" on public.budget_data_versions
+  as restrictive for select to authenticated
+  using ((select auth.jwt()->>'aal') = 'aal2');
+```
+
+Pour revenir en arrière (par exemple après avoir perdu le téléphone, depuis le tableau de bord Supabase) : `drop policy "Double authentification exigée" on public.budget_data;` (et de même pour `budget_data_versions`). La fonction du déclencheur des versions (`security definer`) n'est pas concernée.
+
 ### 2. Configurer l'application
 
 Ouvrez `js/config.js` et renseignez l'URL du projet et la clé **anon public** (Supabase : *Project Settings → API*).
@@ -126,7 +145,9 @@ Créez un compte depuis l'écran de connexion. Si Supabase demande une confirmat
 
 ### Déploiement
 
-Le projet est un site statique : GitHub Pages, Netlify, Vercel ou Cloudflare Pages conviennent. Publiez la racine du dépôt, sans commande de build.
+Le projet est un site statique : publiez la racine du dépôt, sans commande de build.
+
+Préférez **Cloudflare Pages** ou **Netlify** : ils lisent le fichier `_headers` à la racine, qui envoie les en-têtes de sécurité (`frame-ancestors 'none'` contre l'affichage de l'application dans un cadre d'un autre site, HSTS, `nosniff`, `Referrer-Policy`…). GitHub Pages ne permet pas d'ajouter d'en-têtes : l'application y reste protégée par la CSP de `index.html`, mais pas contre l'intégration en cadre. Vérifiez après déploiement avec `curl -I https://votre-site/` que les en-têtes sont bien présents.
 
 ## Tests
 
@@ -142,13 +163,17 @@ npm test            # ou : node --test tests/*.test.js
 
 ```
 index.html            Page unique : structure, modales
+_headers              En-têtes HTTP de sécurité (Cloudflare Pages, Netlify)
 css/style.css         Styles, thèmes clair et sombre
 vendor/               Chart.js et supabase-js hébergés localement (versions figées, voir vendor/README.md)
 js/
   config.js           Connexion Supabase (seul fichier à adapter)
   state.js            Structure des données et état par défaut
   utils.js            Formats, dates, échappement HTML
+  actions.js          Actions des boutons (data-onclick…) sans script en ligne, pour la CSP
   auth.js             Connexion et synchronisation cloud
+  double-auth.js      Double authentification (TOTP)
+  theme-early.js      Thème appliqué avant le premier affichage
   render.js           Affichage global et synchronisation des échéances
   budget.js           Budget et évolution des dépenses
   salaire.js          Opérations récurrentes
@@ -198,7 +223,9 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 - Si le chargement cloud échoue, la synchronisation est suspendue pour ne pas écraser vos données par un état vide.
 - Plusieurs onglets ou appareils : chaque sauvegarde vérifie que la version en ligne n'a pas changé depuis son chargement (`updated_at`). Un onglet resté ouvert reprend la dernière version quand il revient au premier plan ; en cas de modification simultanée, rien n'est écrasé : la synchronisation est suspendue et l'application propose de recharger ou de télécharger une copie locale.
 - L'import CSV est traité **dans le navigateur** : le fichier n'est envoyé à aucun service. Les libellés importés sont nettoyés et échappés à l'affichage.
-- **Content-Security-Policy** (balise `<meta>` de `index.html`) : scripts uniquement depuis l'origine du site, connexions limitées à votre projet Supabase et à Alpha Vantage. Si vous changez d'URL Supabase dans `js/config.js`, mettez aussi à jour `connect-src` dans cette balise. `'unsafe-inline'` reste nécessaire tant que des gestionnaires `onclick="…"` existent : la CSP est une défense en profondeur, la protection principale est l'échappement (`esc()`) et la validation des identifiants à l'import.
+- **Content-Security-Policy** (balise `<meta>` de `index.html`, et en-tête HTTP via `_headers`) : scripts uniquement depuis des fichiers du site, **aucun script en ligne** (`script-src 'self'`), connexions limitées à votre projet Supabase, à la BCE (Frankfurter) et à Alpha Vantage. Les boutons déclarent leur action par `data-onclick` / `data-onchange` / `data-oninput` / `data-onkeydown`, lus par `js/actions.js` sans `eval` : une injection HTML ne peut pas exécuter de JavaScript. Si vous changez d'URL Supabase dans `js/config.js`, mettez à jour `connect-src` dans `index.html` **et** `_headers` (un test vérifie qu'ils sont identiques).
+- **Données en ligne contrôlées** : au chargement, les données venues de Supabase passent la même validation qu'un import de fichier. Si elles sont refusées, rien n'est affiché ni réécrit ; l'application propose de les télécharger, puis de restaurer une version ou d'importer une sauvegarde.
+- **Double authentification** (TOTP) : voir l'installation. Le code est demandé avant tout chargement des données.
 - Les appels de cours ne transmettent que le symbole du titre et votre clé Alpha Vantage.
 
 ## Limites connues

@@ -183,14 +183,14 @@ function refuserMiroirImmo(a) {
 }
 function actifActions(a) {
   if (estMiroirImmo(a)) return `<div class="row-actions">
-    <button class="icon-btn" data-ref="${esc(a._immoRef)}" onclick="goToSidebarAccount('bien', this.dataset.ref)" title="Géré dans Immobilier">${ic('home')} Gérer</button>
+    <button class="icon-btn" data-ref="${esc(a._immoRef)}" data-onclick="goToSidebarAccount('bien', this.dataset.ref)" title="Géré dans Immobilier">${ic('home')} Gérer</button>
   </div>`;
   return `<div class="row-actions">
-    <button class="icon-btn" onclick="openCompteDetail('actif','${a.id}')" title="Évolution de la valeur">${ic('line-chart')}</button>
-    ${EPARGNE_CATEGORIES.includes(a.category) ? `<button class="icon-btn" onclick="openTransfert(null,{dst:'a:${a.id}'})" title="Virement depuis ou vers un autre compte">${ic('transfer')}</button>` : ''}
-    <button class="icon-btn" onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">${ic('zap')}</button>
-    <button class="icon-btn" onclick="openEditActif('${a.id}')" title="Modifier">${ic('pencil')}</button>
-    <button class="icon-btn del" onclick="deleteActif('${a.id}')" title="Supprimer">${ic('x')}</button>
+    <button class="icon-btn" data-onclick="openCompteDetail('actif','${a.id}')" title="Évolution de la valeur">${ic('line-chart')}</button>
+    ${EPARGNE_CATEGORIES.includes(a.category) ? `<button class="icon-btn" data-onclick="openTransfert(null,{dst:'a:${a.id}'})" title="Virement depuis ou vers un autre compte">${ic('transfer')}</button>` : ''}
+    <button class="icon-btn" data-onclick="openActifOp('${a.id}')" title="Versement / retrait / modif">${ic('zap')}</button>
+    <button class="icon-btn" data-onclick="openEditActif('${a.id}')" title="Modifier">${ic('pencil')}</button>
+    <button class="icon-btn del" data-onclick="deleteActif('${a.id}')" title="Supprimer">${ic('x')}</button>
   </div>`;
 }
 function financierRow(a) {
@@ -200,7 +200,7 @@ function financierRow(a) {
   const v5   = compoundWithContrib(a.valeur||0, rNet, 5, m);
   const v10  = compoundWithContrib(a.valeur||0, rNet, 10, m);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
+    <td class="highlight"><button type="button" class="link-btn" data-onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
     <td class="gold">${fmt(a.valeur)}</td>
     <td style="color:var(--green);font-family:var(--font-mono)">${m>0?'+'+fmt(m)+'/m <span style="color:var(--text3);font-size:10px">le '+esc(a.jourVersement||1)+'</span>':'—'}</td>
     <td>${fmtPct(a.taux||0)}</td>
@@ -218,7 +218,7 @@ function immoRow(a) {
   const v5  = compoundWithContrib(a.valeur||0, rNet, 5, 0);
   const v10 = compoundWithContrib(a.valeur||0, rNet, 10, 0);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
+    <td class="highlight"><button type="button" class="link-btn" data-onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
     <td class="gold">${fmt(a.valeur)}</td>
     <td style="color:var(--green);font-family:var(--font-mono)">${loyer>0?fmt(loyer)+'/m':'—'}</td>
     <td>${fmtPct(a.taux||0)}</td>
@@ -238,7 +238,7 @@ function physRow(a) {
   const v5    = compound(val, evol, 5);
   const v10   = compound(val, evol, 10);
   return `<tr data-acc="actif:${a.id}">
-    <td class="highlight"><button type="button" class="link-btn" onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
+    <td class="highlight"><button type="button" class="link-btn" data-onclick="openCompteDetail('actif','${a.id}')" title="Voir l'évolution">${esc(a.label)}</button></td>
     <td>${ic(SUBTYPE_ICONS[a.subtype]||'package')} <span style="color:var(--text3);font-size:11px">${esc(a.subtype||'autre')}</span></td>
     <td>${fmt(achat)}</td>
     <td class="gold">${fmt(val)}</td>

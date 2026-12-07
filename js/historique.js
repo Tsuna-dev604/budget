@@ -105,7 +105,7 @@ async function openVersions() {
   if (!data.length) { liste.innerHTML = '<div class="form-hint">Aucune version pour l\'instant : la première sera créée à la prochaine modification.</div>'; return; }
   liste.innerHTML = `<table class="versions-table"><tbody>${data.map(v=>`
     <tr><td>${esc(fmtDateHeure(v.saved_at))}</td>
-      <td class="num"><button class="btn btn-sm" data-saved-at="${esc(v.saved_at)}" onclick="restaurerVersion(this.dataset.savedAt)">Restaurer</button></td></tr>`).join('')}
+      <td class="num"><button class="btn btn-sm" data-saved-at="${esc(v.saved_at)}" data-onclick="restaurerVersion(this.dataset.savedAt)">Restaurer</button></td></tr>`).join('')}
     </tbody></table>`;
 }
 
@@ -126,6 +126,7 @@ async function restaurerVersion(savedAt) {
   const next = pickKnownState(v);
   next.settings = {...getDefaultState().settings, ...(next.settings||{}), apiKeyAlpha: cle || ''};
   state = next;
+  reprendreApresRejet(); // données en ligne refusées au chargement : celles-ci les remplacent
   sansHistorique(runAutoSync);
   renderAll(); // annulable : Ctrl+Z revient à l'état d'avant la restauration
   closeModal('modalVersions');

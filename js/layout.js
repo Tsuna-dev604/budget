@@ -264,7 +264,7 @@ document.addEventListener('keydown', e=>{
 });
 
 // ── Glisser-déposer (Pointer Events : souris, tactile et stylet) ──
-const LAYOUT_INTERACTIVE = 'button,input,select,textarea,a,label,.month-tab,.sub-tab,.recap-toggle,.layout-resize,canvas,tr[onclick],.categ-filter-badge';
+const LAYOUT_INTERACTIVE = 'button,input,select,textarea,a,label,.month-tab,.sub-tab,.recap-toggle,.layout-resize,canvas,tr[data-onclick],.categ-filter-badge';
 function startLayoutDrag(e, el) {
   if (!layoutEditing(el) || layoutDrag || e.button!==0) return;
   const onHandle = !!e.target.closest('.layout-handle');

@@ -379,12 +379,12 @@ function renderPlanBudget() {
     const tot = k => xs.reduce((t,x)=>t+x[k], 0);
     const replie = planGroupesReplies.has(g.id);
     const head = `<tr class="pl-group">
-      <td><button type="button" class="pl-chev" onclick="togglePlanGroupe('${g.id}')" aria-label="Replier">${ic(replie?'chevron-right':'chevron-down')}</button>
+      <td><button type="button" class="pl-chev" data-onclick="togglePlanGroupe('${g.id}')" aria-label="Replier">${ic(replie?'chevron-right':'chevron-down')}</button>
         <span class="pl-group-name">${esc(g.nom)}</span>
-        <button type="button" class="icon-btn pl-mini" onclick="openPlanLigne(null,'${g.id}')" title="Ajouter une ligne">${ic('plus')}</button></td>
+        <button type="button" class="icon-btn pl-mini" data-onclick="openPlanLigne(null,'${g.id}')" title="Ajouter une ligne">${ic('plus')}</button></td>
       <td class="pl-num">${fmt(tot('alloue'),0)}</td><td class="pl-num pl-muted">${tot('activite')>0?'−':''}${fmt(tot('activite'),0)}</td>
       <td class="pl-num" style="color:${tot('dispo')<-0.005?'var(--red)':'var(--green)'}">${fmt(tot('dispo'),0)}</td>
-      <td class="pl-actions"><button type="button" class="icon-btn pl-mini" onclick="deplacerPlanGroupe('${g.id}',-1)" ${gi===0?'disabled':''} title="Monter">${ic('chevron-up')}</button><button type="button" class="icon-btn pl-mini" onclick="openPlanGroupe('${g.id}')" title="Modifier le groupe">${ic('pencil')}</button></td>
+      <td class="pl-actions"><button type="button" class="icon-btn pl-mini" data-onclick="deplacerPlanGroupe('${g.id}',-1)" ${gi===0?'disabled':''} title="Monter">${ic('chevron-up')}</button><button type="button" class="icon-btn pl-mini" data-onclick="openPlanGroupe('${g.id}')" title="Modifier le groupe">${ic('pencil')}</button></td>
     </tr>`;
     if (replie) return head;
     const rows = xs.map(x=>{
@@ -409,7 +409,7 @@ function renderPlanBudget() {
         <td class="pl-actions"><button type="button" class="icon-btn pl-mini" data-pl-edit="${esc(x.l.id)}" title="Modifier la ligne">${ic('more')}</button></td>
       </tr>`;
     }).join('');
-    return head + (rows || `<tr><td colspan="5" class="pl-muted" style="padding:10px 14px 14px 40px;font-size:12px">Aucune ligne — <button type="button" class="link-btn" onclick="openPlanLigne(null,'${g.id}')">ajouter une ligne</button></td></tr>`);
+    return head + (rows || `<tr><td colspan="5" class="pl-muted" style="padding:10px 14px 14px 40px;font-size:12px">Aucune ligne — <button type="button" class="link-btn" data-onclick="openPlanLigne(null,'${g.id}')">ajouter une ligne</button></td></tr>`);
   }).join('');
   document.getElementById('planTbody').innerHTML = lignesHtml;
   document.getElementById('planTfoot').innerHTML = `<tr><td>Total · ${s.lignes.length} ligne${s.lignes.length>1?'s':''}</td><td class="pl-num">${fmt(s.alloue,0)}</td><td class="pl-num pl-muted">${s.activite>0?'−':''}${fmt(s.activite,0)}</td><td class="pl-num" style="color:${s.dispo<0?'var(--red)':'var(--green)'}">${fmt(s.dispo,0)}</td><td></td></tr>`;
@@ -424,7 +424,7 @@ function renderPlanBudget() {
   const revSaisi = p.revenus && p.revenus[ym]>0;
   document.getElementById('planRevenus').innerHTML = `
     <div class="pl-row"><span>Revenus attendus <small>${esc(s.rev.source)}</small></span>
-      <input type="number" class="pl-input" min="0" step="50" value="${revSaisi?p.revenus[ym]:''}" placeholder="${Math.round(s.rev.montant)}" onchange="setPlanRevenus(this.value)" aria-label="Revenus attendus" title="Vide = estimation automatique"></div>
+      <input type="number" class="pl-input" min="0" step="50" value="${revSaisi?p.revenus[ym]:''}" placeholder="${Math.round(s.rev.montant)}" data-onchange="setPlanRevenus(this.value)" aria-label="Revenus attendus" title="Vide = estimation automatique"></div>
     <div class="pl-row"><span>− Alloué aux lignes</span><span>${fmt(s.alloue)}</span></div>
     <div class="pl-row"><span>− Épargne programmée</span><span>${fmt(s.epargne)}</span></div>
     <div class="pl-row pl-row-total"><span>= Reste à attribuer</span><span style="color:${s.reste<-0.5?'var(--red)':'var(--text)'}">${fmt(s.reste)}</span></div>

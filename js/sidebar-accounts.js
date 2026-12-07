@@ -106,7 +106,7 @@ function goToSidebarAccount(kind, id) {
   if (!target) return;
   showSection(target.section, document.querySelector(`.nav-item[data-section="${target.section}"]`));
   if (target.tab) {
-    const tab = document.querySelector(`#${target.section} .sub-tab[onclick*="'${target.tab}'"]`);
+    const tab = document.querySelector(`#${target.section} .sub-tab[data-onclick*="'${target.tab}'"]`);
     if (tab && !tab.classList.contains('active')) tab.click();
   }
   if (!id) return;

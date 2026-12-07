@@ -757,3 +757,6 @@ th.num,td.num{text-align:right}
   .inv-cascade-grid,.geo-grid{grid-template-columns:1fr}
   .geo-map-wrap{height:240px}
 }
+/* Double authentification (js/double-auth.js) : QR code sur fond blanc pour rester lisible en thème sombre */
+.mfa-qr{display:block;width:180px;height:180px;margin:12px auto;background:#fff;padding:8px;border-radius:8px}
+.mfa-secret{font-family:var(--font-mono);font-size:12px;word-break:break-all;user-select:all}

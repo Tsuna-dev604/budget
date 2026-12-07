@@ -155,11 +155,11 @@ function renderComptes() {
     const virIn = state.budget.filter(b=>b.compteDestId===c.id&&b.type==='virement').reduce((s,b)=>s+b.montant,0);
     return `<div class="card" data-acc="compte:${c.id}">
       <div class="card-header">
-        <button type="button" class="link-btn card-title" onclick="openCompteDetail('compte','${c.id}')" title="Voir l'évolution du solde">${ic('bank')} ${esc(c.label)}</button>
+        <button type="button" class="link-btn card-title" data-onclick="openCompteDetail('compte','${c.id}')" title="Voir l'évolution du solde">${ic('bank')} ${esc(c.label)}</button>
         <div class="row-actions">
-          <button class="icon-btn" onclick="openCompteDetail('compte','${c.id}')" title="Évolution du solde">${ic('line-chart')}</button>
-          <button class="icon-btn" onclick="openEditCompte('${c.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteCompte('${c.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openCompteDetail('compte','${c.id}')" title="Évolution du solde">${ic('line-chart')}</button>
+          <button class="icon-btn" data-onclick="openEditCompte('${c.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteCompte('${c.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
       ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px">${esc(c.banque)}</div>`:''}

@@ -67,8 +67,8 @@ function renderPassifs() {
         <td>${fmtPct(p.taux)}</td>
         <td>${esc(p.echeance||'—')}</td>
         <td><div class="row-actions">
-          <button class="icon-btn" onclick="openEditPassif('${p.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deletePassif('${p.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openEditPassif('${p.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deletePassif('${p.id}')" title="Supprimer">${ic('x')}</button>
         </div></td>
       </tr>`).join('')
     : '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px">Aucune dette</td></tr>';

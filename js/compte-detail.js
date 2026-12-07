@@ -94,7 +94,7 @@ function renderCompteDetail() {
   document.getElementById('cdTitle').textContent = s.titre;
   document.getElementById('cdSub').textContent = s.sous;
   document.getElementById('cdPeriodes').innerHTML = CD_PERIODES.map(p=>
-    `<div class="month-tab${p.key===compteDetailPeriode?' active':''}" onclick="selectCompteDetailPeriode('${p.key}')">${p.label}</div>`).join('');
+    `<div class="month-tab${p.key===compteDetailPeriode?' active':''}" data-onclick="selectCompteDetailPeriode('${p.key}')">${p.label}</div>`).join('');
 
   // Période : on part de la valeur en vigueur au début de la période, pour que la courbe démarre au bord.
   const def = CD_PERIODES.find(p=>p.key===compteDetailPeriode);

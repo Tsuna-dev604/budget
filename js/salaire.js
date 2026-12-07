@@ -129,8 +129,8 @@ function renderRecurrentsList() {
       <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
         <span style="font-family:var(--font-mono);color:${isRev?'var(--green)':isVir?'var(--blue)':'var(--red)'}">${isRev?'+':isVir?ic('transfer')+' ':'−'}${fmt(r.montant)}</span>
         <div class="row-actions">
-          <button class="icon-btn" onclick="openRecurrentForm('${r.id}')" title="Modifier">${ic('pencil')}</button>
-          <button class="icon-btn del" onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>
+          <button class="icon-btn" data-onclick="openRecurrentForm('${r.id}')" title="Modifier">${ic('pencil')}</button>
+          <button class="icon-btn del" data-onclick="deleteRecurrent('${r.id}')" title="Supprimer">${ic('x')}</button>
         </div>
       </div>
     </div>`;
@@ -258,7 +258,7 @@ function renderSalaireBadge() {
   const recs = getRecurrents();
   const rev = recs.filter(r=>(r.type||'revenu')==='revenu').reduce((s,r)=>s+r.montant,0);
   const html = recs.length
-    ? `<div class="salary-badge" onclick="openRecurrentsModal()" style="cursor:pointer" title="Cliquer pour gérer">
+    ? `<div class="salary-badge" data-onclick="openRecurrentsModal()" style="cursor:pointer" title="Cliquer pour gérer">
         ${ic('repeat')} ${recs.length} récurrent${recs.length>1?'s':''} · ${fmt(rev)}/mois de revenus
       </div>`
     : '';

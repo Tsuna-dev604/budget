@@ -281,7 +281,7 @@ function renderInvGeo() {
   const pctTot = v => expo.total>0 ? v/expo.total*100 : 0;
   const maxPct = expo.pays.length ? expo.pays[0].pct : 1;
   const listePays = expo.pays.slice(0, 12).map(p=>`
-    <div class="geo-row${geoPaysSel===p.iso?' active':''}" onclick="selectGeoPays('${p.iso}')">
+    <div class="geo-row${geoPaysSel===p.iso?' active':''}" data-onclick="selectGeoPays('${p.iso}')">
       <span class="geo-row-name">${esc(geoNomPays(p.iso))}${GEO_HORS_CARTE.has(p.iso)?' <span style="color:var(--text3);font-size:10px">(hors carte)</span>':''}</span>
       <span class="geo-row-bar"><span style="width:${Math.max(2, p.pct/maxPct*100)}%"></span></span>
       <span class="geo-row-val">${fmtPct(p.pct, 1)}</span>
@@ -296,7 +296,7 @@ function renderInvGeo() {
   const lignes = rows.sort((a,b)=>b.valeur-a.valeur).map(r=>{
     const rep = geoRepartition(r.t);
     const sel = (r.t.geoChoix||'');
-    const select = `<select onchange="setGeoChoix('${r.t.id}', this.value)" style="max-width:230px;font-size:12px;padding:4px 6px">
+    const select = `<select data-onchange="setGeoChoix('${r.t.id}', this.value)" style="max-width:230px;font-size:12px;padding:4px 6px">
         <option value="">Automatique</option>
         <optgroup label="ETF / fonds : indice suivi">${optionsIndices}</optgroup>
         <optgroup label="Action : pays">${optionsPays}</optgroup>
@@ -315,7 +315,7 @@ function renderInvGeo() {
     <div class="geo-regions">${regions.map(g=>`<div class="mini-stat"><div class="mini-stat-label">${esc(g.label)}</div><div class="mini-stat-val"${g.inconnu?' style="color:var(--red)"':''}>${fmtPct(pctTot(g.eur),1)}</div><div class="mini-stat-sub">${fmt(g.eur,0)}</div></div>`).join('')}</div>
     <div class="geo-grid">
       <div class="geo-map-wrap"><canvas id="chartInvGeo"></canvas><div id="invGeoMapMsg" class="geo-map-msg">Chargement de la carte…</div>
-        <div class="geo-zoom" id="invGeoZoom" hidden><button type="button" onclick="geoZoomBouton(1.6)" title="Zoomer" aria-label="Zoomer">+</button><button type="button" onclick="geoZoomBouton(1/1.6)" title="Dézoomer" aria-label="Dézoomer">−</button><button type="button" onclick="geoZoomReset()" title="Vue entière (double-clic)" aria-label="Vue entière">⤢</button></div></div>
+        <div class="geo-zoom" id="invGeoZoom" hidden><button type="button" data-onclick="geoZoomBouton(1.6)" title="Zoomer" aria-label="Zoomer">+</button><button type="button" data-onclick="geoZoomBouton(0.625)" title="Dézoomer" aria-label="Dézoomer">−</button><button type="button" data-onclick="geoZoomReset()" title="Vue entière (double-clic)" aria-label="Vue entière">⤢</button></div></div>
       <div>
         <div class="geo-list">${listePays}${autres.length?`<div class="geo-row" style="cursor:default"><span class="geo-row-name" style="color:var(--text3)">${autres.length} autres pays</span><span class="geo-row-bar"></span><span class="geo-row-val">${fmtPct(autresPct,1)}</span></div>`:''}</div>
         <div id="invGeoDetail"></div>
@@ -339,7 +339,7 @@ function renderInvGeoDetail() {
   const el = document.getElementById('invGeoDetail');
   const expo = geoExpoCourante;
   if (!el || !expo) return;
-  document.querySelectorAll('#invGeoContent .geo-row[onclick]').forEach(row=>row.classList.toggle('active', row.getAttribute('onclick')===`selectGeoPays('${geoPaysSel}')`));
+  document.querySelectorAll('#invGeoContent .geo-row[data-onclick]').forEach(row=>row.classList.toggle('active', row.getAttribute('data-onclick')===`selectGeoPays('${geoPaysSel}')`));
   const p = geoPaysSel && expo.pays.find(x=>x.iso===geoPaysSel);
   if (!p) { el.innerHTML = '<p class="form-hint" style="margin-top:10px">Cliquez sur un pays (carte ou liste) pour voir les lignes qui vous y exposent.</p>'; return; }
   el.innerHTML = `<div class="geo-detail">
