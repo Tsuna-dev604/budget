@@ -739,6 +739,10 @@ th.num,td.num{text-align:right}
 .geo-regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
 .geo-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr);gap:18px;align-items:start}
 .geo-map-wrap{position:relative;height:360px}
+.geo-zoom{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;border:1px solid var(--border2);border-radius:8px;overflow:hidden;background:var(--bg2)}
+.geo-zoom button{width:28px;height:28px;border:0;background:transparent;color:var(--text2);font-size:16px;line-height:1;cursor:pointer}
+.geo-zoom button+button{border-top:1px solid var(--border2)}
+.geo-zoom button:hover{color:var(--gold);background:var(--bg4)}
 .geo-map-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:12px;color:var(--text3)}
 .geo-row{display:grid;grid-template-columns:minmax(90px,1fr) 1fr 52px;align-items:center;gap:10px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12.5px}
 .geo-row:hover{background:var(--bg4)}

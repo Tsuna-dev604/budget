@@ -314,7 +314,8 @@ function renderInvGeo() {
   wrap.innerHTML = `
     <div class="geo-regions">${regions.map(g=>`<div class="mini-stat"><div class="mini-stat-label">${esc(g.label)}</div><div class="mini-stat-val"${g.inconnu?' style="color:var(--red)"':''}>${fmtPct(pctTot(g.eur),1)}</div><div class="mini-stat-sub">${fmt(g.eur,0)}</div></div>`).join('')}</div>
     <div class="geo-grid">
-      <div class="geo-map-wrap"><canvas id="chartInvGeo"></canvas><div id="invGeoMapMsg" class="geo-map-msg">Chargement de la carte…</div></div>
+      <div class="geo-map-wrap"><canvas id="chartInvGeo"></canvas><div id="invGeoMapMsg" class="geo-map-msg">Chargement de la carte…</div>
+        <div class="geo-zoom" id="invGeoZoom" hidden><button type="button" onclick="geoZoomBouton(1.6)" title="Zoomer" aria-label="Zoomer">+</button><button type="button" onclick="geoZoomBouton(1/1.6)" title="Dézoomer" aria-label="Dézoomer">−</button><button type="button" onclick="geoZoomReset()" title="Vue entière (double-clic)" aria-label="Vue entière">⤢</button></div></div>
       <div>
         <div class="geo-list">${listePays}${autres.length?`<div class="geo-row" style="cursor:default"><span class="geo-row-name" style="color:var(--text3)">${autres.length} autres pays</span><span class="geo-row-bar"></span><span class="geo-row-val">${fmtPct(autresPct,1)}</span></div>`:''}</div>
         <div id="invGeoDetail"></div>
@@ -366,6 +367,8 @@ function geoDessinerCarte(expo) {
       type:'choropleth',
       data:{labels:geoFeatures.map(f=>NUM_ISO[f.id] ? geoNomPays(NUM_ISO[f.id]) : (f.properties?.name||'')),
         datasets:[{label:'Exposition', data:geoFeatures.map((f,i)=>({feature:f, value:valeurs[i]})),
+          // Cadrage sur les pays affichés (et non sur le globe entier, Antarctique compris) : carte centrée.
+          outline:geoFeatures,
           borderColor:cssVar('--border','rgba(127,127,127,.25)'), borderWidth:0.5,
           hoverBorderColor:cssVar('--text','#fff'), hoverBorderWidth:1.2}]},
       options:{responsive:true, maintainAspectRatio:false, showOutline:false, showGraticule:false,
@@ -375,19 +378,119 @@ function geoDessinerCarte(expo) {
           afterLabel:ctx=>{ const p = parIso[NUM_ISO[ctx.raw.feature.id]]; return p ? p.lignes.slice(0,4).map(l=>`  ${l.nom} : ${fmt(l.eur,0)}`).join('\n') : ''; },
         }}},
         scales:{
-          projection:{axis:'x', projection:'equalEarth'},
+          projection:{axis:'x', projection:'equalEarth', projectionScale:1, projectionOffset:[0,0]},
           color:{axis:'x', type: mx/mn>20 ? 'colorLogarithmic' : 'color',
             interpolate:v=>geoCouleur(0.18 + 0.82*v), missing:cssVar('--bg4','rgba(127,127,127,.12)'),
             legend:{position:'bottom-left', align:'right', length:140, width:8, margin:6},
             ticks:{color:cText3, font:{family:'DM Mono', size:9}, callback:v=>fmtPct(+v, v<0.1?2:v<1?1:0), maxTicksLimit:4}},
         },
         onClick:(evt, elems)=>{
-          if (!elems.length) return;
+          if (geoZoomEtat.aGlisse || !elems.length) return;
           const iso = NUM_ISO[geoFeatures[elems[0].index]?.id];
           if (iso && parIso[iso]) selectGeoPays(iso);
         },
         onHover:(evt, elems)=>{ if (evt.native?.target) evt.native.target.style.cursor = elems.length && valeurs[elems[0].index]>0 ? 'pointer' : 'default'; },
       }
     });
+    const zoomUi = document.getElementById('invGeoZoom');
+    if (zoomUi) zoomUi.hidden = false;
+    geoZoomBrancher(canvas);
   });
+}
+
+// ═══════════════════════════════════════
+//  ZOOM / DÉPLACEMENT DE LA CARTE
+// ═══════════════════════════════════════
+// Molette ou boutons pour zoomer, glisser pour se déplacer, double-clic pour revenir à la vue entière.
+// On agit sur projectionScale / projectionOffset de l'échelle de projection : pas de dépendance supplémentaire.
+const GEO_ZOOM_MAX = 8;
+const geoZoomEtat = { aGlisse: false };
+
+function geoZoomOptions() {
+  return chartInvGeo && chartInvGeo.options.scales.projection;
+}
+
+// Applique un zoom de facteur k centré sur le point (px, py) du canvas (par défaut : centre de la carte).
+function geoZoomAppliquer(k, px, py) {
+  const o = geoZoomOptions();
+  if (!o) return;
+  const zActuel = o.projectionScale || 1;
+  const zNouveau = Math.min(GEO_ZOOM_MAX, Math.max(1, zActuel * k));
+  if (zNouveau === zActuel) return;
+  k = zNouveau / zActuel;
+  const a = chartInvGeo.chartArea;
+  if (px == null) { px = (a.left + a.right) / 2; py = (a.top + a.bottom) / 2; }
+  // Le point sous le curseur reste fixe : T' = P - k·(P - T), et seul le décalage change.
+  const [tx, ty] = chartInvGeo.scales.projection.projection.translate();
+  o.projectionScale = zNouveau;
+  o.projectionOffset = zNouveau === 1 ? [0, 0] : [o.projectionOffset[0] + (px - tx) * (1 - k), o.projectionOffset[1] + (py - ty) * (1 - k)];
+  geoZoomMettreAJour();
+}
+
+function geoZoomBouton(k) { geoZoomAppliquer(k); }
+
+function geoZoomReset() {
+  const o = geoZoomOptions();
+  if (!o) return;
+  o.projectionScale = 1; o.projectionOffset = [0, 0];
+  geoZoomMettreAJour();
+}
+
+// Redessine, puis empêche la carte de sortir du cadre (elle couvre toujours la zone visible quand elle est plus grande).
+function geoZoomMettreAJour() {
+  chartInvGeo.update('none');
+  const o = geoZoomOptions(), sc = chartInvGeo.scales.projection, a = chartInvGeo.chartArea;
+  if (!sc?.geoPath || !geoFeatures) return;
+  const [[x0, y0], [x1, y1]] = sc.geoPath.bounds({ type:'FeatureCollection', features:geoFeatures });
+  const corr = (min, max, debut, fin) => (max - min) <= (fin - debut)
+    ? (debut + fin) / 2 - (min + max) / 2          // plus petite que le cadre : centrée
+    : min > debut ? debut - min : max < fin ? fin - max : 0;  // plus grande : pas de bord vide
+  const dx = corr(x0, x1, a.left, a.right), dy = corr(y0, y1, a.top, a.bottom);
+  if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+    o.projectionOffset = [o.projectionOffset[0] + dx, o.projectionOffset[1] + dy];
+    chartInvGeo.update('none');
+  }
+  const ui = document.getElementById('invGeoZoom');
+  if (ui) ui.classList.toggle('zoome', o.projectionScale > 1);
+  // Zoomée, la carte capte le glissé au doigt ; sinon le doigt fait défiler la page.
+  chartInvGeo.canvas.style.touchAction = o.projectionScale > 1 ? 'none' : '';
+}
+
+function geoZoomBrancher(canvas) {
+  if (canvas.dataset.zoomBranche) return;
+  canvas.dataset.zoomBranche = '1';
+  const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener('wheel', e => {
+    const o = geoZoomOptions();
+    if (!o) return;
+    // Vue entière + molette vers le bas : on laisse la page défiler normalement.
+    if (e.deltaY > 0 && (o.projectionScale || 1) <= 1) return;
+    e.preventDefault();
+    const [x, y] = pos(e);
+    geoZoomAppliquer(Math.exp(-e.deltaY * 0.0015), x, y);
+  }, { passive:false });
+  canvas.addEventListener('dblclick', e => { e.preventDefault(); geoZoomReset(); });
+  let glisse = null;
+  canvas.addEventListener('pointerdown', e => {
+    const o = geoZoomOptions();
+    if (!o || (o.projectionScale || 1) <= 1 || e.button !== 0) return;
+    glisse = { x:e.clientX, y:e.clientY, off:[...o.projectionOffset], id:e.pointerId };
+    geoZoomEtat.aGlisse = false;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!glisse || e.pointerId !== glisse.id) return;
+    const dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+    if (!geoZoomEtat.aGlisse && Math.hypot(dx, dy) < 4) return; // un simple clic reste un clic
+    if (!geoZoomEtat.aGlisse) { geoZoomEtat.aGlisse = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; }
+    geoZoomOptions().projectionOffset = [glisse.off[0] + dx, glisse.off[1] + dy];
+    geoZoomMettreAJour();
+  });
+  const fin = e => {
+    if (!glisse || e.pointerId !== glisse.id) return;
+    glisse = null; canvas.style.cursor = '';
+    // Le clic qui suit un glissement ne doit pas sélectionner de pays.
+    setTimeout(() => { geoZoomEtat.aGlisse = false; }, 0);
+  };
+  canvas.addEventListener('pointerup', fin);
+  canvas.addEventListener('pointercancel', fin);
 }
