@@ -293,6 +293,7 @@ function openAddPeaTitre(compteId) {
   document.getElementById('ptDevise').value = 'EUR';
   document.getElementById('ptDate').value = today();
   document.getElementById('ptCoursMeta').textContent = '';
+  resetCoursFormulaire();
   document.getElementById('ptAchatFields').style.display = 'block'; // 1er achat saisi avec la position
   document.getElementById('ptChange').value = ''; document.getElementById('ptChange').dataset.saisi = '';
   document.getElementById('ptCompteSource').innerHTML = peaCompteOptions('', ACHAT_SANS_COMPTE);
@@ -312,7 +313,8 @@ function openEditPeaTitre(id) {
   document.getElementById('ptTer').value = t.ter||0;
   document.getElementById('ptTtf').checked = !!t.ttf;
   document.getElementById('ptCours').value = (t.cours===null||t.cours===undefined)?'':t.cours;
-  document.getElementById('ptCoursMeta').textContent = t.coursDate ? `Dernière MàJ cours : ${t.coursDate}${t.coursSource?' · '+t.coursSource:''}` : '';
+  document.getElementById('ptCoursMeta').textContent = t.coursDate ? `Cours du ${t.coursDate}${t.coursSource?' · '+t.coursSource:''}` : '';
+  resetCoursFormulaire();
   document.getElementById('ptAchatFields').style.display = 'none'; // les achats se gèrent dans le détail de la position
   toggleFxFraisField();
   openModal('modalPeaTitre');
@@ -332,12 +334,12 @@ function savePeaTitre() {
 
   if (editId) {
     const t = state.peaTitres.find(x=>x.id===editId);
-    if (t) Object.assign(t,{compteId,nom,ticker,devise,ter,ttf,cours});
+    if (t) Object.assign(t,{compteId,nom,ticker,devise,ter,ttf,cours}, coursMetaFormulaire(cours, t));
   } else {
     const quantite = parseFloat(document.getElementById('ptQte').value)||0;
     const prix     = parseFloat(document.getElementById('ptPrix').value)||0;
     if (quantite<=0||prix<=0){notify('Quantité et prix d\'achat requis',true);return;}
-    const pos = {id:uid(), compteId, nom, ticker, devise, ter, ttf, cours, coursDate:null, coursSource:null, achats:[{
+    const pos = {id:uid(), compteId, nom, ticker, devise, ter, ttf, cours, ...coursMetaFormulaire(cours, null), achats:[{
       id:uid(), date:document.getElementById('ptDate').value||today(), quantite, prix,
       frais:parseFloat(document.getElementById('ptFrais').value)||0,
       fxFraisPct:parseFloat(document.getElementById('ptFxFrais').value)||0

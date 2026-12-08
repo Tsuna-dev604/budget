@@ -46,6 +46,7 @@ Points notables :
 - Un navigateur récent.
 - Un projet [Supabase](https://supabase.com) (l'offre gratuite suffit) pour la connexion et la sauvegarde.
 - Optionnel : une clé gratuite [Alpha Vantage](https://www.alphavantage.co) pour récupérer les cours automatiquement. Sans clé, les cours se saisissent à la main.
+  Ticker : `DCAM` ou `DCAM.PAR` (Paris par défaut ; le format Yahoo `DCAM.PA` est converti), `AAPL` pour une ligne en USD. La date affichée est celle de la séance cotée ; « Actualiser tous les cours » ignore les positions soldées et s'arrête dès que le quota (25 appels/jour) est atteint.
 
 ## Installation
 
