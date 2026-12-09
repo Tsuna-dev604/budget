@@ -337,7 +337,8 @@
         <div class="card card-sm" data-block="revenus"><div class="card-title">Revenus</div><div class="card-value green" id="bRevenu">0 €</div><div class="card-sub" id="budgetMonthLabelKpi"></div></div>
         <div class="card card-sm" data-block="depenses"><div class="card-title">Dépenses</div><div class="card-value red" id="bDepense">0 €</div></div>
         <div class="card card-sm" data-block="solde"><div class="card-title">Solde net</div><div class="card-value" id="bSolde">0 €</div><div class="card-sub" id="bVirements"></div></div>
-        <div class="card card-sm" data-block="taux"><div class="card-title">Taux d'épargne</div><div class="card-value" id="bTauxEpargne">—</div></div>
+        <div class="card card-sm" data-block="taux" data-hidden="1"><div class="card-title">Taux d'épargne</div><div class="card-value" id="bTauxEpargne">—</div></div>
+        <div class="card card-sm" data-block="rembourser" data-replaces="taux"><div class="card-title">À rembourser</div><div class="card-value gold" id="bARembourser">0 €</div><div class="card-sub"><button type="button" class="link-btn" id="bARembourserCategs" data-onclick="openCategoriesRembourser()" title="Choisir les catégories comptées">—</button></div></div>
       </div>
 
       <div class="page-blocks" data-layout="budget.blocks" data-layout-label="Blocs">
@@ -1203,6 +1204,7 @@
       <div class="form-group"><label for="catType">Type</label><select id="catType"><option value="depense">Dépense</option><option value="revenu">Revenu</option></select></div>
     </div>
     <div class="form-group"><label for="catDesc">Description (facultative)</label><input type="text" id="catDesc" maxlength="120" placeholder="ex: Nourriture, vétérinaire, garde"></div>
+    <div class="form-group" id="catRembourserWrap"><label class="check-row"><input type="checkbox" id="catRembourser"> Compter dans « À rembourser »</label><div class="form-hint" style="margin-top:4px">Case de la page Opérations : total des dépenses de ces catégories sur la période affichée.</div></div>
     <div class="form-group"><span class="settings-label" style="display:block">Couleur</span><div class="accent-row" id="catPalette"></div></div>
     <div class="form-group"><span class="settings-label" style="display:block">Aperçu</span><div id="catPreview" style="display:flex;align-items:center;gap:10px"></div></div>
     <p class="form-hint" id="catRepliNote" style="display:none">« Autre » est la catégorie de repli (import CSV, opérations sans catégorie) : seules sa couleur et sa description sont modifiables.</p>
@@ -1955,7 +1957,7 @@
 <script src="js/auth.js?v=20261207a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261207a"></script>
-<script src="js/budget.js?v=20261209b"></script>
+<script src="js/budget.js?v=20261209c"></script>
 <script src="js/comptes.js?v=20261209a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261207a"></script>
@@ -1966,7 +1968,7 @@
 <script src="js/passifs.js?v=20261207a"></script>
 <script src="js/patrimoine.js?v=20261206a"></script>
 <script src="js/synthese.js?v=20261209a"></script>
-<script src="js/layout.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261207a"></script>
 <script src="js/performance.js?v=20261206a"></script>
@@ -1976,7 +1978,7 @@
 <script src="js/salaire.js?v=20261207a"></script>
 <script src="js/transferts.js?v=20261207a"></script>
 <script src="js/compte-detail.js?v=20261207a"></script>
-<script src="js/categories.js?v=20261207a"></script>
+<script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261207a"></script>
 <script src="js/budget-plan.js?v=20261207a"></script>
 <script src="js/flux.js?v=20261206a"></script>
