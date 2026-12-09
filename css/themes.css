@@ -1,0 +1,433 @@
+/* ═══════════════════════════════════════════════════════════
+   THÈMES GRAPHIQUES — Paramètres › Apparence (js/theme.js)
+   Éditorial · Néon · Imaginaire
+
+   Chaque thème redéfinit les variables du design system (css/style.css) puis
+   ajoute sa typographie (polices chargées à la demande par js/theme.js et
+   js/theme-early.js) et ses éléments graphiques. Les décors sont uniquement des
+   pseudo-éléments en arrière-plan (pointer-events:none, z-index:-1) : aucune
+   donnée n'est masquée et aucun HTML n'est ajouté. --gold reste la couleur
+   d'accent : la couleur choisie dans Paramètres continue de s'appliquer.
+
+   Décors en z-index:-1 : le fond est porté par <html>, <body> est transparent,
+   sinon le fond de body recouvrirait les décors.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="editorial"],:root[data-theme="imaginaire"]{color-scheme:light}
+:root[data-theme="neon"]{color-scheme:dark}
+:root[data-theme="editorial"] body,:root[data-theme="neon"] body,:root[data-theme="imaginaire"] body{background:transparent}
+
+@media (prefers-reduced-motion: reduce){
+  :root[data-theme="neon"] .main-area::before,
+  :root[data-theme="neon"] .section-title::after,
+  :root[data-theme="imaginaire"] .section-title::after{animation:none!important}
+}
+
+
+/* ╔═════════════════════════════════════════════════════════╗
+   ║  1. ÉDITORIAL — studio de design : grotesque très grasse, ║
+   ║     cercle bleu électrique, orbite et point corail,       ║
+   ║     filets noirs, numérotation « 01 / », angles vifs      ║
+   ╚═════════════════════════════════════════════════════════╝ */
+:root[data-theme="editorial"]{
+  --bg:#eeece7; --bg2:#f6f5f1; --bg3:#fbfaf7; --bg4:#e7e4dd;
+  --border:rgba(13,13,13,.12); --border2:rgba(13,13,13,.24);
+  --text:#0d0d0d; --text2:#3f3e44; --text3:#6e6c73;
+  --gold:#1f3fd6; --gold2:#3a57e8; --on-accent:#ffffff;
+  --green:#0f7a4a; --green2:#d6eee0;
+  --red:#d9412a; --red2:#fbe0d8;
+  --blue:#1f3fd6; --purple:#6b4fd8;
+  --coral:#ff6a3d;
+  --radius:2px;
+  --font-display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --font-body:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  background:var(--bg);
+}
+:root[data-theme="editorial"] body{font-size:14px;letter-spacing:-.005em}
+
+/* Cercle bleu + orbite en haut à droite de chaque page */
+:root[data-theme="editorial"] main{position:relative}
+:root[data-theme="editorial"] main::before{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+  top:-150px;right:40px;width:320px;height:320px;border-radius:50%;background:var(--gold);
+}
+:root[data-theme="editorial"] main::after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+  top:-170px;right:-30px;width:460px;height:460px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cellipse cx='200' cy='200' rx='190' ry='70' transform='rotate(-24 200 200)' fill='none' stroke='%230d0d0d' stroke-width='1'/%3E%3Ccircle cx='332' cy='100.5' r='8' fill='%23ff6a3d'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* Boutons posés sur le cercle : fond plein pour rester lisibles */
+:root[data-theme="editorial"] .page-actions .btn:not(.btn-gold),
+:root[data-theme="editorial"] .layout-toolbar .btn:not(.btn-gold){background:var(--bg3);border-color:var(--border2);color:var(--text)}
+:root[data-theme="editorial"] .page-actions select{background:var(--bg3)}
+
+/* Titres : capitales très grasses, interlignage serré */
+:root[data-theme="editorial"] .section-title{
+  font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.9;
+  font-size:clamp(34px,4.2vw,56px);margin-bottom:12px;max-width:16ch;
+}
+:root[data-theme="editorial"] .section-subtitle{
+  font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text2);max-width:52ch;line-height:1.6;
+}
+:root[data-theme="editorial"] .page-head{padding-bottom:22px;border-bottom:1.5px solid var(--text);margin-bottom:28px}
+
+/* Logo : capitales grasses + point bleu */
+:root[data-theme="editorial"] .logo-name{font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:17px}
+:root[data-theme="editorial"] .logo-name::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px}
+:root[data-theme="editorial"] .logo-sub{font-family:var(--font-body);font-weight:600;letter-spacing:.18em}
+:root[data-theme="editorial"] .logo-mark{color:var(--text)}
+
+/* Navigation : actif = filet bleu + pastille ronde */
+:root[data-theme="editorial"] .sidebar{border-right:1.5px solid var(--text)}
+:root[data-theme="editorial"] .sidebar-top{border-bottom:1.5px solid var(--text)}
+:root[data-theme="editorial"] .nav-item{border-radius:0;font-weight:600;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em}
+:root[data-theme="editorial"] .nav-item:hover{background:transparent;color:var(--gold)}
+:root[data-theme="editorial"] .nav-item.active{background:transparent;color:var(--text);box-shadow:inset 3px 0 0 var(--gold)}
+:root[data-theme="editorial"] .nav-item.active .nav-icon{background:var(--gold);color:var(--on-accent);border-radius:50%;width:26px;height:26px;margin:-3px}
+:root[data-theme="editorial"] .nav-item.active .nav-icon .ic{width:14px;height:14px}
+
+/* Cartes : filet noir en tête, numérotation automatique « 01 / » */
+:root[data-theme="editorial"] .section.active{counter-reset:ed-card}
+:root[data-theme="editorial"] .card{border-radius:0;border-top:1.5px solid var(--text);box-shadow:none}
+:root[data-theme="editorial"] .card-title{font-family:var(--font-body);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+:root[data-theme="editorial"] .card-title::before{
+  counter-increment:ed-card;content:counter(ed-card,decimal-leading-zero) "\00a0/\00a0";
+  font-family:var(--font-mono);font-weight:400;color:var(--gold);letter-spacing:.04em;
+}
+:root[data-theme="editorial"] .card-value{font-family:var(--font-display);font-weight:500;letter-spacing:-.035em;font-size:clamp(22px,2vw,30px)}
+:root[data-theme="editorial"] .card-sub{font-size:10.5px}
+
+/* Boutons : rectangles pleins, flèche → sur l'action principale */
+:root[data-theme="editorial"] .btn{border-radius:0;font-family:var(--font-body);font-weight:700;font-size:10.5px;letter-spacing:.12em}
+:root[data-theme="editorial"] .btn-gold::after{content:'\00a0\00a0→';font-weight:400}
+:root[data-theme="editorial"] .icon-btn,:root[data-theme="editorial"] .privacy-btn,:root[data-theme="editorial"] .sidebar-collapse-btn{border-radius:0}
+
+/* Onglets : soulignés, pas de pastilles */
+:root[data-theme="editorial"] .sub-tab{border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 2px;margin-right:14px;font-family:var(--font-body);font-weight:700;font-size:10.5px;letter-spacing:.14em}
+:root[data-theme="editorial"] .sub-tab.active{background:transparent;border-bottom-color:var(--gold);color:var(--text)}
+:root[data-theme="editorial"] .month-tab{border-radius:0;font-family:var(--font-body);font-weight:600}
+:root[data-theme="editorial"] .segmented{border-radius:0}
+
+/* Tableaux, formulaires, badges, modales */
+:root[data-theme="editorial"] th{font-family:var(--font-body);font-weight:700;color:var(--text);border-bottom:1.5px solid var(--text)}
+:root[data-theme="editorial"] input,:root[data-theme="editorial"] select,:root[data-theme="editorial"] textarea{border-radius:0;background:var(--bg3)}
+:root[data-theme="editorial"] label,:root[data-theme="editorial"] fieldset.form-group legend{font-family:var(--font-body);font-weight:700;color:var(--text2)}
+:root[data-theme="editorial"] .badge,:root[data-theme="editorial"] .categ-chip,:root[data-theme="editorial"] .salary-badge{border-radius:0}
+:root[data-theme="editorial"] .progress-track,:root[data-theme="editorial"] .progress-fill,
+:root[data-theme="editorial"] .categ-bar-wrap,:root[data-theme="editorial"] .categ-bar{border-radius:0}
+:root[data-theme="editorial"] .modal{border-radius:0;border:1.5px solid var(--text);box-shadow:none}
+:root[data-theme="editorial"] .modal-title{font-weight:900;text-transform:uppercase;letter-spacing:-.03em;font-size:26px;line-height:1;color:var(--text)}
+:root[data-theme="editorial"] .settings-title{font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+:root[data-theme="editorial"] .settings-nav-item.active{border-radius:0;background:transparent;border-color:transparent;box-shadow:inset 3px 0 0 var(--gold);color:var(--text);font-weight:700}
+
+/* Connexion */
+:root[data-theme="editorial"] #authOverlay{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cellipse cx='200' cy='200' rx='190' ry='70' transform='rotate(-24 200 200)' fill='none' stroke='%230d0d0d' stroke-width='1'/%3E%3Ccircle cx='332' cy='100.5' r='8' fill='%23ff6a3d'/%3E%3C/svg%3E") calc(50% + 150px) calc(50% - 160px)/520px no-repeat,
+    radial-gradient(circle at calc(50% + 140px) calc(50% - 150px), var(--gold) 0 180px, transparent 181px),
+    var(--bg);
+}
+:root[data-theme="editorial"] .auth-box{border-radius:0;border:1.5px solid var(--text);position:relative}
+:root[data-theme="editorial"] .auth-logo{font-weight:900;text-transform:uppercase;letter-spacing:-.04em;font-size:34px;line-height:.95;color:var(--text)}
+
+@media(max-width:900px){
+  :root[data-theme="editorial"] main::before{top:-200px;right:-80px;width:260px;height:260px}
+  :root[data-theme="editorial"] main::after{display:none}
+}
+
+
+/* ╔═════════════════════════════════════════════════════════╗
+   ║  2. NÉON — affiche « break the grid » : condensée en       ║
+   ║     capitales, citron acide + bleu électrique, bandeau    ║
+   ║     défilant, astérisques, grille de fond, globe filaire, ║
+   ║     ombres décalées franches                              ║
+   ╚═════════════════════════════════════════════════════════╝ */
+:root[data-theme="neon"]{
+  --bg:#0c0c0c; --bg2:#101010; --bg3:#161616; --bg4:#222222;
+  --border:rgba(243,241,234,.14); --border2:rgba(243,241,234,.30);
+  --text:#f3f1ea; --text2:#cfccc3; --text3:#97958d;
+  --gold:#d4ff2e; --gold2:#e3ff70; --on-accent:#0c0c0c;
+  --green:#3ddc84; --green2:#123d26;
+  --red:#ff5a47; --red2:#4a1712;
+  --blue:#5c6bff; --purple:#b48cff;
+  --ink-blue:#2d3cff;
+  --radius:0px;
+  --font-display:'Anton','Impact','Arial Narrow',sans-serif;
+  --font-body:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --font-mono:'Space Mono',ui-monospace,monospace;
+  --asterisk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1v22M2.47 6.5l19.06 11M2.47 17.5l19.06-11' stroke='%23000' stroke-width='4.2' fill='none'/%3E%3C/svg%3E");
+  /* Grille de fond */
+  background:
+    linear-gradient(rgba(243,241,234,.045) 1px, transparent 1px) 0 0/56px 56px,
+    linear-gradient(90deg, rgba(243,241,234,.045) 1px, transparent 1px) 0 0/56px 56px,
+    var(--bg);
+}
+
+/* Bandeau défilant en haut de la zone principale */
+:root[data-theme="neon"] .main-area{overflow-x:clip}
+:root[data-theme="neon"] .main-area::before{
+  content:'BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  BUDGET \2731  PATRIMOINE \2731  ÉPARGNE \2731  INVESTISSEMENTS \2731  IMMOBILIER \2731  OBJECTIFS \2731  SIMULATIONS \2731  ';
+  display:block;flex-shrink:0;align-self:flex-start;white-space:pre;width:max-content;
+  padding:7px 0;background:var(--gold);color:var(--on-accent);
+  font-family:var(--font-mono);font-weight:700;font-size:11px;letter-spacing:.14em;line-height:1.4;
+  border-bottom:2px solid var(--text);
+  animation:neon-marquee 60s linear infinite;
+}
+@keyframes neon-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Globe filaire en bas à droite de l'écran */
+:root[data-theme="neon"] body.authed::after{
+  content:'';position:fixed;z-index:-1;pointer-events:none;right:-70px;bottom:-70px;width:300px;height:300px;
+  background:var(--text);opacity:.16;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='.8'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Cellipse cx='50' cy='50' rx='16' ry='46'/%3E%3Cellipse cx='50' cy='50' rx='32' ry='46'/%3E%3Cpath d='M50 4v92M4 50h92M9 30h82M9 70h82M20 15h60M20 85h60'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='.8'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Cellipse cx='50' cy='50' rx='16' ry='46'/%3E%3Cellipse cx='50' cy='50' rx='32' ry='46'/%3E%3Cpath d='M50 4v92M4 50h92M9 30h82M9 70h82M20 15h60M20 85h60'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Titres : condensée géante + astérisque qui tourne */
+:root[data-theme="neon"] .section-title{
+  font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.92;
+  font-size:clamp(40px,5vw,68px);margin-bottom:12px;
+}
+:root[data-theme="neon"] .section-title::after{
+  content:'';display:inline-block;width:.52em;height:.52em;margin-left:.18em;vertical-align:.04em;
+  background:var(--gold);-webkit-mask:var(--asterisk) center/contain no-repeat;mask:var(--asterisk) center/contain no-repeat;
+  animation:neon-spin 14s linear infinite;
+}
+@keyframes neon-spin{to{transform:rotate(360deg)}}
+:root[data-theme="neon"] .section-subtitle{font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);max-width:58ch;line-height:1.7}
+:root[data-theme="neon"] .section-subtitle::before{content:'→ ';color:var(--gold)}
+:root[data-theme="neon"] .page-head{border-bottom:2px solid var(--text);padding-bottom:20px;margin-bottom:28px}
+
+/* Logo */
+:root[data-theme="neon"] .logo-name{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:21px;letter-spacing:.02em}
+:root[data-theme="neon"] .logo-sub{font-family:var(--font-mono);letter-spacing:.12em}
+:root[data-theme="neon"] .logo-mark{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--on-accent)}
+
+/* Navigation : bloc citron sur l'élément actif */
+:root[data-theme="neon"] .sidebar{border-right:2px solid var(--text)}
+:root[data-theme="neon"] .sidebar-top,:root[data-theme="neon"] .sidebar-bottom{border-color:var(--text);border-width:2px}
+:root[data-theme="neon"] .nav-item{border-radius:0;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+:root[data-theme="neon"] .nav-item:hover{background:var(--bg4);color:var(--gold)}
+:root[data-theme="neon"] .nav-item.active{background:var(--gold);color:var(--on-accent);box-shadow:4px 4px 0 var(--ink-blue)}
+
+/* Cartes : contour franc, numéro sur pastille citron, ombres décalées sur les indicateurs */
+:root[data-theme="neon"] .section.active{counter-reset:neon-card}
+:root[data-theme="neon"] .card{border:1.5px solid var(--border2);border-radius:0;background:var(--bg3)}
+:root[data-theme="neon"] .kpi-grid>.card{border-color:var(--text);box-shadow:6px 6px 0 var(--gold)}
+:root[data-theme="neon"] .kpi-grid>.card:nth-child(even){box-shadow:6px 6px 0 var(--ink-blue)}
+:root[data-theme="neon"] .kpi-grid{gap:20px}
+:root[data-theme="neon"] .card-title{font-family:var(--font-mono);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+:root[data-theme="neon"] .card-title::before{
+  counter-increment:neon-card;content:counter(neon-card,decimal-leading-zero);
+  display:inline-block;margin-right:8px;padding:0 5px;background:var(--gold);color:var(--on-accent);letter-spacing:0;
+}
+:root[data-theme="neon"] .card-value{font-family:var(--font-display);font-weight:400;font-size:clamp(26px,2.4vw,36px);letter-spacing:.01em;line-height:1.05}
+:root[data-theme="neon"] .rec-amount{font-family:var(--font-display);font-weight:400}
+
+/* Boutons : pilules, flèche ↗, ombre franche au survol */
+:root[data-theme="neon"] .btn{border-radius:999px;border-width:1.5px;font-family:var(--font-mono);font-weight:700;font-size:10.5px;letter-spacing:.08em;transition:all .15s}
+:root[data-theme="neon"] .btn:hover{box-shadow:3px 3px 0 var(--gold);transform:translate(-1px,-1px)}
+:root[data-theme="neon"] .btn-gold{border-color:var(--gold)}
+:root[data-theme="neon"] .btn-gold::after{content:'\00a0↗';font-weight:400}
+:root[data-theme="neon"] .btn-gold:hover{box-shadow:3px 3px 0 var(--text)}
+:root[data-theme="neon"] .icon-btn,:root[data-theme="neon"] .privacy-btn,:root[data-theme="neon"] .sidebar-collapse-btn{border-radius:0}
+
+/* Onglets */
+:root[data-theme="neon"] .sub-tab{border-radius:999px;border-width:1.5px;font-family:var(--font-mono);font-weight:700}
+:root[data-theme="neon"] .sub-tab.active{background:var(--gold);color:var(--on-accent);border-color:var(--gold)}
+:root[data-theme="neon"] .month-tab{border-radius:0;font-family:var(--font-mono);font-weight:700}
+:root[data-theme="neon"] .segmented{border-radius:0}
+
+/* Tableaux, formulaires, badges, modales */
+:root[data-theme="neon"] th{font-family:var(--font-mono);font-weight:700;color:var(--text);border-bottom:2px solid var(--text)}
+:root[data-theme="neon"] input,:root[data-theme="neon"] select,:root[data-theme="neon"] textarea{border-radius:0;border-width:1.5px;background:var(--bg2)}
+:root[data-theme="neon"] label,:root[data-theme="neon"] fieldset.form-group legend{font-weight:700;color:var(--text2)}
+:root[data-theme="neon"] .badge{border-radius:0;border:1px solid currentColor}
+:root[data-theme="neon"] .categ-chip,:root[data-theme="neon"] .salary-badge{border-radius:0}
+:root[data-theme="neon"] .progress-track,:root[data-theme="neon"] .progress-fill,
+:root[data-theme="neon"] .categ-bar-wrap,:root[data-theme="neon"] .categ-bar{border-radius:0}
+:root[data-theme="neon"] .modal{border:2px solid var(--text);border-radius:0;box-shadow:10px 10px 0 var(--gold)}
+:root[data-theme="neon"] .modal-title{font-weight:400;text-transform:uppercase;font-size:32px;line-height:1;color:var(--text)}
+:root[data-theme="neon"] .settings-title{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:26px;letter-spacing:.01em}
+:root[data-theme="neon"] .settings-nav-item.active{border-radius:0;background:var(--gold);border-color:var(--gold);color:var(--on-accent)}
+:root[data-theme="neon"] .notif{border-radius:0;border-width:2px;box-shadow:5px 5px 0 var(--gold)}
+
+/* Connexion */
+:root[data-theme="neon"] #authOverlay{background:
+  linear-gradient(rgba(243,241,234,.05) 1px, transparent 1px) 0 0/56px 56px,
+  linear-gradient(90deg, rgba(243,241,234,.05) 1px, transparent 1px) 0 0/56px 56px, var(--bg)}
+:root[data-theme="neon"] .auth-box{border:2px solid var(--text);border-radius:0;box-shadow:12px 12px 0 var(--gold)}
+:root[data-theme="neon"] .auth-logo{font-size:44px;text-transform:uppercase;line-height:.95;color:var(--text)}
+
+@media(max-width:900px){
+  :root[data-theme="neon"] .mobile-title{font-family:var(--font-display);text-transform:uppercase;font-size:20px}
+  :root[data-theme="neon"] body.authed::after{width:200px;height:200px}
+}
+
+
+/* ╔═════════════════════════════════════════════════════════╗
+   ║  3. IMAGINAIRE — festival rétro : barre latérale de nuit   ║
+   ║     étoilée, arc-en-ciel ondulé, serif bombée, contours   ║
+   ║     d'encre façon autocollant, cartes pastel, fleurs      ║
+   ╚═════════════════════════════════════════════════════════╝ */
+:root[data-theme="imaginaire"]{
+  --bg:#f5ead6; --bg2:#faf2e3; --bg3:#fffaf0; --bg4:#efe2ca;
+  --border:rgba(42,31,26,.14); --border2:rgba(42,31,26,.30);
+  --text:#2a1f1a; --text2:#5e4a3c; --text3:#86705f;
+  --gold:#e8613c; --gold2:#f07a55; --on-accent:#ffffff;
+  --green:#2f8a4c; --green2:#dcefd5;
+  --red:#cc3a40; --red2:#fadcd7;
+  --blue:#3f6fd8; --purple:#8a5cd6;
+  --ink:#2a1f1a; --night:#211b1a;
+  --r1:#f4a63c; --r2:#ef7a6a; --r3:#e46fa8; --r4:#a57ad8; --r5:#6f8fe0;
+  --radius:16px;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'Fredoka','Trebuchet MS',sans-serif;
+  --font-mono:'DM Mono',ui-monospace,monospace;
+  --rainbow-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30' fill='none' stroke-width='4.2'%3E%3Cpath d='M0 5Q30-3 60 5T120 5' stroke='%23f4a63c'/%3E%3Cpath d='M0 10Q30 2 60 10T120 10' stroke='%23ef7a6a'/%3E%3Cpath d='M0 15Q30 7 60 15T120 15' stroke='%23e46fa8'/%3E%3Cpath d='M0 20Q30 12 60 20T120 20' stroke='%23a57ad8'/%3E%3Cpath d='M0 25Q30 17 60 25T120 25' stroke='%236f8fe0'/%3E%3C/svg%3E");
+  --flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%232a1f1a' stroke-width='2'%3E%3Cg fill='%23fffaf0'%3E%3Ccircle cx='20' cy='8.5' r='7'/%3E%3Ccircle cx='30' cy='14.3' r='7'/%3E%3Ccircle cx='30' cy='25.7' r='7'/%3E%3Ccircle cx='20' cy='31.5' r='7'/%3E%3Ccircle cx='10' cy='25.7' r='7'/%3E%3Ccircle cx='10' cy='14.3' r='7'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='7.5' fill='%23f4a63c'/%3E%3C/svg%3E");
+  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='%23f5ead6'%3E%3Ccircle cx='18' cy='24' r='1.2' opacity='.5'/%3E%3Ccircle cx='96' cy='12' r='.9' opacity='.4'/%3E%3Ccircle cx='140' cy='60' r='1.3' opacity='.5'/%3E%3Ccircle cx='60' cy='88' r='.9' opacity='.35'/%3E%3Ccircle cx='120' cy='130' r='1.1' opacity='.45'/%3E%3Ccircle cx='30' cy='140' r='.8' opacity='.35'/%3E%3Cpath d='M72 36l1.2 3.3 3.3 1.2-3.3 1.2L72 45l-1.2-3.3-3.3-1.2 3.3-1.2z' opacity='.3'/%3E%3C/svg%3E");
+  background:radial-gradient(rgba(42,31,26,.07) 1px, transparent 1.4px) 0 0/22px 22px, var(--bg);
+}
+
+/* Barre latérale (et barre mobile) : ciel de nuit étoilé — variables redéfinies localement */
+:root[data-theme="imaginaire"] .sidebar,
+:root[data-theme="imaginaire"] .mobile-topbar{
+  --bg2:#211b1a; --bg3:#2d2523; --bg4:rgba(245,234,214,.09);
+  --text:#f5ead6; --text2:#e0d2bd; --text3:#b2a28f;
+  --border:rgba(245,234,214,.12); --border2:rgba(245,234,214,.26);
+  background:var(--stars) 0 0/160px 160px, var(--night);
+}
+:root[data-theme="imaginaire"] .sidebar{border-right:0}
+/* Arc-en-ciel ondulé sous le logo */
+:root[data-theme="imaginaire"] .sidebar-top{border-bottom:0;position:relative;padding-bottom:36px}
+:root[data-theme="imaginaire"] .sidebar-top::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:22px;
+  background:var(--rainbow-wave) 0 0/120px 30px repeat-x;
+}
+:root[data-theme="imaginaire"] .logo-name{font-weight:900;font-size:19px;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.01em}
+:root[data-theme="imaginaire"] .logo-sub{font-family:var(--font-body);font-weight:500;letter-spacing:.14em}
+:root[data-theme="imaginaire"] .logo-mark{color:var(--r1)}
+:root[data-theme="imaginaire"] .nav-item{border-radius:999px;font-weight:500;font-size:13.5px}
+:root[data-theme="imaginaire"] .nav-item.active{background:var(--gold);color:var(--on-accent);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+:root[data-theme="imaginaire"] .sacc-items{border-left-style:dashed}
+
+/* Titres : serif bombée + fleur qui tourne doucement */
+:root[data-theme="imaginaire"] .section-title,
+:root[data-theme="imaginaire"] .modal-title,
+:root[data-theme="imaginaire"] .card-value,
+:root[data-theme="imaginaire"] .rec-amount,
+:root[data-theme="imaginaire"] .auth-logo,
+:root[data-theme="imaginaire"] .empty-state-title,
+:root[data-theme="imaginaire"] .immo-prop-title,
+:root[data-theme="imaginaire"] .mobile-title{font-variation-settings:'SOFT' 100,'WONK' 1}
+:root[data-theme="imaginaire"] .section-title{font-weight:900;font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-.015em;margin-bottom:10px}
+:root[data-theme="imaginaire"] .section-title::after{
+  content:'';display:inline-block;width:.7em;height:.7em;margin-left:.22em;vertical-align:-.02em;
+  background:var(--flower) center/contain no-repeat;animation:imag-spin 18s linear infinite;
+}
+@keyframes imag-spin{to{transform:rotate(360deg)}}
+:root[data-theme="imaginaire"] .section-subtitle{font-size:14px;color:var(--text2)}
+/* Ruban arc-en-ciel sous l'en-tête de chaque page */
+:root[data-theme="imaginaire"] .page-head::after{
+  content:'';order:99;flex-basis:100%;height:22px;margin-top:4px;
+  background:var(--rainbow-wave) 0 0/120px 30px repeat-x;
+}
+/* Arc-en-ciel en quart de cercle en bas à droite de l'écran */
+:root[data-theme="imaginaire"] body.authed::after{
+  content:'';position:fixed;z-index:-1;pointer-events:none;right:-150px;bottom:-150px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle, transparent 0 34%, var(--r5) 34% 44%, var(--r4) 44% 54%, var(--r3) 54% 64%, var(--r2) 64% 74%, var(--r1) 74% 84%, transparent 84%);
+  opacity:.9;
+}
+
+/* Cartes : contour d'encre et ombre portée façon autocollant ; indicateurs en pastel */
+:root[data-theme="imaginaire"] .card{border:1.5px solid var(--ink);border-radius:20px;box-shadow:3px 4px 0 var(--ink)}
+:root[data-theme="imaginaire"] .kpi-grid>.card:nth-child(5n+1){background:color-mix(in srgb, var(--r1) 22%, var(--bg3))}
+:root[data-theme="imaginaire"] .kpi-grid>.card:nth-child(5n+2){background:color-mix(in srgb, var(--r2) 20%, var(--bg3))}
+:root[data-theme="imaginaire"] .kpi-grid>.card:nth-child(5n+3){background:color-mix(in srgb, var(--r3) 18%, var(--bg3))}
+:root[data-theme="imaginaire"] .kpi-grid>.card:nth-child(5n+4){background:color-mix(in srgb, var(--r4) 20%, var(--bg3))}
+:root[data-theme="imaginaire"] .kpi-grid>.card:nth-child(5n+5){background:color-mix(in srgb, var(--r5) 20%, var(--bg3))}
+:root[data-theme="imaginaire"] .card-title{font-family:var(--font-body);font-weight:600;font-size:11.5px;letter-spacing:.08em;color:var(--text2)}
+:root[data-theme="imaginaire"] .card-value{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,2vw,30px);letter-spacing:-.01em}
+:root[data-theme="imaginaire"] .immo-card{border:1.5px solid var(--ink);border-radius:20px;box-shadow:3px 4px 0 var(--ink)}
+:root[data-theme="imaginaire"] .immo-metric,:root[data-theme="imaginaire"] .mini-stat,:root[data-theme="imaginaire"] .tenant-row{border-radius:12px}
+
+/* Boutons : pilules bombées qui « rebondissent » */
+:root[data-theme="imaginaire"] .btn{border-radius:999px;border:1.5px solid var(--ink);color:var(--text);background:var(--bg3);font-family:var(--font-body);font-weight:600;font-size:12.5px;letter-spacing:.01em;text-transform:none;padding:8px 18px;box-shadow:2px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+:root[data-theme="imaginaire"] .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--ink);color:var(--text);border-color:var(--ink)}
+:root[data-theme="imaginaire"] .btn:active{transform:translate(1px,2px);box-shadow:1px 1px 0 var(--ink)}
+:root[data-theme="imaginaire"] .btn-gold,:root[data-theme="imaginaire"] .btn-gold:hover{background:var(--gold);color:var(--on-accent);border-color:var(--ink)}
+:root[data-theme="imaginaire"] .btn-danger{color:var(--red)}
+:root[data-theme="imaginaire"] .btn-danger:hover{background:var(--red2);color:var(--red)}
+:root[data-theme="imaginaire"] .btn-ghost,:root[data-theme="imaginaire"] .layout-toolbar .btn{box-shadow:none;border-color:transparent;background:transparent}
+:root[data-theme="imaginaire"] .layout-toolbar .btn.btn-gold{background:var(--gold);border-color:var(--ink);box-shadow:2px 3px 0 var(--ink)}
+:root[data-theme="imaginaire"] .icon-btn{border-radius:999px}
+
+/* Onglets */
+:root[data-theme="imaginaire"] .sub-tab,:root[data-theme="imaginaire"] .month-tab{border-radius:999px;font-family:var(--font-body);font-weight:600;text-transform:none;letter-spacing:.01em;font-size:12px}
+:root[data-theme="imaginaire"] .sub-tab.active{background:var(--ink);border-color:var(--ink);color:var(--bg3)}
+
+/* Tableaux, formulaires, badges, modales */
+:root[data-theme="imaginaire"] th{font-family:var(--font-body);font-weight:600;font-size:11px;letter-spacing:.06em;color:var(--text2);border-bottom:1.5px dashed var(--border2)}
+:root[data-theme="imaginaire"] td{font-family:var(--font-body)}
+:root[data-theme="imaginaire"] td.green,:root[data-theme="imaginaire"] td.red,:root[data-theme="imaginaire"] td.blue,:root[data-theme="imaginaire"] td.gold{font-family:var(--font-mono)}
+:root[data-theme="imaginaire"] input,:root[data-theme="imaginaire"] select,:root[data-theme="imaginaire"] textarea{border-radius:14px;border:1.5px solid var(--border2);background:var(--bg3)}
+:root[data-theme="imaginaire"] input:focus,:root[data-theme="imaginaire"] select:focus,:root[data-theme="imaginaire"] textarea:focus{border-color:var(--ink);box-shadow:2px 3px 0 var(--ink)}
+:root[data-theme="imaginaire"] label,:root[data-theme="imaginaire"] fieldset.form-group legend,
+:root[data-theme="imaginaire"] .settings-label{font-family:var(--font-body);font-weight:600;font-size:11px;letter-spacing:.07em}
+:root[data-theme="imaginaire"] .badge{border-radius:999px;font-family:var(--font-body);font-weight:600;letter-spacing:.04em}
+:root[data-theme="imaginaire"] .progress-track{height:10px;border:1.5px solid var(--ink);border-radius:999px}
+:root[data-theme="imaginaire"] .progress-fill{border-radius:999px;background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r4),var(--r5))}
+:root[data-theme="imaginaire"] .progress-fill.over{background:var(--green)}
+:root[data-theme="imaginaire"] .modal{border:2px solid var(--ink);border-radius:26px;box-shadow:6px 8px 0 var(--ink)}
+:root[data-theme="imaginaire"] .modal-title{font-weight:900;font-size:26px;color:var(--text)}
+:root[data-theme="imaginaire"] .settings-title{font-family:var(--font-display);font-weight:900;font-size:22px;font-variation-settings:'SOFT' 100,'WONK' 1}
+:root[data-theme="imaginaire"] .settings-nav-item{border-radius:999px}
+:root[data-theme="imaginaire"] .settings-nav-item.active{background:var(--ink);border-color:var(--ink);color:var(--bg3)}
+:root[data-theme="imaginaire"] .notif{border-radius:999px;border:2px solid var(--ink);background:var(--bg3);color:var(--text);box-shadow:3px 4px 0 var(--ink)}
+:root[data-theme="imaginaire"] .layout-menu-list{border:1.5px solid var(--ink);border-radius:16px;box-shadow:3px 4px 0 var(--ink)}
+
+/* Connexion : nuit étoilée + arc-en-ciel */
+:root[data-theme="imaginaire"] #authOverlay{
+  background:
+    radial-gradient(circle at 50% 120%, transparent 0 30%, var(--r5) 30% 33%, var(--r4) 33% 36%, var(--r3) 36% 39%, var(--r2) 39% 42%, var(--r1) 42% 45%, transparent 45%),
+    var(--stars) 0 0/160px 160px, var(--night);
+}
+:root[data-theme="imaginaire"] .auth-box{border:2px solid var(--ink);border-radius:28px;box-shadow:6px 8px 0 rgba(0,0,0,.55)}
+:root[data-theme="imaginaire"] .auth-logo{font-weight:900;font-size:34px;color:var(--text)}
+
+@media(max-width:900px){
+  :root[data-theme="imaginaire"] .mobile-title{font-weight:900;color:var(--text)}
+  :root[data-theme="imaginaire"] .page-head::after{flex-basis:auto;width:100%}
+  :root[data-theme="imaginaire"] body.authed::after{width:220px;height:220px;right:-100px;bottom:-100px}
+}
+
+
+/* ═══════ Aperçus des thèmes graphiques (Paramètres › Apparence) ═══════ */
+.theme-group-title{grid-column:1/-1;margin-top:10px}
+.theme-opt-sig{display:flex;flex-direction:column}
+.theme-opt-sig .theme-desc{display:block;color:var(--text3);font-size:11px;line-height:1.4;margin-top:2px}
+.theme-sig{height:92px;padding:0;position:relative;overflow:hidden;display:block}
+.theme-sig b{position:absolute;left:10px;bottom:6px;font-size:34px;line-height:1}
+.theme-sig-editorial{background:
+  radial-gradient(circle at 78% 18%, #1f3fd6 0 30px, transparent 31px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cellipse cx='200' cy='200' rx='190' ry='70' transform='rotate(-24 200 200)' fill='none' stroke='%230d0d0d' stroke-width='3'/%3E%3Ccircle cx='332' cy='100.5' r='14' fill='%23ff6a3d'/%3E%3C/svg%3E") 120% -40%/75% no-repeat,
+  #eeece7}
+.theme-sig-editorial b{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-weight:900;color:#0d0d0d;letter-spacing:-.04em}
+.theme-sig-neon{background:
+  linear-gradient(#d4ff2e,#d4ff2e) 0 0/100% 14px no-repeat,
+  linear-gradient(rgba(243,241,234,.1) 1px, transparent 1px) 0 0/14px 14px,
+  linear-gradient(90deg, rgba(243,241,234,.1) 1px, transparent 1px) 0 0/14px 14px, #0c0c0c}
+.theme-sig-neon b{font-family:'Anton','Impact',sans-serif;font-weight:400;color:#f3f1ea;text-transform:uppercase}
+.theme-sig-neon::after{content:'';position:absolute;right:10px;bottom:10px;width:30px;height:30px;background:#d4ff2e;box-shadow:5px 5px 0 #2d3cff}
+.theme-sig-imaginaire{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30' fill='none' stroke-width='4.2'%3E%3Cpath d='M0 5Q30-3 60 5T120 5' stroke='%23f4a63c'/%3E%3Cpath d='M0 10Q30 2 60 10T120 10' stroke='%23ef7a6a'/%3E%3Cpath d='M0 15Q30 7 60 15T120 15' stroke='%23e46fa8'/%3E%3Cpath d='M0 20Q30 12 60 20T120 20' stroke='%23a57ad8'/%3E%3Cpath d='M0 25Q30 17 60 25T120 25' stroke='%236f8fe0'/%3E%3C/svg%3E") 0 22px/80px 20px repeat-x,
+  linear-gradient(#211b1a,#211b1a) 0 0/100% 32px no-repeat, #f5ead6}
+.theme-sig-imaginaire b{font-family:'Fraunces',Georgia,serif;font-weight:900;color:#2a1f1a}
+.theme-sig-imaginaire::after{content:'';position:absolute;right:10px;bottom:10px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' stroke='%232a1f1a' stroke-width='2'%3E%3Cg fill='%23fffaf0'%3E%3Ccircle cx='20' cy='8.5' r='7'/%3E%3Ccircle cx='30' cy='14.3' r='7'/%3E%3Ccircle cx='30' cy='25.7' r='7'/%3E%3Ccircle cx='20' cy='31.5' r='7'/%3E%3Ccircle cx='10' cy='25.7' r='7'/%3E%3Ccircle cx='10' cy='14.3' r='7'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='7.5' fill='%23f4a63c'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Éditorial : action principale de l'en-tête posée sur le cercle bleu → encre noire pour rester distincte */
+:root[data-theme="editorial"] .page-actions .btn-gold,:root[data-theme="editorial"] .layout-toolbar .btn.btn-gold{background:var(--text);border-color:var(--text);color:var(--bg3)}
+:root[data-theme="editorial"] .page-actions .btn-gold:hover,:root[data-theme="editorial"] .layout-toolbar .btn.btn-gold:hover{background:var(--gold);border-color:var(--gold);color:var(--on-accent)}

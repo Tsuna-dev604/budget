@@ -4,11 +4,22 @@
 // ═══════════════════════════════════════
 (function(){
   try {
-    var themes = ['dark','black','slate','light','cream','blue'];
+    var themes = ['dark','black','slate','light','cream','blue','editorial','neon','imaginaire'];
+    // Polices des thèmes graphiques (mêmes URL que THEMES dans js/theme.js, vérifié par tests/themes.test.js)
+    var fonts = {
+      editorial: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap',
+      neon: 'https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap',
+      imaginaire: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Fredoka:wght@400;500;600&display=swap'
+    };
     var theme = localStorage.getItem('theme');
     if (themes.indexOf(theme) < 0) theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
     var root = document.documentElement;
     root.setAttribute('data-theme', theme);
+    if (fonts[theme]) {
+      var link = document.createElement('link');
+      link.id = 'themeFonts'; link.rel = 'stylesheet'; link.href = fonts[theme];
+      document.head.appendChild(link);
+    }
     // Couleur d'accent personnalisée (même calcul que applyAccentVars, js/theme.js)
     var a = localStorage.getItem('accent');
     if (a && /^#[0-9a-f]{6}$/i.test(a)) {

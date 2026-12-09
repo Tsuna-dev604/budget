@@ -17,7 +17,20 @@ const THEMES = [
   {id:'light', label:'Blanc',  mode:'light', swatch:['#f4f6fa','#ffffff','#2f5fd6']},
   {id:'cream', label:'Crème',  mode:'light', swatch:['#f4eee2','#fffcf6','#b0521b']},
   {id:'blue',  label:'Bleu',   mode:'light', swatch:['#e8eff9','#ffffff','#1d4ed8']},
+  // Thèmes graphiques (css/themes.css) : typographie et décors propres, polices chargées à la demande.
+  // Garder les URL identiques à celles de js/theme-early.js (vérifié par tests/themes.test.js).
+  {id:'editorial', label:'Éditorial', mode:'light', sig:true,
+   desc:'Grotesque très grasse, cercle bleu et orbite, filets noirs, cartes numérotées',
+   fonts:'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap'},
+  {id:'neon', label:'Néon', mode:'dark', sig:true,
+   desc:'Condensée en capitales, citron acide, bandeau défilant, grille et ombres décalées',
+   fonts:'https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap'},
+  {id:'imaginaire', label:'Imaginaire', mode:'light', sig:true,
+   desc:'Serif bombée, nuit étoilée, arc-en-ciel ondulé, contours façon autocollant',
+   fonts:'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Fredoka:wght@400;500;600&display=swap'},
 ];
+// Aperçus « Aa » des thèmes graphiques : seulement ces deux glyphes, quelques Ko.
+const THEME_PREVIEW_FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@900&family=Fraunces:wght@900&text=Aa&display=swap';
 const ACCENTS = [
   {id:'auto', label:'Auto (couleur du thème)'},
   {id:'#2f5fd6', label:'Bleu'}, {id:'#6366f1', label:'Indigo'}, {id:'#0d9488', label:'Sarcelle'},
@@ -56,10 +69,22 @@ function applyAccentVars(accent) {
   root.setProperty('--on-accent', hexLuminance(accent) > 0.45 ? '#111111' : '#ffffff');
 }
 
+// Feuille de polices du thème (<link id="themeFonts">, posée aussi par js/theme-early.js). Thèmes sans police propre : retirée.
+function setStylesheet(id, href) {
+  if (typeof document==='undefined' || !document.head || !document.head.appendChild) return;
+  let link = document.getElementById(id);
+  if (!href) { if (link && link.remove) link.remove(); return; }
+  if (link && link.getAttribute && link.getAttribute('href')===href) return;
+  if (!link || !link.setAttribute) { link = document.createElement('link'); link.id = id; link.rel = 'stylesheet'; document.head.appendChild(link); }
+  link.setAttribute('href', href);
+}
+function loadThemeFonts(themeId) { setStylesheet('themeFonts', (themeInfo(themeId)||{}).fonts || null); }
+
 // Applique thème et accent. persist=false : application d'une préférence venant du cloud (rien à réécrire).
 function applyAppearance(themeId, accent, persist=true) {
   const t = themeInfo(themeId) || themeInfo('dark');
   document.documentElement.setAttribute('data-theme', t.id);
+  loadThemeFonts(t.id);
   applyAccentVars(accent);
   lsSet('theme', t.id);
   lsSet(t.mode==='light' ? 'themeLight' : 'themeDark', t.id);
@@ -86,6 +111,7 @@ function applySavedAppearance() {
   const t = theme || getCurrentThemeId(), a = accent || getCurrentAccent();
   if (t===getCurrentThemeId() && a===getCurrentAccent()) return;
   document.documentElement.setAttribute('data-theme', t);
+  loadThemeFonts(t);
   applyAccentVars(a);
   lsSet('theme', t); lsSet('accent', a);
   updateThemeToggleUI();
@@ -114,13 +140,22 @@ function renderAppearanceSettings() {
   const aWrap = document.getElementById('accentChoices');
   if (!tWrap || !aWrap) return;
   const cur = getCurrentThemeId(), acc = getCurrentAccent();
-  tWrap.innerHTML = THEMES.map(t=>`
+  const mode = t => `<span style="color:var(--text3)">· ${t.mode==='dark'?'sombre':'clair'}</span>`;
+  const opt = t => t.sig ? `
+    <button type="button" class="theme-opt theme-opt-sig${t.id===cur?' sel':''}" role="radio" aria-checked="${t.id===cur}" data-theme-id="${t.id}">
+      <span class="theme-swatch theme-sig theme-sig-${t.id}" aria-hidden="true"><b>Aa</b></span>
+      <span>${t.label} ${mode(t)}</span><span class="theme-desc">${t.desc}</span>
+    </button>` : `
     <button type="button" class="theme-opt${t.id===cur?' sel':''}" role="radio" aria-checked="${t.id===cur}" data-theme-id="${t.id}">
       <span class="theme-swatch" style="background:${t.swatch[0]}">
         <i style="flex:2;background:${t.swatch[1]}"></i><i style="flex:1;background:${t.swatch[2]}"></i>
       </span>
-      ${t.label} <span style="color:var(--text3)">· ${t.mode==='dark'?'sombre':'clair'}</span>
-    </button>`).join('');
+      ${t.label} ${mode(t)}
+    </button>`;
+  tWrap.innerHTML = THEMES.filter(t=>!t.sig).map(opt).join('')
+    + `<div class="settings-label theme-group-title">Thèmes graphiques <span style="text-transform:none;letter-spacing:0">— typographie et décors propres</span></div>`
+    + THEMES.filter(t=>t.sig).map(opt).join('');
+  setStylesheet('themePreviewFonts', THEME_PREVIEW_FONTS);
   const custom = acc!=='auto' && !ACCENTS.some(a=>a.id===acc);
   aWrap.innerHTML = ACCENTS.map(a=>`
     <button type="button" class="accent-opt${a.id==='auto'?' auto':''}${a.id===acc?' sel':''}" role="radio" aria-checked="${a.id===acc}"
