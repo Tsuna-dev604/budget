@@ -56,7 +56,9 @@ function fmtPct(v, dec=2) {
   if (v===undefined||v===null||isNaN(v)) return '—';
   return v.toLocaleString('fr-FR',{minimumFractionDigits:dec, maximumFractionDigits:dec})+' %';
 }
-// Régimes fiscaux des placements — taux en vigueur depuis le 1er janvier 2026 (LFSS 2026 : CSG +1,4 pt).
+// Régimes fiscaux des placements — taux en vigueur depuis le 1er janvier 2026 (LFSS 2026 : CSG +1,4 pt),
+// vérifiés le 9 décembre 2026. Restent à 17,2 % : assurance-vie, PEL/CEL, PEP, revenus fonciers (location nue),
+// plus-values immobilières. Passent à 18,6 % : livrets bancaires, PEA, CTO, PER, revenus BIC dont LMNP.
 // Prélèvements sociaux 18,6 % et PFU 31,4 % pour PEA, CTO, livrets fiscalisés, comptes à terme ;
 // l'assurance-vie et l'épargne logement (PEL/CEL) restent à 17,2 % / 30 %.
 // Les clés historiques 'ps' et 'flat' gardent leur taux (17,2 % / 30 %) : les données existantes ne changent pas.
