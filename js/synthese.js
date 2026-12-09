@@ -196,11 +196,11 @@ function renderFluxMois() {
   const {cash, investi} = getCashInvestiSplit(solde);
 
   const step = (label, val, color) => `
-    <div style="text-align:center;flex:1;min-width:110px">
+    <div class="flux-step" style="text-align:center;flex:1">
       <div class="micro-label" style="color:var(--text3);margin-bottom:6px">${label}</div>
       <div class="montant-moyen" style="color:${color}">${fmt(val)}</div>
     </div>`;
-  const arrow = `<div style="color:var(--text3);font-size:18px;padding:0 4px">→</div>`;
+  const arrow = `<div class="flux-arrow" aria-hidden="true">→</div>`;
 
   document.getElementById('fluxMoisWrap').innerHTML = `
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;justify-content:center">

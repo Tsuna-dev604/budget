@@ -285,14 +285,14 @@ function renderBudgetTable() {
     const signe = b.type==='revenu' ? '+' : transfert ? ic('transfer')+' ' : '−';
     return `
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
-      <td><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
-      <td class="highlight" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
-      <td class="highlight">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
-      <td><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
-      <td>${compteCell}</td>
-      <td>${typeBadge}</td>
-      <td class="num ${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
-      <td><div class="row-actions">
+      <td class="op-check"><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
+      <td class="highlight op-date" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
+      <td class="highlight op-label">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
+      <td class="op-categ"><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
+      <td class="op-compte">${compteCell}</td>
+      <td class="op-type">${typeBadge}</td>
+      <td class="op-montant num ${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
+      <td class="op-actions"><div class="row-actions">
         <button class="icon-btn" data-action="modifierOp" data-id="${esc(b.id)}" title="Modifier">${ic('pencil')}</button>
         <button class="icon-btn del" data-action="supprimerOp" data-id="${esc(b.id)}" title="Supprimer">${ic('x')}</button>
       </div></td>
