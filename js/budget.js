@@ -279,6 +279,7 @@ function renderBudgetTable() {
       ? `<span class="transfer-cell">${pSrc?esc(pocheLabel(pSrc)):'Titres'} <span style="color:var(--text3)">→</span> ${pDst?esc(pocheLabel(pDst)):'—'}</span>`
       : b.compteId?`<span class="badge badge-blue">${esc(compteLabel(b.compteId))}</span>${compteDansBudget(b.compteId)?'':' <span class="badge">hors budget</span>'}`:'<span style="color:var(--text3)">—</span>';
     const typeBadge = estRemboursement(b) ? `<span class="badge badge-green" title="Réduit les dépenses « ${esc(b.rembourse)} »">Rembt · ${esc(b.rembourse)}</span>`
+      : estDepenseEpargne(b) ? '<span class="badge badge-blue" title="Mise de côté : exclue des dépenses, comptée dans l\'épargne">Épargne</span>'
       : b.type==='revenu'?'<span class="badge badge-green">Revenu</span>'
       : b.type==='virement' ? ((transfert && !(b.compteId && (b.actifDestId||b.peaDestId)))?'<span class="badge badge-blue">Virement</span>':'<span class="badge badge-blue">Épargne</span>')
       : '<span class="badge badge-red">Dépense</span>';
@@ -291,7 +292,7 @@ function renderBudgetTable() {
       <td class="op-categ"><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td class="op-compte">${compteCell}</td>
       <td class="op-type">${typeBadge}</td>
-      <td class="op-montant num ${b.type==='revenu'?'green':b.type==='virement'?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
+      <td class="op-montant num ${b.type==='revenu'?'green':(b.type==='virement'||estDepenseEpargne(b))?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>
       <td class="op-actions"><div class="row-actions">
         <button class="icon-btn" data-action="modifierOp" data-id="${esc(b.id)}" title="Modifier">${ic('pencil')}</button>
         <button class="icon-btn del" data-action="supprimerOp" data-id="${esc(b.id)}" title="Supprimer">${ic('x')}</button>
