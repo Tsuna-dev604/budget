@@ -7,6 +7,7 @@
 //  Rien n'est inventé : chaque barre est une échéance réellement programmée, à son jour.
 // ═══════════════════════════════════════
 const REC_WINDOW = 30;
+let recTips = []; // contenu des infobulles de la frise, par jour (rempli à chaque rendu)
 const addDaysIso = (iso, n) => { const d = new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return toLocalISO(d); };
 const fmtJourCourt = iso => new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 
@@ -64,11 +65,17 @@ function renderRecurrentsWidgets() {
   ech.forEach(e=>parJour.get(e.date)?.push(e));
   const max = Math.max(1, ...[...parJour.values()].map(l=>l.reduce((s,e)=>s+e.montant,0)));
 
+  recTips = [];
   const strip = jours.map((j,i)=>{
     const items = parJour.get(j);
     const tot = items.reduce((s,e)=>s+e.montant,0);
-    const tip = items.length ? `${fmtJourCourt(j)} — ${fmt(tot)}\n` + items.map(e=>`• ${e.label} : ${fmt(e.montant)}`).join('\n') : fmtJourCourt(j);
-    return `<div class="rec-day${i===0?' today':''}" title="${esc(tip)}">${items.length ? `<div class="rec-bar" style="height:${Math.max(18, tot/max*100)}%"></div>` : ''}</div>`;
+    // Infobulle affichée au survol (ou au toucher) : date, montant débité ce jour-là, détail des échéances.
+    recTips[i] = `<div class="rec-tip-head"><span>${esc(i===0 ? "Aujourd'hui" : fmtJourCourt(j))}</span>`
+      + (items.length ? `<strong>−${esc(fmt(tot))}</strong></div>`
+        + items.map(e=>`<div class="rec-tip-row"><span>${esc(e.label)}</span><span>−${esc(fmt(e.montant))}</span></div>`).join('')
+        : `</div><div class="rec-tip-empty">Aucun débit</div>`);
+    const aria = items.length ? `${fmtJourCourt(j)} : ${fmt(tot)} débités` : `${fmtJourCourt(j)} : aucun débit`;
+    return `<div class="rec-day${i===0?' today':''}${items.length?' has':''}" data-rec-tip="${i}" aria-label="${esc(aria)}">${items.length ? `<div class="rec-bar" style="height:${Math.max(18, tot/max*100)}%"></div>` : ''}</div>`;
   }).join('');
   const kindIcon = {depense:ic('arrow-down'), virement:ic('transfer'), epargne:ic('coins')};
   const prochaines = ech.slice(0,5).map(e=>`
@@ -98,3 +105,37 @@ function renderRecurrentsWidgets() {
     </div>`;
   cibles.forEach(el=>{ el.innerHTML = html; });
 }
+
+// ── Infobulle de la frise : survol à la souris, toucher sur mobile ──
+function recTipEl() {
+  let t = document.getElementById('recTip');
+  if (!t) { t = document.createElement('div'); t.id = 'recTip'; t.className = 'rec-tip'; t.setAttribute('role','tooltip'); t.hidden = true; document.body.appendChild(t); }
+  return t;
+}
+function showRecTip(day) {
+  const html = recTips[parseInt(day.dataset.recTip)];
+  if (!html) return;
+  const t = recTipEl();
+  t.innerHTML = html;
+  t.hidden = false;
+  const r = day.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  const left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width/2 - w/2));
+  const top = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+  t.style.left = left+'px'; t.style.top = top+'px';
+  document.querySelectorAll('.rec-day.hover').forEach(d=>d.classList.remove('hover'));
+  day.classList.add('hover');
+}
+function hideRecTip() {
+  const t = document.getElementById('recTip');
+  if (t) t.hidden = true;
+  document.querySelectorAll('.rec-day.hover').forEach(d=>d.classList.remove('hover'));
+}
+document.addEventListener('mouseover', e=>{
+  const day = e.target.closest?.('[data-rec-tip]');
+  if (day) showRecTip(day); else if (!e.target.closest?.('#recTip')) hideRecTip();
+});
+document.addEventListener('click', e=>{
+  const day = e.target.closest?.('[data-rec-tip]');
+  if (day) showRecTip(day); else hideRecTip();
+});
+window.addEventListener('scroll', hideRecTip, true);
