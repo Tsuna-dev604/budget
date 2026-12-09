@@ -39,9 +39,9 @@ function loadDemo() {
     {id:uid(),label:'Pressing Mars',categ:'Pressing',montant:38,type:'depense',date:d(y,3,12),compteId:cptJ},
   ];
   state.actifs = [
-    {id:uid(),label:'Livret A',category:'liquide',valeur:22950,mensuel:0,loyer:0,taux:3.0,fiscal:'exonere'},
-    {id:uid(),label:'LDDS',category:'liquide',valeur:12000,mensuel:0,loyer:0,taux:3.0,fiscal:'exonere'},
-    {id:uid(),label:'PEL CIC',category:'semiliquide',valeur:15000,mensuel:45,loyer:0,taux:2.25,fiscal:'flat'},
+    {id:uid(),label:'Livret A',category:'liquide',valeur:22950,mensuel:0,loyer:0,taux:1.7,fiscal:'exonere'},
+    {id:uid(),label:'LDDS',category:'liquide',valeur:12000,mensuel:0,loyer:0,taux:1.7,fiscal:'exonere'},
+    {id:uid(),label:'PEL CIC',category:'semiliquide',valeur:15000,mensuel:45,loyer:0,taux:2.0,fiscal:'flat'},
     {id:uid(),label:'Assurance Vie (fonds €)',category:'semiliquide',valeur:18000,mensuel:200,loyer:0,taux:2.8,fiscal:'flat'},
     {id:uid(),label:'Appartement Paris 13e',category:'immobilier',valeur:320000,mensuel:0,loyer:850,taux:3.5,fiscal:'ps',_immoRef:'immo1'},
     {id:uid(),label:'Studio Lyon Confluence',category:'immobilier',valeur:145000,mensuel:0,loyer:620,taux:4.0,fiscal:'ps',_immoRef:'immo2'},

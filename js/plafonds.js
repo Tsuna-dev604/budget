@@ -10,6 +10,7 @@
 //  (il ne libère pas de plafond dans ce calcul, par prudence).
 // ═══════════════════════════════════════
 const ENVELOPPES = {
+  // Plafonds de versement vérifiés le 9 décembre 2026 (inchangés : LEP 10 000 € depuis le 1er octobre 2023).
   livretA:     {label:'Livret A',     plafond:22950, re:/livret\s*a\b/i},
   ldds:        {label:'LDDS',         plafond:12000, re:/\bldds?\b|d[ée]veloppement\s+durable/i},
   lep:         {label:'LEP',          plafond:10000, re:/\blep\b|[ée]pargne\s+populaire/i},

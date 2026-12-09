@@ -239,7 +239,10 @@ function getFiscalLabel(f) {
   return m[f]||esc(f);
 }
 function getTaxRate(f) {
-  // Approximate net tax rate on rental income
+  // Estimation grossière de l'impôt, en part du loyer brut (règles vérifiées le 9 décembre 2026) :
+  //   nu   : micro-foncier, 70 % imposable × (TMI + PS 17,2 %) → 0,30 ≈ TMI de 26 %
+  //   lmnp : micro-BIC longue durée, 50 % imposable × (TMI + PS 18,6 %) → 0,15 ≈ TMI de 11 %
+  //   lmnp_reel : amortissements qui effacent l'essentiel du résultat ; sci : IS 15 % jusqu'à 42 500 € de bénéfice.
   const m={nu:0.30,lmnp:0.15,lmnp_reel:0.05,sci:0.15};
   return m[f]||0.30;
 }
