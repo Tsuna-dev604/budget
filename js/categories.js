@@ -17,6 +17,19 @@ const CATEG_NOM_MAX = 40;
 const CATEG_PALETTE = ['#16a34a','#4caf78','#0d9488','#06b6d4','#2563eb','#4c8fc9','#6366f1','#8b5cf6','#9b59b6',
   '#db2777','#e74c3c','#c0392b','#ea580c','#f39c12','#ca8a04','#84cc16','#795548','#7f8c8d','#95a5a6'];
 const HEX6 = /^#[0-9a-f]{6}$/i;
+// « À rembourser » (case de la page Opérations) : catégories de dépense comptées, réglables par catégorie
+// (c.rembourser, booléen). Tant que l'utilisateur n'a rien choisi : toutes sauf celles-ci.
+const CATEG_NON_REMBOURSER_DEFAUT = ['Loyer / Logement','Restaurant','Épargne'];
+function categARembourser(nom) {
+  const c = getCategObjets('depense').find(x=>x.nom===nom);
+  return c && typeof c.rembourser==='boolean' ? c.rembourser : !CATEG_NON_REMBOURSER_DEFAUT.includes(nom);
+}
+// Ouvre Paramètres › Catégories sur les dépenses (lien de la case « À rembourser »).
+function openCategoriesRembourser() {
+  categTypeAffiche = 'depense';
+  openSettings('categories');
+  renderCategoriesSettings();
+}
 
 // Liste d'objets d'un type, sans modifier l'état (défauts si rien n'est enregistré).
 function getCategObjets(type) {
@@ -43,8 +56,10 @@ function normaliserCategories(list, type) {
     const nom = c.nom.trim().slice(0, CATEG_NOM_MAX);
     if (!nom || vus.has(nom.toLowerCase())) return;
     vus.add(nom.toLowerCase());
-    out.push({nom, couleur: HEX6.test(c.couleur||'') ? c.couleur.toLowerCase() : (DEFAULT_CATEG_COLORS[nom]||'#95a5a6'),
-      desc: typeof c.desc==='string' ? c.desc.slice(0,120) : ''});
+    const o = {nom, couleur: HEX6.test(c.couleur||'') ? c.couleur.toLowerCase() : (DEFAULT_CATEG_COLORS[nom]||'#95a5a6'),
+      desc: typeof c.desc==='string' ? c.desc.slice(0,120) : ''};
+    if (typeof c.rembourser==='boolean') o.rembourser = c.rembourser;
+    out.push(o);
   });
   if (!out.length && type) return null;
   if (!vus.has(CATEG_REPLI.toLowerCase())) out.push({nom:CATEG_REPLI, couleur:'#95a5a6', desc:''});
@@ -123,7 +138,7 @@ function renderCategoriesSettings() {
     return `<div class="set-row" role="button" tabindex="0" data-categ-edit="${i}" title="Modifier « ${esc(c.nom)} »">
       <span class="set-dot" style="background:${HEX6.test(c.couleur||'')?c.couleur:'#95a5a6'}"></span>
       <span class="set-row-main">
-        <span class="set-row-title">${esc(c.nom)}${c.nom===CATEG_REPLI?' <span class="badge badge-gray">Repli</span>':''}</span>
+        <span class="set-row-title">${esc(c.nom)}${c.nom===CATEG_REPLI?' <span class="badge badge-gray">Repli</span>':''}${categTypeAffiche==='depense'&&categARembourser(c.nom)?' <span class="badge badge-blue" title="Comptée dans la case « À rembourser » de la page Opérations">À rembourser</span>':''}</span>
         ${c.desc||usage ? `<span class="set-row-sub">${esc(c.desc||'')}${c.desc&&usage?' · ':''}${usage?`<span class="set-row-usage">${esc(usage)}</span>`:''}</span>` : ''}
       </span>
       <span class="set-row-move">
@@ -187,6 +202,8 @@ function openCategorieModal(type, index) {
   document.getElementById('catNom').value = c ? c.nom : '';
   document.getElementById('catNom').disabled = repli;
   document.getElementById('catDesc').value = c ? (c.desc||'') : '';
+  document.getElementById('catRembourser').checked = c ? categARembourser(c.nom) : true;
+  majCategRembourserVisible();
   const utilisees = new Set(list.map(x=>x.couleur));
   const couleur = c ? c.couleur : (CATEG_PALETTE.find(p=>!utilisees.has(p)) || CATEG_PALETTE[0]);
   renderCategPalette(couleur);
@@ -207,6 +224,12 @@ function openCategorieModal(type, index) {
   openModal('modalCategorie');
   setTimeout(()=>document.getElementById(repli?'catDesc':'catNom').focus(), 50);
 }
+// La case « À rembourser » ne concerne que les dépenses (le type se choisit pour une nouvelle catégorie).
+function majCategRembourserVisible() {
+  const w = document.getElementById('catRembourserWrap');
+  if (w) w.style.display = document.getElementById('catType').value==='depense' ? '' : 'none';
+}
+document.addEventListener('change', e=>{ if (e.target.id==='catType') majCategRembourserVisible(); });
 function renderCategPalette(selected) {
   const wrap = document.getElementById('catPalette');
   const custom = !CATEG_PALETTE.includes(selected);
@@ -243,6 +266,7 @@ function saveCategorie() {
   const nom = (ancien && ancien.nom===CATEG_REPLI) ? CATEG_REPLI : document.getElementById('catNom').value.trim().replace(/\s+/g,' ');
   const couleur = (document.getElementById('catPalette').dataset.selected||'').toLowerCase();
   const desc = document.getElementById('catDesc').value.trim().slice(0,120);
+  const rembourser = document.getElementById('catRembourser').checked;
   if (!nom) { notify('Nom requis', true); return; }
   if (nom.length > CATEG_NOM_MAX) { notify(`Nom trop long (${CATEG_NOM_MAX} caractères maximum)`, true); return; }
   if (nom===CATEG_TRANSFERT) { notify('Nom réservé aux virements entre comptes', true); return; }
@@ -251,10 +275,11 @@ function saveCategorie() {
   if (ancien) {
     if (ancien.nom!==nom) reaffecterCategorie(type, ancien.nom, nom);
     Object.assign(ancien, {nom, couleur, desc});
+    if (type==='depense') ancien.rembourser = rembourser;
   } else {
     // Nouvelle catégorie : avant « Autre », qui reste en fin de liste.
     const iAutre = list.findIndex(c=>c.nom===CATEG_REPLI);
-    list.splice(iAutre<0 ? list.length : iAutre, 0, {nom, couleur, desc});
+    list.splice(iAutre<0 ? list.length : iAutre, 0, type==='depense' ? {nom, couleur, desc, rembourser} : {nom, couleur, desc});
     categTypeAffiche = type;
   }
   closeModal('modalCategorie');

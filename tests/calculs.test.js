@@ -226,3 +226,20 @@ test('dépense « Épargne » (catégorie ou libellé) : hors des dépenses, mai
   assert.equal(run('estDepenseEpargne({type:"depense", categ:"Epargne"})'), true);
   assert.equal(run('estDepenseEpargne({type:"revenu", categ:"Épargne"})'), false);
 });
+
+test('À rembourser : catégories par défaut, réglage par catégorie, disposition qui remplace le taux d\'épargne', () => {
+  app.setState({ categories: null });
+  assert.equal(run('categARembourser("Alimentation")'), true);
+  assert.equal(run('categARembourser("Restaurant")'), false);
+  assert.equal(run('categARembourser("Loyer / Logement")'), false);
+  app.setState({ categories: { depense: [{ nom: 'Restaurant', couleur: '#e74c3c', desc: '', rembourser: true }, { nom: 'Santé', couleur: '#16a34a', desc: '', rembourser: false }, { nom: 'Autre', couleur: '#95a5a6', desc: '' }] } });
+  assert.equal(run('categARembourser("Restaurant")'), true);
+  assert.equal(run('categARembourser("Santé")'), false);
+  assert.equal(run('normaliserCategories([{nom:"A", couleur:"#000000", rembourser:false}], "depense")[0].rembourser'), false);
+  // Disposition : défaut sans enregistrement, puis disposition enregistrée avant l'arrivée du bloc.
+  const defs = '[{id:"rev",span:12},{id:"taux",span:12,hidden:true},{id:"remb",span:12,replaces:"taux"}]';
+  const vis = code => JSON.parse(run(`JSON.stringify(${code}.map(b=>b.id+":"+b.visible))`));
+  assert.deepEqual(vis(`normalizeLayoutList(undefined, ${defs}, false)`), ['rev:true', 'taux:false', 'remb:true']);
+  assert.deepEqual(vis(`normalizeLayoutList([{id:"taux",visible:true},{id:"rev",visible:true}], ${defs}, false)`), ['taux:false', 'remb:true', 'rev:true']);
+  assert.deepEqual(vis(`normalizeLayoutList([{id:"rev"},{id:"taux",visible:true},{id:"remb",visible:false}], ${defs}, false)`), ['rev:true', 'taux:true', 'remb:false']);
+});

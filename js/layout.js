@@ -35,6 +35,8 @@ function layoutDefaults(c) {
       id: el.dataset.block,
       span: Math.min(LAYOUT_COLS, Math.max(LAYOUT_SPAN_MIN, parseInt(el.dataset.span)||LAYOUT_COLS)),
       label: el.dataset.label || el.querySelector('.card-title')?.textContent.trim() || el.dataset.block,
+      hidden: el.dataset.hidden==='1',     // masqué par défaut (disponible dans « ＋ Ajouter »)
+      replaces: el.dataset.replaces || '', // bloc ajouté dans une version ultérieure, qui prend la place de celui-ci
     }));
   }
   return c._layoutDefaults;
@@ -50,7 +52,7 @@ function normalizeLayoutList(saved, defaults, sizable) {
   const known = new Map(defaults.map(d=>[d.id, d]));
   const out = [], seen = new Set();
   const make = (e, d) => {
-    const item = {id:d.id, visible: e ? e.visible!==false : true};
+    const item = {id:d.id, visible: e ? e.visible!==false : !d.hidden};
     if (sizable) {
       const span = e && Number.isInteger(e.span) ? e.span
         : e && e.width==='full' ? 12 : e && e.width==='half' ? 6 : d.span; // ancien format
@@ -64,7 +66,16 @@ function normalizeLayoutList(saved, defaults, sizable) {
     if (!e || typeof e!=='object' || !known.has(e.id) || seen.has(e.id)) return;
     seen.add(e.id); out.push(make(e, known.get(e.id)));
   });
-  defaults.forEach(d=>{ if (!seen.has(d.id)) out.push(make(null, d)); });
+  defaults.forEach(d=>{
+    if (seen.has(d.id)) return;
+    // Disposition enregistrée avant l'arrivée de ce bloc : il prend la place (et la visibilité) du bloc remplacé.
+    const i = d.replaces ? out.findIndex(o=>o.id===d.replaces) : -1;
+    if (i<0 || !seen.has(d.replaces)) { out.push(make(null, d)); return; }
+    const item = make(null, d);
+    item.visible = out[i].visible;
+    out[i].visible = false;
+    out.splice(i+1, 0, item);
+  });
   return out;
 }
 function getLayout(key) {
