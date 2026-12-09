@@ -206,3 +206,23 @@ test('virement récurrent vers un livret : généré au jour J puis appliqué au
   assert.equal(run("getSoldeCompte(\"c1\")"), -200);
   assert.equal(run("state.actifs[0].valeur"), 200);
 });
+
+test('dépense « Épargne » (catégorie ou libellé) : hors des dépenses, mais le compte reste débité', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 1000 }],
+    budget: [
+      { id: 'r', type: 'revenu', categ: 'Salaire', label: 'Salaire', montant: 2000, date: '2026-12-01', compteId: 'c1' },
+      { id: 'd', type: 'depense', categ: 'Alimentation', label: 'Courses', montant: 300, date: '2026-12-02', compteId: 'c1' },
+      { id: 'e1', type: 'depense', categ: 'Épargne', label: 'Mise de côté', montant: 500, date: '2026-12-02', compteId: 'c1' },
+      { id: 'e2', type: 'depense', categ: 'Autre', label: ' epargne ', montant: 100, date: '2026-12-02', compteId: 'c1' },
+    ],
+  });
+  const m = JSON.parse(run('JSON.stringify(getEpargneMoisCourant())'));
+  assert.equal(m.rev, 2000);
+  assert.equal(m.dep, 300);
+  assert.equal(m.solde, 1700);
+  assert.equal(run('getDepensesMensuelles()'), 300);
+  assert.equal(run('getSoldeCompte("c1")'), 1000 + 2000 - 300 - 500 - 100);
+  assert.equal(run('estDepenseEpargne({type:"depense", categ:"Epargne"})'), true);
+  assert.equal(run('estDepenseEpargne({type:"revenu", categ:"Épargne"})'), false);
+});

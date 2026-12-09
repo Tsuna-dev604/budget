@@ -40,7 +40,14 @@ function compteDansBudget(compteId) {
 // pour l'analyse il diminue cette dépense au lieu de gonfler les revenus et le taux d'épargne :
 // vueAnalyse() le présente comme une dépense négative de cette catégorie.
 const estRemboursement = b => !!b && b.type==='revenu' && typeof b.rembourse==='string' && b.rembourse!=='';
-const vueAnalyse = b => estRemboursement(b) ? {...b, type:'depense', montant:-b.montant, categ:b.rembourse, _remb:true} : b;
+// ── Dépenses « Épargne » ──
+// Une dépense dont la catégorie ou le libellé est « Épargne » est de l'argent mis de côté, pas consommé.
+// Le compte reste débité (getSoldeCompte lit state.budget brut), mais pour l'analyse elle est traitée
+// comme un virement d'épargne : hors des dépenses, elle compte dans l'épargne et le taux d'épargne.
+const normEpargne = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const estDepenseEpargne = b => !!b && b.type==='depense' && (normEpargne(b.categ)==='epargne' || normEpargne(b.label)==='epargne');
+const vueAnalyse = b => estRemboursement(b) ? {...b, type:'depense', montant:-b.montant, categ:b.rembourse, _remb:true}
+  : estDepenseEpargne(b) ? {...b, type:'virement', _depEpargne:true} : b;
 function getBudgetOps() {
   return state.budget.filter(b=>compteDansBudget(b.compteId)).map(vueAnalyse);
 }
