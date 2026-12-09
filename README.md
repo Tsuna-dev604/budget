@@ -17,7 +17,7 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Objectifs** | Suivi d'objectifs financiers |
-| **Paramètres** | Rubriques : Apparence (6 thèmes, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
+| **Paramètres** | Rubriques : Apparence (6 thèmes de couleur + 3 thèmes graphiques Éditorial, Néon, Imaginaire, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
 
 Points notables :
 
@@ -39,7 +39,7 @@ Points notables :
 - **Solde prévu** : solde du jour + opérations futures saisies + échéances récurrentes non encore générées + épargne programmée, avec en option les dépenses courantes estimées (moyenne des 3 derniers mois complets). Un découvert prévu à 30 jours apparaît dans Synthèse › Points à surveiller.
 - **Budget mensuel** (state.budgetPlan) : un mois sans saisie reprend les montants du dernier mois saisi, si bien qu'une modification vaut pour ce mois et les suivants. Une catégorie de dépense n'appartient qu'à une ligne. Les contrôles signalent un budget supérieur aux revenus attendus, une dépense fixe (récurrente) non couverte par sa ligne et les dépenses hors de toute ligne. L'ancien « budget prévisionnel vs réel » sert à pré-remplir le premier budget.
 - **Cohérence du patrimoine** : les espèces restées sur un compte-titres (ventes et dividendes non crédités sur un compte courant) sont comptées dans le patrimoine ; un achat de titres peut être « payé depuis » un compte courant (débit lié, comme les ventes et les dividendes).
-- Menu latéral rétractable, 6 thèmes et une couleur d'accent au choix, synchronisés avec le compte.
+- Menu latéral rétractable, 6 thèmes de couleur, 3 thèmes graphiques (typographie et décors propres) et une couleur d'accent au choix, synchronisés avec le compte.
 
 ## Prérequis
 
@@ -166,6 +166,7 @@ npm test            # ou : node --test tests/*.test.js
 index.html            Page unique : structure, modales
 _headers              En-têtes HTTP de sécurité (Cloudflare Pages, Netlify)
 css/style.css         Styles, thèmes clair et sombre
+css/themes.css        Thèmes graphiques (Éditorial, Néon, Imaginaire) : polices et décors
 vendor/               Chart.js et supabase-js hébergés localement (versions figées, voir vendor/README.md)
 js/
   config.js           Connexion Supabase (seul fichier à adapter)
