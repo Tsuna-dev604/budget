@@ -10,6 +10,7 @@ const SECTION_TITLES = {
   immobilier: 'Immobilier',
   simu_pea: 'Investissements',
   simulations: 'Simulations',
+  projets: 'Projets',
   objectifs: 'Objectifs',
   parametres: 'Paramètres'
 };

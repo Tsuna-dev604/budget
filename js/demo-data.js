@@ -123,5 +123,10 @@ function loadDemo() {
     {id:uid(), label:'100 000 € sur PEA / CTO', source:'pea', cible:100000, echeance:echeance(36), compteId:'', montantManuel:0},
     {id:uid(), label:'Patrimoine net 600 000 €', source:'patrimoine', cible:600000, echeance:echeance(60), compteId:'', montantManuel:0},
   ];
+  state.projets = [
+    {id:uid(), label:'Cadeau', compteId:cptC, cible:1000, echeance:echeance(5), mensuel:170, debut:echeance(-1), mouvements:[], statut:'en_cours'},
+    {id:uid(), label:'Voyage d\'été', compteId:cptJ, cible:2400, echeance:echeance(7), mensuel:250, debut:echeance(-2),
+      mouvements:[{id:uid(), date:`${nowD.getFullYear()}-${pad2(nowD.getMonth()+1)}-01`, montant:300, note:'Prime'}], statut:'en_cours'},
+  ];
   runAutoSync();
 }

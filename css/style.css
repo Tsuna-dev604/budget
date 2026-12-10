@@ -861,3 +861,12 @@ input[type=checkbox],input[type=radio]{width:auto;padding:0;flex-shrink:0}
   .month-tab,.sub-tab{min-height:34px;display:inline-flex;align-items:center}
   .set-row-move .icon-btn{min-width:32px;min-height:32px}
 }
+
+/* ── Projets (js/projets.js) ── */
+.projet-card{display:flex;flex-direction:column}
+.projet-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.projet-mvts{margin-top:10px;font-size:12px}
+.projet-mvts summary{cursor:pointer;color:var(--text3);font-family:var(--font-mono);font-size:11px}
+.projet-mvts td{padding:6px 8px;font-size:12px}
+#pjSuggestion:empty{display:none}
+#pjSuggestion .btn{margin-left:6px}
