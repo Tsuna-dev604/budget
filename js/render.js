@@ -15,6 +15,7 @@ const RENDUS_SECTION = {
   immobilier:  ['renderImmobilier'],
   simu_pea:    ['renderPeaPortefeuille'],
   simulations: ['renderSimuPatrimoine', 'renderSimuImmobilier', 'renderSimuAV'],
+  projets:     ['renderProjets'],                          // js/projets.js
   objectifs:   ['renderObjectifs'],
   parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings'],
 };

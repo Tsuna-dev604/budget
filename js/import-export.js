@@ -41,6 +41,7 @@ const STATE_SCHEMA = {
   peaComptes:        {id:'id', nom:'string'},
   peaTitres:         {id:'id', compteId:'string', nom:'string'},
   objectifs:         {id:'id', label:'string', cible:'number'},
+  projets:           {id:'id', label:'string', cible:'number'},
 };
 
 // ── Empreinte ──
@@ -136,6 +137,15 @@ function validateStateShape(data) {
       });
     });
   });
+  // Mouvements ponctuels des projets (js/projets.js) : identifiant, date et montant valides.
+  (data.projets||[]).forEach((p, i)=>{
+    if (errors.length>=8 || !p || p.mouvements===undefined) return;
+    if (!Array.isArray(p.mouvements)) { errors.push(`projets[${i}] : « mouvements » doit être une liste.`); return; }
+    p.mouvements.forEach((m, j)=>{
+      const ok = m && typeof m==='object' && typeof m.id==='string' && ID_PATTERN.test(m.id) && isDate(m.date) && num(m.montant);
+      if (!ok && errors.length<8) errors.push(`projets[${i}].mouvements[${j}] invalide.`);
+    });
+  });
   (data.peaComptes||[]).forEach((c, i)=>{
     if (c && c.dateOuverture!==undefined && !(typeof c.dateOuverture==='string' && /^\d{4}-\d{2}-\d{2}$/.test(c.dateOuverture))) errors.push(`peaComptes[${i}] : « dateOuverture » invalide.`);
   });
@@ -205,7 +215,7 @@ async function buildExportEnvelope() {
   const data = JSON.parse(JSON.stringify(state));            // copie profonde, sans undefined/NaN
   if (data.settings) data.settings.apiKeyAlpha = '';         // le secret ne quitte pas l'application
   const counts = {};
-  ['budget','actifs','passifs','comptes','immoBiens','peaTitres','objectifs'].forEach(k=>{ counts[k] = (data[k]||[]).length; });
+  ['budget','actifs','passifs','comptes','immoBiens','peaTitres','objectifs','projets'].forEach(k=>{ counts[k] = (data[k]||[]).length; });
   return {
     app: EXPORT_APP_ID,
     schemaVersion: STATE_SCHEMA_VERSION,

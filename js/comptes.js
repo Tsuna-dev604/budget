@@ -173,6 +173,8 @@ function renderComptes() {
       ${compteHorsBudget(c)?'<div style="margin-bottom:8px"><span class="badge">Hors budget</span></div>':''}
       <div class="card-value ${solde<0?'red':'gold'}">${fmt(solde)}</div>
       <div class="card-sub">Solde actuel · initial ${fmt(c.soldeInitial||0)}</div>
+      ${(()=>{ const res = typeof getReserveProjetsCompte==='function' ? getReserveProjetsCompte(c.id) : 0; // js/projets.js
+        return res>0 ? `<div class="card-sub">dont ${fmt(res)} réservés (projets) · <span style="color:${solde-res<0?'var(--red)':'var(--green)'}">libre ${fmt(solde-res)}</span></div>` : ''; })()}
       ${rapprochementCarteHtml(c)}
       <hr class="divider">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:12px">

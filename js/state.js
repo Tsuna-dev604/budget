@@ -6,7 +6,7 @@
 // qu'un champ ajouté ici (ex. `objectifs`) ne soit jamais oublié ailleurs (§28).
 // Déclaration hissée (function statement) : utilisable ci-dessous avant sa définition textuelle.
 function getDefaultState() {
-  return { budget:[],actifs:[],passifs:[],salaire:null,recurrents:[],reglesCateg:[],immoBiens:[],locataires:[],charges:[],priceHistory:[],patrimoineHistory:[],comptes:[],peaComptes:[],peaTitres:[],objectifs:[],budgetPrevisionnel:{},budgetPlan:null,categories:null,settings:{apiKeyAlpha:'',cacheTtlMin:15,navHidden:[]} };
+  return { budget:[],actifs:[],passifs:[],salaire:null,recurrents:[],reglesCateg:[],immoBiens:[],locataires:[],charges:[],priceHistory:[],patrimoineHistory:[],comptes:[],peaComptes:[],peaTitres:[],objectifs:[],projets:[],budgetPrevisionnel:{},budgetPlan:null,categories:null,settings:{apiKeyAlpha:'',cacheTtlMin:15,navHidden:[]} };
 }
 let state = getDefaultState();
 
