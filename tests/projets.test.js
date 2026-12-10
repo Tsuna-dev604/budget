@@ -29,8 +29,8 @@ test('mouvements ponctuels : ajouts et retraits, les mouvements futurs ne compte
   assert.equal(r.ponctuel, 250);
   assert.equal(r.mensuel, 200);
   assert.equal(r.total, 450);
-  // Le ponctuel peut dépasser la cible ; la part mensuelle tombe alors à 0.
-  assert.equal(reserve({...base, mensuel:200, mouvements:[{id:'m', date:'2026-12-01', montant:1200}]}).total, 1200);
+  // Le ponctuel peut dépasser la cible ; la part mensuelle des mois suivants tombe alors à 0.
+  assert.equal(reserve({...base, mensuel:200, mouvements:[{id:'m', date:'2026-11-20', montant:1200}]}).total, 1200);
 });
 
 test('réservé par compte : seuls les projets en cours de ce compte', () => {
@@ -59,4 +59,60 @@ test('import : mouvements de projet invalides refusés', () => {
   assert.ok(run('validateStateShape(__d)').length > 0);
   app.ctx.__d = {projets:[{id:'p1', label:'x', cible:10, mouvements:[{id:'m1', date:'2026-12-01', montant:5}]}]};
   assert.equal(run('validateStateShape(__d)').length, 0);
+});
+
+test('bug : un retrait fait après avoir atteint la cible n\'est plus effacé par la mise de côté mensuelle', () => {
+  const p = {...base, mensuel:200, debut:'2026-06', mouvements:[{id:'m', date:'2026-12-05', montant:-300}]};
+  assert.equal(reserve(p).total, 700);                       // cible atteinte en octobre, retrait de 300 en décembre
+  // Le mois suivant complète à nouveau jusqu'à la cible (200 €/mois).
+  const app2 = chargerApp('2027-01-15'); app2.ctx.__p = p;
+  assert.equal(app2.run('getProjetReserve(__p)').total, 900);
+});
+
+test('bug : changer la mensualité ne réécrit pas les mois passés', () => {
+  app.ctx.__p = {...base, cible:5000, mensuel:100, debut:'2026-07'};
+  assert.equal(run('getProjetReserve(__p).total'), 600);          // juillet → décembre à 100 €
+  run('appliquerNouvelleMensualite(__p, 300)');                    // à partir de décembre
+  assert.equal(run('__p.mensuel'), 300);
+  assert.equal(run('getProjetReserve(__p).total'), 800);           // 5 × 100 + 300
+  assert.equal(run('JSON.stringify(__p.paliers)'), '[{"depuis":"2026-07","montant":100},{"depuis":"2026-12","montant":300}]');
+  run('appliquerNouvelleMensualite(__p, 250)');                    // deuxième changement le même mois : remplace
+  assert.equal(run('__p.paliers.length'), 2);
+  assert.equal(run('getProjetReserve(__p).total'), 750);
+  // Projet pas encore commencé : simple remplacement, sans historique.
+  app.ctx.__q = {...base, mensuel:100, debut:'2027-02'};
+  run('appliquerNouvelleMensualite(__q, 150)');
+  assert.equal(run('__q.paliers'), undefined);
+  assert.equal(run('__q.mensuel'), 150);
+  // Montant réservé à la fin d'un mois passé (sert à la suggestion de la fenêtre).
+  assert.equal(run('getProjetReserve(__p, "2026-11").total'), 500);
+});
+
+test('bug : « Libre » ne compte que les projets dont le compte existe', () => {
+  app.setState({
+    comptes:[{id:'c1', label:'A', soldeInitial:1000}],
+    projets:[
+      {...base, id:'a', mouvements:[{id:'m1', date:'2026-12-01', montant:200}]},
+      {...base, id:'b', compteId:'supprime', mouvements:[{id:'m2', date:'2026-12-01', montant:400}]},
+    ],
+  });
+  const textes = {};
+  const doc = app.ctx.document, getById = doc.getElementById;
+  doc.getElementById = id => { const el = getById(id); el.id = id; textes[id] = el; return el; };
+  try { run('renderProjets()'); } finally { doc.getElementById = getById; }
+  assert.equal(textes['pj-libre'].textContent, run('fmt(800)'));
+  assert.match(textes['pj-libre-sub'].textContent, /1 projet sans compte/);
+});
+
+test('bug : import — champs de projet invalides refusés, données valides acceptées', () => {
+  const erreurs = projet => { app.ctx.__d = {projets:[{id:'p1', label:'x', cible:10, ...projet}]}; return run('validateStateShape(__d)').length; };
+  assert.ok(erreurs({debut:'n importe quoi'}) > 0);
+  assert.ok(erreurs({echeance:'2026-13'}) > 0);
+  assert.ok(erreurs({statut:42}) > 0);
+  assert.ok(erreurs({mensuel:'abc'}) > 0);
+  assert.ok(erreurs({paliers:[{depuis:'2026-01', montant:-5}]}) > 0);
+  assert.equal(erreurs({debut:'2026-07', echeance:'', mensuel:100, statut:'en_cours', compteId:'c1',
+    paliers:[{depuis:'2026-07', montant:100}]}), 0);
+  // Un mois invalide ne fait plus planter l'affichage.
+  assert.equal(run('fmtMoisAn("x")'), '—');
 });

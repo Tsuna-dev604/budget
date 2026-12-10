@@ -5,13 +5,17 @@
 //  d'un compte, et l'application montre ce qui reste vraiment libre (solde − réservé).
 //
 //  Modèle (state.projets) :
-//    {id, label, compteId, cible, echeance:'AAAA-MM'|'', mensuel, debut:'AAAA-MM',
+//    {id, label, compteId, cible, echeance:'AAAA-MM'|'', mensuel (montant actuel), debut:'AAAA-MM',
+//     paliers:[{depuis:'AAAA-MM', montant}] (historique des mensualités ; absent = `mensuel` depuis le début),
 //     mouvements:[{id, date:'AAAA-MM-JJ', montant (+ mis de côté / − retiré), note}],
 //     statut:'en_cours'|'realise', realiseLe:'AAAA-MM-JJ', depenseId}
 //
-//  Montant réservé = mises de côté mensuelles + mouvements ponctuels.
-//    - Mise de côté mensuelle : comptée chaque mois du mois de début au mois en cours (jamais en avance),
-//      sans dépasser l'échéance ; la part mensuelle s'arrête quand la cible est atteinte.
+//  Montant réservé : calculé MOIS PAR MOIS, du premier mois utile au mois en cours.
+//    - Début de chaque mois (entre le mois de début et l'échéance) : la mensualité EN VIGUEUR CE MOIS-LÀ est
+//      ajoutée, limitée à ce qui manque pour atteindre la cible. Changer la mensualité ne réécrit donc pas
+//      les mois passés (paliers), et un retrait fait après la cible n'est pas effacé : les mois suivants
+//      complètent à nouveau jusqu'à la cible.
+//    - Puis les mouvements ponctuels datés de ce mois (jamais ceux datés après aujourd'hui).
 //    - Mouvements ponctuels : ajout (ex. une prime) ou retrait (ex. dépense imprévue financée par le projet).
 //  Un projet réalisé ne réserve plus rien : l'achat est une dépense ordinaire du compte (créée au besoin
 //  depuis la fenêtre « Réaliser »), il apparaît donc normalement dans le budget et les récapitulatifs.
@@ -26,18 +30,47 @@ function nbMoisInclus(a, b) {
 const projetsListe = () => Array.isArray(state.projets) ? state.projets : [];
 const projetsEnCours = () => projetsListe().filter(p=>p.statut!=='realise');
 
-// Montant réservé d'un projet, à ce jour : {mensuel (part automatique), ponctuel, total}.
-function getProjetReserve(p) {
-  const ponctuel = centimes((p.mouvements||[]).filter(m=>m.date<=today()).reduce((s,m)=>s+(+m.montant||0), 0));
-  let auto = 0;
-  if ((+p.mensuel||0)>0 && ymValide(p.debut)) {
-    let fin = ymCourant();
-    if (ymValide(p.echeance) && p.echeance<fin) fin = p.echeance;
-    auto = (+p.mensuel) * nbMoisInclus(p.debut, fin);
-    auto = Math.max(0, Math.min(auto, (+p.cible||0) - ponctuel)); // la part mensuelle s'arrête à la cible
+// Mensualité en vigueur un mois donné (0 avant le mois de début).
+function projetMensuelDuMois(p, ym) {
+  if (!ymValide(p.debut) || ym < p.debut) return 0;
+  const paliers = (Array.isArray(p.paliers) ? p.paliers : []).filter(x=>x && ymValide(x.depuis)).sort((a,b)=>a.depuis.localeCompare(b.depuis));
+  if (!paliers.length) return Math.max(0, +p.mensuel||0);
+  let v = +paliers[0].montant||0;                 // avant le premier palier : son montant (début avancé après coup)
+  paliers.forEach(x=>{ if (x.depuis<=ym) v = +x.montant||0; });
+  return Math.max(0, v);
+}
+// Montant réservé d'un projet : {mensuel (part automatique), ponctuel, total}, à la fin du mois `jusqua`
+// (défaut : aujourd'hui). Les mouvements datés après aujourd'hui ne comptent jamais.
+function getProjetReserve(p, jusqua) {
+  const finYm = ymValide(jusqua) && jusqua<ymCourant() ? jusqua : ymCourant();
+  const limite = finYm===ymCourant() ? today() : `${finYm}-31`;
+  const mvts = (p.mouvements||[]).filter(m=>m && typeof m.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(m.date) && m.date<=limite);
+  const parMois = {};
+  mvts.forEach(m=>{ const k = m.date.slice(0,7); parMois[k] = (parMois[k]||0) + (+m.montant||0); });
+  const cible = +p.cible||0;
+  const finAuto = ymValide(p.echeance) && p.echeance<finYm ? p.echeance : finYm;
+  const moisMvts = Object.keys(parMois).sort();
+  let ym = [ymValide(p.debut) ? p.debut : null, moisMvts[0]].filter(Boolean).sort()[0];
+  let auto = 0, ponctuel = 0, solde = 0;
+  for (let garde = 0; ym && ym<=finYm && garde<1200; garde++, ym = nextYm(ym)) {
+    if (ym<=finAuto) {
+      const a = Math.max(0, Math.min(projetMensuelDuMois(p, ym), cible - solde));
+      auto += a; solde += a;
+    }
+    if (parMois[ym]) { ponctuel += parMois[ym]; solde += parMois[ym]; }
   }
-  auto = centimes(auto);
-  return {mensuel:auto, ponctuel, total:centimes(auto+ponctuel)};
+  return {mensuel:centimes(auto), ponctuel:centimes(ponctuel), total:centimes(solde)};
+}
+// Nouvelle mensualité à partir du mois `ym` (défaut : mois en cours) : les mois précédents gardent l'ancienne.
+function appliquerNouvelleMensualite(p, montant, ym) {
+  ym = ym || ymCourant();
+  montant = Math.max(0, +montant||0);
+  if (!ymValide(p.debut) || ym<=p.debut) { delete p.paliers; p.mensuel = montant; return; } // pas encore commencé
+  if (projetMensuelDuMois(p, ym)===montant) { p.mensuel = montant; return; }
+  const paliers = Array.isArray(p.paliers) && p.paliers.length ? p.paliers.filter(x=>x && ymValide(x.depuis))
+    : [{depuis:p.debut, montant:Math.max(0, +p.mensuel||0)}];
+  p.paliers = [...paliers.filter(x=>x.depuis<ym), {depuis:ym, montant}];
+  p.mensuel = montant;
 }
 // Total réservé par les projets en cours sur un compte.
 function getReserveProjetsCompte(compteId) {
@@ -53,7 +86,9 @@ function projetMoisAtteinte(p, reserve) {
   for (let i=0, n=Math.ceil(reste/p.mensuel - 1e-9); i<n; i++) ym = nextYm(ym);
   return ym;
 }
-const fmtMoisAn = ym => { const [y,m] = ym.split('-').map(Number); return `${MOIS_LONG[m].toLowerCase()} ${y}`; };
+const fmtMoisAn = ym => { if (!ymValide(ym)) return '—'; const [y,m] = ym.split('-').map(Number); return `${(MOIS_LONG[m]||'').toLowerCase()} ${y}`; };
+// Mois depuis lequel la mensualité actuelle s'applique.
+const projetMensuelDepuis = p => { const pl = (Array.isArray(p.paliers)?p.paliers:[]).filter(x=>x && ymValide(x.depuis)).map(x=>x.depuis).sort(); return pl.length ? pl[pl.length-1] : p.debut; };
 
 // ── Fenêtre projet ──
 function projetCompteOptions(selId) {
@@ -100,9 +135,12 @@ function majSuggestionProjet() {
   const debut = document.getElementById('pjDebut').value || ymCourant();
   const editId = document.getElementById('pjEditId').value;
   const p = editId && projetsListe().find(x=>x.id===editId);
-  const deja = p ? getProjetReserve({...p, mensuel:0}).ponctuel : (parseFloat(document.getElementById('pjDeja').value)||0);
   if (!(cible>0) || !ymValide(echeance) || !ymValide(debut)) { el.textContent = ''; return; }
-  const mois = nbMoisInclus(debut, echeance);
+  // Projet existant déjà commencé : la nouvelle mensualité vaudra à partir de ce mois, sur ce qui est réservé à fin du mois dernier.
+  const enCoursDepuis = p && debut<ymCourant();
+  const deja = enCoursDepuis ? getProjetReserve({...p, debut}, prevYm(ymCourant())).total
+    : p ? getProjetReserve({...p, paliers:[], mensuel:0}).ponctuel : (parseFloat(document.getElementById('pjDeja').value)||0);
+  const mois = nbMoisInclus(enCoursDepuis ? ymCourant() : debut, echeance);
   if (mois<=0) { el.textContent = 'L\'échéance est avant le mois de début.'; return; }
   const besoin = Math.max(0, cible-deja)/mois;
   el.innerHTML = `Pour atteindre ${fmt(cible,0)} en ${fmtMoisAn(echeance)} : <strong>${fmt(Math.ceil(besoin*100)/100)}/mois</strong> sur ${mois} mois`
@@ -124,7 +162,7 @@ function saveProjet() {
   if (!Array.isArray(state.projets)) state.projets = [];
   if (editId) {
     const p = state.projets.find(x=>x.id===editId);
-    if (p) Object.assign(p, {label, compteId, cible, echeance, mensuel, debut});
+    if (p) { Object.assign(p, {label, compteId, cible, echeance, debut}); appliquerNouvelleMensualite(p, mensuel); }
   } else {
     const deja = centimes(parseFloat(document.getElementById('pjDeja').value)||0);
     const mouvements = deja>0 ? [{id:uid(), date:today(), montant:deja, note:'Déjà mis de côté'}] : [];
@@ -281,7 +319,7 @@ function projetCarteHtml(p) {
     </div>
     <div class="progress-track"><div class="progress-fill${atteint?' over':''}" style="width:${Math.min(100,Math.max(0,pct))}%"></div></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px">
-      <span style="color:var(--text3)">${fmtPct(pct,0)}${(+p.mensuel||0)>0?` · ${fmt(p.mensuel)}/mois depuis ${fmtMoisAn(p.debut)}`:''}</span>
+      <span style="color:var(--text3)">${fmtPct(pct,0)}${(+p.mensuel||0)>0?` · ${fmt(p.mensuel)}/mois depuis ${fmtMoisAn(projetMensuelDepuis(p))}`:''}</span>
       <span>${rythme}</span>
     </div>
     ${mvtsHtml}
@@ -304,12 +342,16 @@ function renderProjets() {
   // Indicateurs
   const comptesConcernes = [...new Set(enCours.map(p=>p.compteId))].filter(id=>state.comptes.some(c=>c.id===id));
   const soldeConcerne = comptesConcernes.reduce((s,id)=>s+getSoldeCompte(id), 0);
+  // Libre = solde − réservé, sur les MÊMES comptes : un projet dont le compte a été supprimé n'y entre pas.
+  const reserveConcerne = centimes(comptesConcernes.reduce((s,id)=>s+getReserveProjetsCompte(id), 0));
+  const orphelins = enCours.filter(p=>!state.comptes.some(c=>c.id===p.compteId)).length;
   const setTxt = (id, v, cls) => { const el = document.getElementById(id); if (el) { el.textContent = v; if (cls!==undefined) el.className = 'card-value '+cls; } };
   setTxt('pj-reserve', fmt(totalReserve));
   setTxt('pj-reserve-sub', enCours.length ? `sur ${fmt(totalCible,0)} visés · ${enCours.length} projet${enCours.length>1?'s':''}` : 'Aucun projet en cours');
   setTxt('pj-mensuel', fmt(mensuelTotal));
-  setTxt('pj-libre', comptesConcernes.length ? fmt(centimes(soldeConcerne-totalReserve)) : '—', comptesConcernes.length && soldeConcerne-totalReserve<0 ? 'red' : 'green');
-  setTxt('pj-libre-sub', comptesConcernes.length ? `solde ${fmt(soldeConcerne)} − réservé` : 'Comptes avec un projet');
+  setTxt('pj-libre', comptesConcernes.length ? fmt(centimes(soldeConcerne-reserveConcerne)) : '—', comptesConcernes.length && soldeConcerne-reserveConcerne<0 ? 'red' : 'green');
+  setTxt('pj-libre-sub', (comptesConcernes.length ? `solde ${fmt(soldeConcerne)} − réservé ${fmt(reserveConcerne)}` : 'Comptes avec un projet')
+    + (orphelins ? ` · ${orphelins} projet${orphelins>1?'s':''} sans compte` : ''));
 
   // Répartition par compte : solde, réservé, libre
   const parCompte = document.getElementById('projetsComptes');

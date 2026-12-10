@@ -138,6 +138,18 @@ function validateStateShape(data) {
     });
   });
   // Mouvements ponctuels des projets (js/projets.js) : identifiant, date et montant valides.
+  // Champs des projets lus par les calculs : mois AAAA-MM (ou vide), statut, montants, paliers de mensualité.
+  const isYm = v => typeof v==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+  (data.projets||[]).forEach((p, i)=>{
+    if (errors.length>=8 || !p || typeof p!=='object') return;
+    const bad = champ => errors.push(`projets[${i}] : champ « ${champ} » invalide.`);
+    if (p.debut!==undefined && !isYm(p.debut)) bad('debut');
+    if (p.echeance!==undefined && p.echeance!=='' && !isYm(p.echeance)) bad('echeance');
+    if (p.mensuel!==undefined && !(num(p.mensuel) && p.mensuel>=0)) bad('mensuel');
+    if (p.statut!==undefined && !['en_cours','realise'].includes(p.statut)) bad('statut');
+    if (p.compteId!==undefined && typeof p.compteId!=='string') bad('compteId');
+    if (p.paliers!==undefined && !(Array.isArray(p.paliers) && p.paliers.every(x=>x && isYm(x.depuis) && num(x.montant) && x.montant>=0))) bad('paliers');
+  });
   (data.projets||[]).forEach((p, i)=>{
     if (errors.length>=8 || !p || p.mouvements===undefined) return;
     if (!Array.isArray(p.mouvements)) { errors.push(`projets[${i}] : « mouvements » doit être une liste.`); return; }
