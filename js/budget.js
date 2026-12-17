@@ -111,16 +111,35 @@ function getYears() {
   const y = [...new Set(state.budget.map(b=>b.date.slice(0,4)))].sort((a,b)=>b-a);
   return y.length ? y : [String(currentYear())];
 }
+// « all » = toutes les années : cumul depuis la première opération (pas d'onglets de mois).
+const TOUTES_ANNEES = 'all';
+const anneeFiltre = () => document.getElementById('filterBudgetYear')?.value || String(currentYear());
+// Préfixe de date de la période affichée ('' = toutes les opérations).
+function prefixePeriodeBudget() {
+  const year = anneeFiltre();
+  if (year===TOUTES_ANNEES) return '';
+  return currentBudgetMonth==='all' ? year : `${year}-${currentBudgetMonth}`;
+}
+// Libellé de la période « toutes les années » : de la première à la dernière opération.
+function libelleToutesAnnees(ops) {
+  const dates = ops.map(b=>b.date).filter(Boolean).sort();
+  if (!dates.length) return 'Depuis le début';
+  const [a, z] = [dates[0].slice(0,4), dates[dates.length-1].slice(0,4)];
+  return a===z ? `Depuis le début (${a})` : `Depuis le début (${a} – ${z})`;
+}
 function buildYearSelect() {
   const sel = document.getElementById('filterBudgetYear');
   const years = getYears();
   const cur = sel.value || String(currentYear());
-  sel.innerHTML = years.map(y=>`<option value="${y}" ${y===cur?'selected':''}>${y}</option>`).join('');
+  sel.innerHTML = `<option value="${TOUTES_ANNEES}" ${cur===TOUTES_ANNEES?'selected':''}>Toutes les années</option>`
+    + years.map(y=>`<option value="${y}" ${y===cur?'selected':''}>${y}</option>`).join('');
 }
 function buildMonthTabs() {
-  const year = document.getElementById('filterBudgetYear').value || String(currentYear());
-  const months = [...new Set(state.budget.filter(b=>b.date.startsWith(year)).map(b=>b.date.slice(5,7)))].sort();
+  const year = anneeFiltre();
   const container = document.getElementById('monthTabs');
+  if (year===TOUTES_ANNEES) { currentBudgetMonth = 'all'; container.innerHTML = ''; container.style.display = 'none'; return; }
+  container.style.display = '';
+  const months = [...new Set(state.budget.filter(b=>b.date.startsWith(year)).map(b=>b.date.slice(5,7)))].sort();
   const MOIS = ['','Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
   // Mois choisi absent de l'année affichée (changement d'année) : retour à « Tous » plutôt qu'une liste vide.
   if (currentBudgetMonth!=='all' && !months.includes(currentBudgetMonth)) currentBudgetMonth = 'all';
@@ -207,13 +226,14 @@ function budgetFiltreChange() { budgetLignesMax = BUDGET_PAGE; renderBudgetTable
 function renderBudgetTable() {
   buildYearSelect();
   buildMonthTabs();
-  const year  = document.getElementById('filterBudgetYear').value || String(currentYear());
+  const year  = anneeFiltre();
+  const toutes = year===TOUTES_ANNEES;
   const type  = document.getElementById('filterBudgetType').value;
   const month = currentBudgetMonth;
   const MOIS  = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 
   const compteFiltre = buildCompteFilter();
-  let items = state.budget.filter(b=>b.date.startsWith(year));
+  let items = toutes ? state.budget.slice() : state.budget.filter(b=>b.date.startsWith(year));
   if (month!=='all') items = items.filter(b=>b.date.slice(5,7)===month);
   if (type!=='all') items = items.filter(b=>b.type===type);
   if (compteFiltre==='budget') items = items.filter(b=>compteDansBudget(b.compteId));
@@ -263,7 +283,7 @@ function renderBudgetTable() {
   const virEl = document.getElementById('bVirements');
   if (virEl) virEl.textContent = vir>0 ? `dont ${fmt(vir)} virés vers l'épargne` : '';
 
-  const lbl = month==='all'?`Année ${year}`:`${MOIS[parseInt(month)]} ${year}`;
+  const lbl = toutes ? libelleToutesAnnees(state.budget) : month==='all'?`Année ${year}`:`${MOIS[parseInt(month)]} ${year}`;
   document.getElementById('budgetMonthLabel').textContent = lbl + (categFiltre ? ` · ${categFiltre.categ}` : '') + (recherche ? ` · « ${document.getElementById('filterBudgetSearch').value.trim()} »` : '');
   const kpiLbl = document.getElementById('budgetMonthLabelKpi');
   if (kpiLbl) kpiLbl.textContent = lbl;
@@ -436,7 +456,10 @@ function bulkDelete() {
 // sélectionnée, sinon le mois calendaire en cours. Réutilisé par le récap, le budget
 // prévisionnel et la détection d'anomalies — une seule source de vérité (§28/§29).
 function getReferenceYearMonth() {
-  const year = document.getElementById('filterBudgetYear').value || String(currentYear());
+  const year = anneeFiltre();
+  const now0 = new Date();
+  // Toutes les années : le mois calendaire en cours (mois et trimestre du récap, anomalies).
+  if (year===TOUTES_ANNEES) return `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}`;
   if (currentBudgetMonth !== 'all') return `${year}-${currentBudgetMonth}`;
   const now = new Date();
   const currentYm = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -455,15 +478,14 @@ function setRecapView(v) {
     const el = document.getElementById('recapToggle'+k);
     if (el) el.classList.toggle('active', k.toLowerCase()===v);
   });
-  const year = document.getElementById('filterBudgetYear').value || String(currentYear());
-  renderCategRecap(year);
+  renderCategRecap(anneeFiltre());
 }
 function renderCategRecap(year) {
   const MOIS = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   let items, periodLabel;
   if (recapView === 'annee') {
-    items = getBudgetOps().filter(b=>b.date.startsWith(year));
-    periodLabel = year;
+    if (year===TOUTES_ANNEES) { items = getBudgetOps(); periodLabel = libelleToutesAnnees(items); }
+    else { items = getBudgetOps().filter(b=>b.date.startsWith(year)); periodLabel = year; }
   } else if (recapView === 'trimestre') {
     const ref = getReferenceYearMonth();
     const debut = addMonths(ref+'-01', -2).slice(0,7);

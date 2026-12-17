@@ -13,15 +13,16 @@
 // ═══════════════════════════════════════
 let fluxTop = 8;
 function getFluxPeriode() {
-  const year = document.getElementById('filterBudgetYear')?.value || String(currentYear());
-  const prefixe = currentBudgetMonth==='all' ? year : `${year}-${currentBudgetMonth}`;
+  const year = anneeFiltre(); // js/budget.js
+  const prefixe = prefixePeriodeBudget(); // '' = toutes les années
   const compte = document.getElementById('filterBudgetCompte')?.value || 'all';
   const ops = state.budget.filter(b=>b.date && b.date.startsWith(prefixe)).filter(b=>{
     if (compte==='all' || compte==='budget') return compteDansBudget(b.compteId);
     if (compte==='none' || compte==='__none__') return !b.compteId;
     return b.compteId===compte;
   }).map(vueAnalyse); // remboursements : en moins de la dépense remboursée
-  const label = currentBudgetMonth==='all' ? `Année ${year}` : `${MOIS_LONG[+currentBudgetMonth]} ${year}`;
+  const label = year===TOUTES_ANNEES ? libelleToutesAnnees(ops)
+    : currentBudgetMonth==='all' ? `Année ${year}` : `${MOIS_LONG[+currentBudgetMonth]} ${year}`;
   return {ops, label};
 }
 function regrouper(ops, type, top) {
