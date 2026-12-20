@@ -145,12 +145,41 @@ document.addEventListener('keydown', e=>{
 //  Masquer une entrée ne touche à aucune donnée ; « Paramètres » ne peut pas être masqué.
 // ═══════════════════════════════════════
 const navHiddenIds = () => (state.settings && Array.isArray(state.settings.navHidden)) ? state.settings.navHidden : [];
+// Ordre des pages (state.settings.navOrder : ids de section, synchronisé avec le cloud). Une page absente de la
+// liste (ajoutée par une mise à jour) garde sa place par défaut, juste après la page qui la précède d'origine.
+const navOrderIds = () => (state.settings && Array.isArray(state.settings.navOrder)) ? state.settings.navOrder.filter(x=>typeof x==='string') : [];
+function appliquerOrdreNav() {
+  const nav = document.getElementById('sidebarNav');
+  if (!nav) return [];
+  const items = [...nav.querySelectorAll(':scope > .nav-item[data-section]')];
+  items.forEach((el, i)=>{ if (el.dataset.ordreDefaut===undefined) el.dataset.ordreDefaut = String(i); });
+  const defaut = [...items].sort((a,b)=>a.dataset.ordreDefaut - b.dataset.ordreDefaut).map(el=>el.dataset.section);
+  const ordre = navOrderIds().filter(id=>defaut.includes(id));
+  defaut.forEach((id, i)=>{
+    if (ordre.includes(id)) return;
+    const avant = defaut.slice(0, i).reverse().find(x=>ordre.includes(x));
+    ordre.splice(avant ? ordre.indexOf(avant)+1 : 0, 0, id);
+  });
+  const ancre = document.getElementById('sidebarAccounts');
+  const parId = Object.fromEntries(items.map(el=>[el.dataset.section, el]));
+  ordre.forEach(id=>nav.insertBefore(parId[id], ancre)); // insertBefore déplace l'élément existant
+  return ordre.map(id=>parId[id]);
+}
+function deplacerNav(id, cible) {
+  const ordre = appliquerOrdreNav().map(el=>el.dataset.section);
+  const i = ordre.indexOf(id);
+  if (i<0 || cible<0 || cible>=ordre.length || cible===i) return;
+  ordre.splice(cible, 0, ordre.splice(i, 1)[0]);
+  if (!state.settings) state.settings = {};
+  state.settings.navOrder = ordre;
+  renderAll();
+}
 
 // Masque les entrées choisies et quitte une page masquée. Appelé à chaque rendu (js/render.js), quelle que soit
 // la page affichée : avant, seule la page Paramètres l'appliquait, si bien qu'au rechargement les pages masquées
 // réapparaissaient dans le bandeau.
 function applyNavVisibility() {
-  const items = [...document.querySelectorAll('#sidebarNav .nav-item[data-section]')];
+  const items = appliquerOrdreNav();
   const hidden = new Set(navHiddenIds());
   items.forEach(el=>{ el.style.display = hidden.has(el.dataset.section) ? 'none' : ''; });
 
@@ -174,16 +203,56 @@ function renderNavAdmin() {
   const {items, hidden} = applyNavVisibility();
   const list = document.getElementById('navAdminList');
   if (!list) return;
-  list.innerHTML = items.map(el=>{
+  list.innerHTML = items.map((el, i)=>{
     const id = el.dataset.section;
-    const icon = el.querySelector('.nav-icon')?.textContent || '';
+    const icon = el.querySelector('.nav-icon')?.innerHTML || '';
     const label = el.querySelector('.nav-label')?.textContent || id;
-    return `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text2);margin:0">
-      <input type="checkbox" style="width:auto" ${hidden.has(id)?'':'checked'} data-onchange="toggleNavItem('${id}', this.checked)">
-      <span>${icon}</span><span>${esc(label)}</span>
-    </label>`;
+    return `<div class="nav-admin-row${hidden.has(id)?' masquee':''}" draggable="true" data-nav-id="${esc(id)}">
+      <span class="nav-admin-grip" title="Glisser pour déplacer">${ic('grip')}</span>
+      <label class="nav-admin-label"><input type="checkbox" ${hidden.has(id)?'':'checked'} data-onchange="toggleNavItem('${esc(id)}', this.checked)" aria-label="Afficher ${esc(label)}">
+        <span class="nav-admin-icon">${icon}</span><span>${esc(label)}</span></label>
+      <button type="button" class="icon-btn" data-action="navMonter" data-id="${esc(id)}" title="Monter" aria-label="Monter ${esc(label)}" ${i===0?'disabled':''}>${ic('chevron-up')}</button>
+      <button type="button" class="icon-btn" data-action="navDescendre" data-id="${esc(id)}" title="Descendre" aria-label="Descendre ${esc(label)}" ${i===items.length-1?'disabled':''}>${ic('chevron-down')}</button>
+    </div>`;
   }).join('');
 }
+const rangNav = id => appliquerOrdreNav().findIndex(el=>el.dataset.section===id);
+enregistrerActions({
+  navMonter:    el => deplacerNav(el.dataset.id, rangNav(el.dataset.id)-1),
+  navDescendre: el => deplacerNav(el.dataset.id, rangNav(el.dataset.id)+1),
+});
+// Glisser-déposer dans la liste des pages (Paramètres › Bandeau latéral).
+let navGlisse = null;
+document.addEventListener('dragstart', e=>{
+  const row = e.target.closest?.('#navAdminList .nav-admin-row');
+  if (!row) return;
+  navGlisse = row.dataset.navId; row.classList.add('glisse');
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', navGlisse); } catch {}
+});
+document.addEventListener('dragover', e=>{
+  const row = e.target.closest?.('#navAdminList .nav-admin-row');
+  if (!row || !navGlisse) return;
+  e.preventDefault();
+  document.querySelectorAll('#navAdminList .nav-admin-row').forEach(r=>r.classList.remove('cible-avant','cible-apres'));
+  const r = row.getBoundingClientRect();
+  row.classList.add(e.clientY < r.top + r.height/2 ? 'cible-avant' : 'cible-apres');
+});
+document.addEventListener('drop', e=>{
+  const row = e.target.closest?.('#navAdminList .nav-admin-row');
+  if (!row || !navGlisse) return;
+  e.preventDefault();
+  const ordre = appliquerOrdreNav().map(el=>el.dataset.section);
+  const de = ordre.indexOf(navGlisse);
+  let vers = ordre.indexOf(row.dataset.navId) + (row.classList.contains('cible-apres') ? 1 : 0);
+  if (de < vers) vers--; // l'élément retiré décale les suivants
+  const id = navGlisse; navGlisse = null;
+  deplacerNav(id, vers);
+});
+document.addEventListener('dragend', ()=>{
+  navGlisse = null;
+  document.querySelectorAll('#navAdminList .nav-admin-row').forEach(r=>r.classList.remove('glisse','cible-avant','cible-apres'));
+});
 function toggleNavItem(id, visible) {
   if (!state.settings) state.settings = {};
   const hidden = new Set(navHiddenIds());
@@ -194,5 +263,6 @@ function toggleNavItem(id, visible) {
 function resetNavAdmin() {
   if (!state.settings) state.settings = {};
   state.settings.navHidden = [];
+  state.settings.navOrder = []; // ordre d'origine
   renderAll();
 }
