@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220c">
+<link rel="stylesheet" href="css/style.css?v=20261220f">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -1804,10 +1804,10 @@
       <div id="csvPreview" class="table-wrap" style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)"></div>
     </div>
     <details style="margin-top:16px">
-      <summary class="micro-label" style="cursor:pointer">Règles de catégorisation automatique</summary>
+      <summary class="micro-label" style="cursor:pointer">Règles de catégorisation automatique <span style="font-weight:400;color:var(--text3)">· raccourci : l'étiquette <svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> sur une ligne de l'aperçu</span></summary>
       <div id="csvRulesList" style="margin:10px 0"></div>
       <div class="grid-3" style="align-items:end">
-        <div class="form-group"><label for="csvRuleMotif">Le libellé contient</label><input type="text" id="csvRuleMotif" placeholder="ex: CARREFOUR"></div>
+        <div class="form-group"><label for="csvRuleMotif">Le libellé ou le détail contient</label><input type="text" id="csvRuleMotif" placeholder="ex: CARREFOUR"></div>
         <div class="form-group"><label for="csvRuleType">Type</label>
           <select id="csvRuleType" data-onchange="csvRuleTypeChanged()"><option value="depense">Dépense</option><option value="revenu">Revenu</option></select></div>
         <div class="form-group"><label for="csvRuleCateg">Catégorie</label><select id="csvRuleCateg"></select></div>
@@ -2201,7 +2201,7 @@
 <script src="js/render.js?v=20261220a"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/import-export.js?v=20261220c"></script>
-<script src="js/import-csv.js?v=20261220c"></script>
+<script src="js/import-csv.js?v=20261220f"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261206a"></script>
 <script src="js/projets.js?v=20261210b"></script>

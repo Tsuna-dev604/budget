@@ -65,6 +65,11 @@ test('import CSV : montants et dates aux formats bancaires courants', () => {
   assert.equal(run('csvDetectDateFmt(["12/01/2026", "12/18/2026"])'), 'mdy');
   assert.equal(run('csvDetectDateFmt(["18/12/2026", "01/12/2026"])'), 'dmy');
   assert.equal(run('csvDetectDateFmt(["01/02/2026"])'), 'dmy');
+  // Motif proposé pour une règle créée depuis une ligne de l'aperçu
+  assert.equal(run(`csvSuggestMotif("PRELEVEMENT EUROPE", "PRELEVEMENT EUROPEEN 7806072453 DE: SFR ID: FR44ZZZ332801 MOTIF: SFR Prlvt")`), 'SFR');
+  assert.equal(run(`csvSuggestMotif("CARTE X1234 05/12 CARREFOUR MARKET RENNES", "")`), 'CARREFOUR MARKET');
+  assert.equal(run(`csvSuggestMotif("PRLV SEPA FREE MOBILE", "")`), 'FREE MOBILE');
+  assert.equal(run(`csvSuggestMotif("VIR INST DE: JEAN DUPONT", "")`), 'JEAN DUPONT');
 });
 
 test('solde d\'un compte : à ce jour, à une date, virements entrants', () => {
