@@ -29,6 +29,7 @@ function openAddActif() {
   document.getElementById('aFiscal').value = 'exonere';
   document.getElementById('aEnveloppe').value = '';
   document.getElementById('aHorsDispo').checked = false;
+  foyerChamp('aTitulaire');
   toggleActifFields();
   openModal('modalActif');
 }
@@ -56,6 +57,7 @@ function openEditActif(id) {
     document.getElementById('aEnveloppe').value = ENVELOPPES[a.enveloppe] || a.enveloppe==='aucune' ? a.enveloppe : '';
     document.getElementById('aHorsDispo').checked = !!a.horsDispo;
   }
+  foyerChamp('aTitulaire', a.titulaire);
   toggleActifFields();
   openModal('modalActif');
 }
@@ -95,10 +97,10 @@ function saveActif() {
       const prev = state.actifs[idx];
       // Enregistre si la valeur a changé
       if (prev.valeur !== actif.valeur) recordPrice(actif.id, actif.valeur, today());
-      state.actifs[idx] = {...prev, ...actif}; // conserve _immoRef et les champs non édités
+      state.actifs[idx] = foyerAppliquer({...prev, ...actif}, 'aTitulaire'); // conserve _immoRef et les champs non édités
     }
   } else {
-    state.actifs.push(actif);
+    state.actifs.push(foyerAppliquer(actif, 'aTitulaire'));
     // Point initial à la création
     recordPrice(actif.id, actif.valeur || actif.achat || 0, today());
   }

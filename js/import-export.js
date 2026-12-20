@@ -138,6 +138,21 @@ function validateStateShape(data) {
       });
     });
   });
+  // Foyer (js/foyer.js) : membres (identifiant, prénom, rôle) et titulaire des comptes, actifs, dettes…
+  if (data.foyer!==undefined && errors.length<8) {
+    const f = data.foyer;
+    const okRole = r => ['moi','conjoint','enfant','autre'].includes(r);
+    if (!f || typeof f!=='object' || Array.isArray(f) || (f.membres!==undefined && !Array.isArray(f.membres))) errors.push('foyer : format invalide.');
+    else (f.membres||[]).forEach((m, j)=>{
+      const ok = m && typeof m==='object' && typeof m.id==='string' && ID_PATTERN.test(m.id) && typeof m.prenom==='string' && okRole(m.role)
+        && (m.naissance===undefined || isDate(m.naissance));
+      if (!ok && errors.length<8) errors.push(`foyer.membres[${j}] invalide.`);
+    });
+  }
+  ['comptes','actifs','passifs','peaComptes','assurancesVie','immoBiens'].forEach(k=>(data[k]||[]).forEach((o, j)=>{
+    if (o && o.titulaire!==undefined && !(typeof o.titulaire==='string' && ID_PATTERN.test(o.titulaire)) && errors.length<8)
+      errors.push(`${k}[${j}] : titulaire invalide.`);
+  }));
   // Assurance-vie (js/assurance-vie.js) : supports et mouvements, identifiants et nombres lus par les calculs.
   (data.assurancesVie||[]).forEach((c, i)=>{
     if (errors.length>=8 || !c || typeof c!=='object') return;

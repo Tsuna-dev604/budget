@@ -19,6 +19,7 @@ function getFluxPeriode() {
   const ops = state.budget.filter(b=>b.date && b.date.startsWith(prefixe)).filter(b=>{
     if (compte==='all' || compte==='budget') return compteDansBudget(b.compteId);
     if (compte==='none' || compte==='__none__') return !b.compteId;
+    if (compte.startsWith('m:')) return compteDansBudget(b.compteId) && opDePersonne(b, compte.slice(2));
     return b.compteId===compte;
   }).map(vueAnalyse); // remboursements : en moins de la dépense remboursée
   const label = year===TOUTES_ANNEES ? libelleToutesAnnees(ops)

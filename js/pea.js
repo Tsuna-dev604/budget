@@ -216,6 +216,7 @@ function openAddPeaCompte() {
   document.getElementById('pcCourtagePct').value = '0.5';
   document.getElementById('pcGardePct').value = '0';
   document.getElementById('pcDateOuverture').value = '';
+  foyerChamp('pcTitulaire');
   document.getElementById('pcDeleteBtn').style.display = 'none';
   togglePcPlafondField();
   openModal('modalPeaCompte');
@@ -232,6 +233,7 @@ function openEditPeaCompte(id) {
   document.getElementById('pcCourtagePct').value = c.courtagePct!==undefined?c.courtagePct:0.5;
   document.getElementById('pcGardePct').value = c.gardePct!==undefined?c.gardePct:0;
   document.getElementById('pcDateOuverture').value = c.dateOuverture||'';
+  foyerChamp('pcTitulaire', c.titulaire);
   document.getElementById('pcDeleteBtn').style.display = 'inline-block';
   togglePcPlafondField();
   document.getElementById('pcPlafond').value = c.plafond||150000;
@@ -250,10 +252,11 @@ function savePeaCompte() {
   if (dateOuverture && dateOuverture > today()){notify('La date d\'ouverture ne peut pas être dans le futur',true);return;}
   if (editId) {
     const c = state.peaComptes.find(x=>x.id===editId);
-    if (c) { Object.assign(c,{type,nom,banque,plafond,courtagePct,gardePct}); if (dateOuverture) c.dateOuverture = dateOuverture; else delete c.dateOuverture; }
+    if (c) { Object.assign(c,{type,nom,banque,plafond,courtagePct,gardePct}); if (dateOuverture) c.dateOuverture = dateOuverture; else delete c.dateOuverture; foyerAppliquer(c, 'pcTitulaire'); }
   } else {
     const c = {id:uid(),type,nom,banque,plafond,courtagePct,gardePct};
     if (dateOuverture) c.dateOuverture = dateOuverture;
+    foyerAppliquer(c, 'pcTitulaire');
     state.peaComptes.push(c);
   }
   closeModal('modalPeaCompte');

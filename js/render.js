@@ -17,6 +17,7 @@ const RENDUS_SECTION = {
   simulations: ['renderSimuPatrimoine', 'renderSimuImmobilier', 'renderSimuAV'],
   projets:     ['renderProjets'],                          // js/projets.js
   joint:       ['renderJoint'],                            // js/joint.js
+  famille:     ['renderFamille'],                          // js/foyer.js
   objectifs:   ['renderObjectifs'],
   parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings'],
 };

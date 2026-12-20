@@ -227,6 +227,7 @@ function openAssvContrat(id) {
   document.getElementById('acAssureur').value = c?.assureur || '';
   document.getElementById('acOuverture').value = c?.dateOuverture || '';
   document.getElementById('acFraisVersement').value = c ? (c.fraisVersementPct||0) : '0';
+  foyerChamp('acTitulaire', c?.titulaire);
   document.getElementById('acDeleteBtn').style.display = c ? 'inline-block' : 'none';
   openModal('modalAssvContrat');
 }
@@ -243,6 +244,7 @@ function saveAssvContrat() {
   if (c) Object.assign(c, {nom, assureur, fraisVersementPct});
   else { c = {id:uid(), nom, assureur, fraisVersementPct, supports:[], mouvements:[]}; assvContrats().push(c); }
   if (dateOuverture) c.dateOuverture = dateOuverture; else delete c.dateOuverture;
+  foyerAppliquer(c, 'acTitulaire');
   closeModal('modalAssvContrat');
   notify(id ? 'Contrat modifié' : 'Contrat ajouté — ajoutez maintenant ses supports');
   renderAll();

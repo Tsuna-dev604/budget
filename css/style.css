@@ -684,6 +684,33 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .assv-lignes input{width:96px}
 }
 
+/* ── Famille : membres du foyer, patrimoine par personne, enfants (js/foyer.js) ── */
+.famille-membres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.famille-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--border2);border-radius:99px;
+  background:var(--bg2);color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;text-align:left;line-height:1.2}
+.famille-chip:hover{border-color:var(--gold)}
+.famille-role{display:block;font-size:11px;color:var(--text3)}
+.famille-pastille{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:600;flex-shrink:0}
+.famille-pastille.sm{width:9px;height:9px;vertical-align:middle}
+.famille-vide{color:var(--text3);font-weight:400}
+.famille-table tfoot td{font-weight:600;border-top:1px solid var(--border2)}
+.famille-enfants{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:16px}
+.famille-enfant-total{font-family:var(--font-mono);font-size:22px;color:var(--blue);margin:2px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.famille-enfant-total span{font-family:var(--font-body);font-size:12px;color:var(--text3)}
+.famille-livret{margin-bottom:10px}
+.famille-livret-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.famille-livret-head span:last-child{font-family:var(--font-mono);white-space:nowrap}
+.famille-barre{margin:5px 0 0}
+.famille-tr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.famille-tr .ic{width:13px;height:13px;vertical-align:middle;color:var(--text3)}
+.famille-tr-val{font-family:var(--font-mono);white-space:nowrap}
+.famille-attrib{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px 24px}
+.famille-attrib-ligne{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.famille-attrib-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.famille-attrib-val{font-family:var(--font-mono);font-size:12px;color:var(--text2);white-space:nowrap}
+.famille-attrib-ligne select{width:auto;padding:4px 8px;font-size:12.5px}
+@media(max-width:600px){.famille-attrib{grid-template-columns:minmax(0,1fr)}.famille-enfants{grid-template-columns:minmax(0,1fr)}}
+
 /* ── Opérations : tableau à hauteur limitée, en-tête fixe ── */
 .ops-scroll{max-height:min(560px,62vh);overflow:auto}
 .ops-scroll thead th{position:sticky;top:0;z-index:1;background:var(--bg2)}

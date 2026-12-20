@@ -6,6 +6,7 @@ function openAddPassif() {
   document.getElementById('pEditId').value = '';
   ['pLabel','pCRD','pMensualite','pTaux','pEcheance'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('pJour').value = '1';
+  foyerChamp('pTitulaire');
   document.getElementById('pDeleteBtn').style.display = 'none';
   openModal('modalPassif');
 }
@@ -20,6 +21,7 @@ function openEditPassif(id) {
   document.getElementById('pTaux').value = p.taux;
   document.getElementById('pEcheance').value = p.echeance||'';
   document.getElementById('pJour').value = p.jour||1;
+  foyerChamp('pTitulaire', p.titulaire);
   document.getElementById('pDeleteBtn').style.display = 'inline-block';
   openModal('modalPassif');
 }
@@ -36,9 +38,9 @@ function savePassif() {
     const idx = state.passifs.findIndex(x=>x.id===editId);
     // lastAmortYm remis à zéro : le capital saisi est supposé à jour, aucun rattrapage rétroactif.
     // _immoRef conservé : le passif reste lié à son bien immobilier.
-    if (idx>=0) state.passifs[idx] = {id:editId,label,crd,mensualite,taux,echeance,jour,_immoRef:state.passifs[idx]._immoRef};
+    if (idx>=0) state.passifs[idx] = foyerAppliquer({id:editId,label,crd,mensualite,taux,echeance,jour,_immoRef:state.passifs[idx]._immoRef}, 'pTitulaire');
   } else {
-    state.passifs.push({id:uid(),label,crd,mensualite,taux,echeance,jour});
+    state.passifs.push(foyerAppliquer({id:uid(),label,crd,mensualite,taux,echeance,jour}, 'pTitulaire'));
   }
   syncBiensFromPassifs();
   syncBiensFromPassifs();

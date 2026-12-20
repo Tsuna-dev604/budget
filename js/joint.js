@@ -59,7 +59,8 @@ const fmtPart = p => `${(Math.round(p*10000)/100).toLocaleString('fr-FR', {maxim
 // Solde compté dans le patrimoine : votre part d'un compte joint, tout le solde sinon.
 function soldeComptePatrimoine(c, dateStr) {
   const s = getSoldeCompte(c.id, dateStr);
-  return compteJoint(c) ? centimes(s*jointPart(c)) : s;
+  // Titulaire « commun » (js/foyer.js) : tout le foyer est suivi, le compte joint compte en entier.
+  return compteJoint(c) && !jointFoyer(c) ? centimes(s*jointPart(c)) : s;
 }
 
 // ── Clé de répartition ──
@@ -112,6 +113,7 @@ function jointParRevenu(b) {
 function vueJointAnalyse(b) {
   if (b.regulJoint && compteJointParId(b.regulJoint)) return null; // remboursement entre vous : ni revenu ni dépense
   const c = compteJointParId(b.compteId);
+  if (c && jointFoyer(c)) return b; // compte joint du foyer : dépenses et revenus comptés en entier
   if (c) {
     if (b.type==='virement') return b;                         // vos retraits / virements : inchangés
     if (b.type==='revenu') {
@@ -124,6 +126,7 @@ function vueJointAnalyse(b) {
   }
   if (b.type==='depense' && b.partageJoint) {
     const cj = compteJointParId(b.partageJoint);
+    if (cj && jointFoyer(cj)) return b; // dépense du foyer : comptée en entier
     if (cj) { const p = jointPart(cj); return {...b, montant:centimes(b.montant*p), _jointPart:p}; }
   }
   return b;
@@ -132,7 +135,7 @@ function vueJointAnalyse(b) {
 // Votre part des dépenses communes payées par l'autre de sa poche : opérations d'analyse, sans compte.
 function jointOpsAvances() {
   const out = [];
-  comptesJoints().forEach(c=>{
+  comptesJoints().filter(c=>!jointFoyer(c)).forEach(c=>{ // foyer : la dépense est sur le compte du ou de la partenaire
     const p = jointPart(c);
     (Array.isArray(c.joint.mouvements) ? c.joint.mouvements : []).forEach(m=>{
       if (!m || m.type!=='avance' || !(+m.montant>0) || typeof m.date!=='string') return;

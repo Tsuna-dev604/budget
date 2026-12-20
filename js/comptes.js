@@ -87,6 +87,7 @@ function openAddCompte() {
   document.getElementById('cptBanque').value = '';
   document.getElementById('cptSoldeInitial').value = '0';
   document.getElementById('cptInclureBudget').checked = true;
+  foyerChamp('cptTitulaire');
   document.getElementById('cptDeleteBtn').style.display = 'none';
   openModal('modalCompte');
 }
@@ -99,6 +100,7 @@ function openEditCompte(id) {
   document.getElementById('cptBanque').value = c.banque||'';
   document.getElementById('cptSoldeInitial').value = c.soldeInitial||0;
   document.getElementById('cptInclureBudget').checked = !compteHorsBudget(c);
+  foyerChamp('cptTitulaire', c.titulaire);
   document.getElementById('cptDeleteBtn').style.display = 'inline-block';
   openModal('modalCompte');
 }
@@ -111,9 +113,9 @@ function saveCompte() {
   if (!label){notify('Nom du compte requis',true);return;}
   if (editId) {
     const idx = state.comptes.findIndex(c=>c.id===editId);
-    if (idx>=0) Object.assign(state.comptes[idx],{label,banque,soldeInitial,horsBudget});
+    if (idx>=0) foyerAppliquer(Object.assign(state.comptes[idx],{label,banque,soldeInitial,horsBudget}), 'cptTitulaire');
   } else {
-    state.comptes.push({id:uid(),label,banque,soldeInitial,horsBudget});
+    state.comptes.push(foyerAppliquer({id:uid(),label,banque,soldeInitial,horsBudget}, 'cptTitulaire'));
   }
   closeModal('modalCompte');
   notify(editId?'Compte modifié':'Compte enregistré');
