@@ -48,8 +48,12 @@ const normEpargne = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]
 const estDepenseEpargne = b => !!b && b.type==='depense' && (normEpargne(b.categ)==='epargne' || normEpargne(b.label)==='epargne');
 const vueAnalyse = b => estRemboursement(b) ? {...b, type:'depense', montant:-b.montant, categ:b.rembourse, _remb:true}
   : estDepenseEpargne(b) ? {...b, type:'virement', _depEpargne:true} : b;
+// Compte joint (js/joint.js) : seule votre part des dépenses et revenus communs compte, et les versements
+// de l'autre personne ne sont pas vos revenus (vueJointAnalyse renvoie alors null).
 function getBudgetOps() {
-  return state.budget.filter(b=>compteDansBudget(b.compteId)).map(vueAnalyse);
+  const ops = state.budget.filter(b=>compteDansBudget(b.compteId));
+  const joint = typeof vueJointAnalyse==='function' && typeof comptesJoints==='function' && comptesJoints().length;
+  return (joint ? [...ops.map(vueJointAnalyse).filter(Boolean), ...jointOpsAvances()] : ops).map(vueAnalyse);
 }
 // Fige le défaut dans les données (une seule fois par compte) pour qu'il soit sauvegardé.
 function migrateComptesHorsBudget() {
@@ -124,6 +128,8 @@ function deleteCompte(idParam) {
     if (b.compteId===id) b.compteId=null;
     // Virement vers le compte supprimé : il ne reste que le débit du compte source (argent sorti des comptes suivis).
     if (b.compteDestId===id) b.compteDestId=null;
+    if (b.partageJoint===id) delete b.partageJoint; // compte joint supprimé (js/joint.js)
+    if (b.regulJoint===id) delete b.regulJoint;
   });
   // Les automatismes qui pointaient vers ce compte ne doivent pas rester rattachés à un compte disparu.
   state.actifs.forEach(a=>{if(a.compteSourceId===id) a.compteSourceId=null;});
@@ -170,9 +176,10 @@ function renderComptes() {
         </div>
       </div>
       ${c.banque?`<div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:8px">${esc(c.banque)}</div>`:''}
-      ${compteHorsBudget(c)?'<div style="margin-bottom:8px"><span class="badge">Hors budget</span></div>':''}
+      ${compteHorsBudget(c)||compteJoint(c)?`<div style="margin-bottom:8px">${compteHorsBudget(c)?'<span class="badge">Hors budget</span> ':''}${compteJoint(c)?`<button type="button" class="badge badge-link" data-action="jointOuvrirPage" data-id="${esc(c.id)}" title="Voir qui verse quoi">${ic('users')} Joint avec ${esc(jointNomAutre(c))}</button>`:''}</div>`:''}
       <div class="card-value ${solde<0?'red':'gold'}">${fmt(solde)}</div>
       <div class="card-sub">Solde actuel · initial ${fmt(c.soldeInitial||0)}</div>
+      ${compteJoint(c)?`<div class="card-sub">Votre part (${fmtPart(jointPart(c))}) : ${fmt(soldeComptePatrimoine(c))}, comptée dans le patrimoine</div>`:''}
       ${(()=>{ const res = typeof getReserveProjetsCompte==='function' ? getReserveProjetsCompte(c.id) : 0; // js/projets.js
         return res>0 ? `<div class="card-sub">dont ${fmt(res)} réservés (projets) · <span style="color:${solde-res<0?'var(--red)':'var(--green)'}">libre ${fmt(solde-res)}</span></div>` : ''; })()}
       ${rapprochementCarteHtml(c)}

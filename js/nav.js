@@ -11,6 +11,7 @@ const SECTION_TITLES = {
   simu_pea: 'Investissements',
   simulations: 'Simulations',
   projets: 'Projets',
+  joint: 'Compte joint',
   objectifs: 'Objectifs',
   parametres: 'Paramètres'
 };
