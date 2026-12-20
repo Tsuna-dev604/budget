@@ -40,6 +40,7 @@ const STATE_SCHEMA = {
   comptes:           {id:'id', label:'string', soldeInitial:'number?'},
   peaComptes:        {id:'id', nom:'string'},
   peaTitres:         {id:'id', compteId:'string', nom:'string'},
+  assurancesVie:     {id:'id', nom:'string', fraisVersementPct:'number?', dateOuverture:'date?'},
   objectifs:         {id:'id', label:'string', cible:'number'},
   projets:           {id:'id', label:'string', cible:'number'},
 };
@@ -135,6 +136,25 @@ function validateStateShape(data) {
         const ok = a && typeof a==='object' && typeof a.id==='string' && ID_PATTERN.test(a.id) && test(a);
         if (!ok && errors.length<8) errors.push(`peaTitres[${i}].${champ}[${j}] invalide.`);
       });
+    });
+  });
+  // Assurance-vie (js/assurance-vie.js) : supports et mouvements, identifiants et nombres lus par les calculs.
+  (data.assurancesVie||[]).forEach((c, i)=>{
+    if (errors.length>=8 || !c || typeof c!=='object') return;
+    const bad = quoi => { if (errors.length<8) errors.push(`assurancesVie[${i}] : ${quoi} invalide.`); };
+    const okId = v => typeof v==='string' && ID_PATTERN.test(v);
+    if (c.supports!==undefined && !Array.isArray(c.supports)) return bad('« supports »');
+    if (c.mouvements!==undefined && !Array.isArray(c.mouvements)) return bad('« mouvements »');
+    (c.supports||[]).forEach((s, j)=>{
+      const ok = s && typeof s==='object' && okId(s.id) && typeof s.nom==='string' && ['euro','uc'].includes(s.kind)
+        && (s.classe===undefined || typeof s.classe==='string') && (s.vl===undefined || num(s.vl)) && (s.vlDate===undefined || isDate(s.vlDate));
+      if (!ok) bad(`supports[${j}]`);
+    });
+    (c.mouvements||[]).forEach((m, j)=>{
+      const ok = m && typeof m==='object' && okId(m.id) && isDate(m.date) && ['versement','rachat','arbitrage','interets','frais'].includes(m.type)
+        && Array.isArray(m.lignes) && m.lignes.every(l=>l && okId(l.supportId) && num(l.montant) && (l.vl===undefined || num(l.vl)))
+        && ['brut','frais','ps','netRecu'].every(k=>m[k]===undefined || num(m[k])) && (m.compteId===undefined || typeof m.compteId==='string');
+      if (!ok) bad(`mouvements[${j}]`);
     });
   });
   // Mouvements ponctuels des projets (js/projets.js) : identifiant, date et montant valides.
@@ -243,7 +263,7 @@ async function buildExportEnvelope() {
   const data = JSON.parse(JSON.stringify(state));            // copie profonde, sans undefined/NaN
   if (data.settings) data.settings.apiKeyAlpha = '';         // le secret ne quitte pas l'application
   const counts = {};
-  ['budget','actifs','passifs','comptes','immoBiens','peaTitres','objectifs','projets'].forEach(k=>{ counts[k] = (data[k]||[]).length; });
+  ['budget','actifs','passifs','comptes','immoBiens','peaTitres','assurancesVie','objectifs','projets'].forEach(k=>{ counts[k] = (data[k]||[]).length; });
   return {
     app: EXPORT_APP_ID,
     schemaVersion: STATE_SCHEMA_VERSION,

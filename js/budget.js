@@ -105,7 +105,7 @@ function editBudget(id) {
 }
 function deleteBudget(id) {
   const cible = state.budget.find(b=>b.id===id);
-  if (cible && (cible._peaVenteId || cible._peaDivId || cible._peaAchatId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
+  if (cible && (cible._peaVenteId || cible._peaDivId || cible._peaAchatId || cible._avMvtId)) { notify(`Cette opération se supprime depuis ${origineLiee(cible)}`, true); return; }
   if (!confirm('Supprimer cette opération ?')) return;
   if (cible && cible._versementActif) retirerVirementDuLivret(cible); // défait aussi l'effet sur le livret
   defaireVirementPoches(cible); // virement vers / depuis un livret (js/transferts.js)
@@ -365,7 +365,7 @@ function renderBudgetTable() {
 //  titres, virements d'épargne programmés) gardent leur compte et ne se suppriment que depuis cet écran.
 // ═══════════════════════════════════════
 let checkedOpIds = new Set();
-const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._versementActif || touchePoche(b));
+const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._avMvtId || b._versementActif || touchePoche(b));
 
 function toggleDepenseCheck(id, checked) {
   if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);
@@ -448,12 +448,12 @@ function bulkSetCompte(valeur) {
 }
 function bulkDelete() {
   const items = opsCochees();
-  const liees = items.filter(b=>b._peaVenteId || b._peaDivId || b._peaAchatId);
-  const cibles = items.filter(b=>!(b._peaVenteId || b._peaDivId || b._peaAchatId));
-  if (!cibles.length) { notify('Ces opérations se suppriment depuis Investissements › Ventes & dividendes', true); return; }
+  const liees = items.filter(b=>b._peaVenteId || b._peaDivId || b._peaAchatId || b._avMvtId);
+  const cibles = items.filter(b=>!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._avMvtId));
+  if (!cibles.length) { notify('Ces opérations se suppriment depuis la page Investissements (titres ou assurance-vie)', true); return; }
   const total = cibles.reduce((s,b)=>s+b.montant, 0);
   if (!confirm(`Supprimer ${cibles.length} opération${cibles.length>1?'s':''} (${fmt(total)} au total) ?`
-    + (liees.length ? `\n\n${liees.length} opération${liees.length>1?'s':''} liée${liees.length>1?'s':''} à des titres ser${liees.length>1?'ont':'a'} conservée${liees.length>1?'s':''}.` : '')
+    + (liees.length ? `\n\n${liees.length} opération${liees.length>1?'s':''} liée${liees.length>1?'s':''} à des titres ou à une assurance-vie ser${liees.length>1?'ont':'a'} conservée${liees.length>1?'s':''}.` : '')
     + '\n\nCette action est définitive.')) return;
   cibles.forEach(b=>{ if (b._versementActif) retirerVirementDuLivret(b); defaireVirementPoches(b); }); // défait aussi l'effet sur le livret
   const ids = new Set(cibles.map(b=>b.id));

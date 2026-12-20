@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220i">
+<link rel="stylesheet" href="css/style.css?v=20261220j">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -773,11 +773,12 @@
     <!-- ═══════ PEA (Investissements) ═══════ -->
     <section id="simu_pea" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO · Achats, ventes et dividendes · Cours en ligne</p></div>
+        <div><h2 class="section-title">Investissements</h2><p class="section-subtitle">PEA, CTO, assurance-vie · Achats, versements, rachats · Cours en ligne</p></div>
         <div class="page-actions">
-          <div class="layout-toolbar" data-layout-section="simu_pea"></div>
-          <span class="toolbar-sep" aria-hidden="true"></span>
-          <div class="layout-menu" id="peaToolsMenu">
+          <div class="layout-toolbar inv-bourse-only" data-layout-section="simu_pea"></div>
+          <span class="toolbar-sep inv-bourse-only" aria-hidden="true"></span>
+          <button class="btn btn-gold inv-av-only" type="button" data-onclick="openAssvContrat()">+ Contrat</button>
+          <div class="layout-menu inv-bourse-only" id="peaToolsMenu">
             <button class="btn" type="button" data-onclick="togglePeaToolsMenu(event)">⋯ Outils</button>
             <div class="layout-menu-list">
               <button type="button" data-onclick="closeLayoutMenus();refreshAllPeaCours()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser tous les cours</button>
@@ -786,10 +787,17 @@
               <button type="button" data-onclick="closeLayoutMenus();openAddPeaCompte()">+ Ajouter un compte PEA / CTO</button>
             </div>
           </div>
-          <button class="btn btn-gold" type="button" data-onclick="openAddPeaTitre()">+ Position</button>
+          <button class="btn btn-gold inv-bourse-only" type="button" data-onclick="openAddPeaTitre()">+ Position</button>
         </div>
       </div>
 
+      <!-- Bourse (PEA, CTO) ou assurance-vie (js/assurance-vie.js) : une vue à la fois -->
+      <div class="segmented inv-mode" role="tablist" aria-label="Type d'investissement">
+        <button type="button" class="recap-toggle active" data-action="invMode" data-inv-mode="bourse"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Bourse · PEA, CTO</button>
+        <button type="button" class="recap-toggle" data-action="invMode" data-inv-mode="av"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</button>
+      </div>
+
+      <div class="inv-bourse-only">
       <div class="kpi-grid kpi-grid-auto" data-layout="simu_pea.kpis" data-layout-label="Indicateurs" data-sizable="0">
         <div class="card card-sm" data-block="investi"><div class="card-title">Capital investi</div><div class="card-value gold" id="pkpi-investi">0 €</div><div class="card-sub">Prix de revient des titres détenus (frais inclus)</div></div>
         <div class="card card-sm" data-block="valeur"><div class="card-title">Valeur actuelle</div><div class="card-value blue" id="pkpi-valeur">0 €</div><div class="card-sub">Aux derniers cours connus</div></div>
@@ -890,6 +898,9 @@
         </div>
         </div>
       </div>
+      </div>
+
+      <div class="inv-av-only" id="assvContent"></div>
     </section>
 
     <!-- ═══════ DIVERSIFICATION ═══════ -->
@@ -2066,6 +2077,106 @@
   </div>
 </div>
 
+
+<!-- ═══════ ASSURANCE-VIE (js/assurance-vie.js) ═══════ -->
+<div class="modal-overlay" id="modalAssvContrat">
+  <div class="modal">
+    <div class="modal-title" id="assvContratTitle">Nouveau contrat d'assurance-vie</div>
+    <input type="hidden" id="acEditId">
+    <div class="form-group"><label for="acNom">Nom du contrat</label><input type="text" id="acNom" placeholder="ex: Linxea Spirit 2, Lucya Cardif…"></div>
+    <div class="grid-2">
+      <div class="form-group"><label for="acAssureur">Assureur / distributeur</label><input type="text" id="acAssureur" placeholder="ex: Suravenir, Generali…"></div>
+      <div class="form-group"><label for="acFraisVersement">Frais sur versement (%)</label><input type="number" id="acFraisVersement" step="0.01" min="0" value="0"></div>
+    </div>
+    <div class="form-group"><label for="acOuverture">Date d'ouverture (premier versement)</label><input type="date" id="acOuverture">
+      <p class="form-hint" style="margin-top:4px">Point de départ des 8 ans (abattement fiscal). Vide : date du premier versement saisi.</p></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="deleteAssvContrat()" id="acDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalAssvContrat')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveAssvContrat()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAssvSupport">
+  <div class="modal">
+    <div class="modal-title" id="assvSupportTitle">Nouveau support</div>
+    <input type="hidden" id="asContratId"><input type="hidden" id="asEditId">
+    <div class="grid-2">
+      <div class="form-group"><label for="asKind">Type de support</label>
+        <select id="asKind" data-onchange="assvSupportKindChange()">
+          <option value="euro">Fonds euros (capital garanti)</option>
+          <option value="uc">Unité de compte (ETF, fonds, SCPI…)</option>
+        </select></div>
+      <div class="form-group as-uc"><label for="asClasse">Classe d'actifs</label>
+        <select id="asClasse">
+          <option value="actions">Actions</option>
+          <option value="obligations">Obligations</option>
+          <option value="immobilier">Immobilier (SCPI, SCI, OPCI)</option>
+          <option value="monetaire">Monétaire</option>
+          <option value="diversifie">Diversifié / profilé</option>
+          <option value="autre">Autre</option>
+        </select></div>
+      <div class="form-group as-euro"><label for="asTaux">Taux servi l'an dernier (%) — facultatif</label><input type="number" id="asTaux" step="0.01" placeholder="ex: 2.5"></div>
+    </div>
+    <div class="form-group"><label for="asNom">Nom du support</label><input type="text" id="asNom" placeholder="ex: Amundi MSCI World, Fonds euros Nouvelle Génération…"></div>
+    <div class="grid-2 as-uc">
+      <div class="form-group"><label for="asIsin">Code ISIN — facultatif</label><input type="text" id="asIsin" placeholder="ex: FR0010315770"></div>
+      <div class="form-group"><label for="asTicker">Ticker (cours en ligne) — facultatif</label><input type="text" id="asTicker" placeholder="ex: CW8.PAR"></div>
+    </div>
+    <div class="grid-2 as-uc">
+      <div class="form-group"><label for="asVl">Valeur liquidative actuelle (€)</label><input type="number" id="asVl" step="0.0001" min="0" placeholder="ex: 512.34"></div>
+      <div class="form-group"><label for="asVlDate">Date de cette valeur</label><input type="date" id="asVlDate"></div>
+    </div>
+    <p class="form-hint as-uc">Sans valeur saisie ici, la dernière VL d'un versement, rachat ou arbitrage est utilisée. Le ticker permet d'actualiser la VL des ETF (clé Alpha Vantage, Outils de la vue Bourse).</p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="deleteAssvSupport()" id="asDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalAssvSupport')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveAssvSupport()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAssvMvt">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="assvMvtTitle">Mouvement</div>
+    <div class="grid-3">
+      <div class="form-group"><label for="amType">Type</label>
+        <select id="amType" data-onchange="assvMvtTypeChange()">
+          <option value="versement">Versement</option>
+          <option value="rachat">Rachat (retrait)</option>
+          <option value="arbitrage">Arbitrage entre supports</option>
+          <option value="interets">Intérêts du fonds euros</option>
+          <option value="frais">Frais de gestion</option>
+        </select></div>
+      <div class="form-group"><label for="amDate">Date</label><input type="date" id="amDate"></div>
+      <div class="form-group am-compte"><label for="amCompte" id="amCompteLabel">Payé depuis le compte</label><select id="amCompte"></select></div>
+    </div>
+    <div class="grid-3 am-versement">
+      <div class="form-group"><label for="amBrut">Montant versé (€)</label><input type="number" id="amBrut" step="0.01" min="0"></div>
+      <div class="form-group"><label for="amFrais">Frais sur versement (€)</label><input type="number" id="amFrais" step="0.01" min="0"></div>
+    </div>
+    <div class="grid-3 am-rachat">
+      <div class="form-group"><label for="amNetRecu">Montant reçu (€) — facultatif</label><input type="number" id="amNetRecu" step="0.01" min="0">
+        <p class="form-hint" style="margin-top:4px">Après impôts prélevés par l'assureur. Vide : rachat brut.</p></div>
+    </div>
+    <div class="grid-3 am-interets">
+      <div class="form-group"><label for="amPs">Prélèvements sociaux retenus (€)</label><input type="number" id="amPs" step="0.01" min="0"></div>
+    </div>
+    <div class="grid-3 am-frais-arb">
+      <div class="form-group"><label for="amFrais2">Frais d'arbitrage (€)</label><input type="number" id="amFrais2" step="0.01" min="0"></div>
+    </div>
+    <label class="micro-label" style="margin-top:4px">Répartition par support</label>
+    <div id="amLignes" class="table-wrap"></div>
+    <div id="amInfo" class="assv-info"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="deleteAssvMvt()" id="amDeleteBtn" style="display:none">Supprimer</button>
+      <button class="btn" data-onclick="closeModal('modalAssvMvt')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveAssvMvt()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Position PEA/CTO (niveau 1) -->
 <div class="modal-overlay" id="modalPeaTitre">
   <div class="modal">
@@ -2173,32 +2284,33 @@
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
 <script src="js/actions.js?v=20261207a"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/state.js?v=20261210a"></script>
+<script src="js/state.js?v=20261220d"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
 <script src="js/auth.js?v=20261207a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261220b"></script>
-<script src="js/budget.js?v=20261220c"></script>
+<script src="js/budget.js?v=20261220d"></script>
 <script src="js/comptes.js?v=20261220a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
 <script src="js/actifs.js?v=20261220h"></script>
 <script src="js/plafonds.js?v=20261209a"></script>
-<script src="js/coherence.js?v=20261206a"></script>
+<script src="js/coherence.js?v=20261220d"></script>
 <script src="js/passifs.js?v=20261207a"></script>
-<script src="js/patrimoine.js?v=20261220i"></script>
-<script src="js/synthese.js?v=20261220i"></script>
+<script src="js/patrimoine.js?v=20261220j"></script>
+<script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261207a"></script>
 <script src="js/performance.js?v=20261206a"></script>
 <script src="js/inv-frais.js?v=20261207a"></script>
+<script src="js/assurance-vie.js?v=20261220a"></script>
 <script src="js/inv-geo.js?v=20261207a"></script>
 <script src="js/market-data.js?v=20261206a"></script>
 <script src="js/salaire.js?v=20261207a"></script>
-<script src="js/transferts.js?v=20261207a"></script>
+<script src="js/transferts.js?v=20261220d"></script>
 <script src="js/compte-detail.js?v=20261207a"></script>
 <script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261209a"></script>
@@ -2206,11 +2318,11 @@
 <script src="js/flux.js?v=20261217a"></script>
 <script src="js/prevision.js?v=20261206a"></script>
 <script src="js/immobilier.js?v=20261209a"></script>
-<script src="js/sidebar-accounts.js?v=20261220g"></script>
-<script src="js/render.js?v=20261220a"></script>
+<script src="js/sidebar-accounts.js?v=20261220j"></script>
+<script src="js/render.js?v=20261220j"></script>
 <script src="js/historique.js?v=20261207a"></script>
-<script src="js/import-export.js?v=20261220c"></script>
-<script src="js/import-csv.js?v=20261220f"></script>
+<script src="js/import-export.js?v=20261220j"></script>
+<script src="js/import-csv.js?v=20261220j"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261206a"></script>
 <script src="js/projets.js?v=20261210b"></script>

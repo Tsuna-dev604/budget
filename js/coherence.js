@@ -72,7 +72,7 @@ function getControlesCoherence() {
   (state.peaTitres||[]).forEach(t=>peaAchats(t).forEach(a=>{
     if (a.date>=debut && a.date<=today() && !peaOpLiee('_peaAchatId', a.id)) achats += peaAchatCout(t, a).investi;
   }));
-  const sorties = state.budget.filter(b=>b.type==='virement' && !b.compteDestId && b.compteId && !b._versementActif && !b._peaAchatId
+  const sorties = state.budget.filter(b=>b.type==='virement' && !b.compteDestId && b.compteId && !b._versementActif && !b._peaAchatId && !b._avMvtId
     && b.date>=debut && b.date<=today()).reduce((s,b)=>s+b.montant, 0);
   const especes = getTotalEspecesPea();
   if (achats - sorties > 100) out.push({niv:'info', titre:'Achats de titres non financés',

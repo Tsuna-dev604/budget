@@ -656,6 +656,34 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .liq-choix-val{font-family:var(--font-mono);font-size:11.5px;color:var(--text3)}
 .liq-choix-aide{font-size:11.5px;color:var(--text3);line-height:1.45;margin-top:6px}
 
+/* ── Investissements : bascule Bourse / Assurance-vie, contrats d'assurance-vie (js/assurance-vie.js) ── */
+.inv-mode{display:inline-flex;margin:0 0 18px}
+.inv-mode .recap-toggle{border:0;background:transparent;font-size:13px;padding:7px 16px;display:inline-flex;align-items:center;gap:6px}
+.inv-mode .recap-toggle.active{background:var(--gold);color:var(--on-accent)}
+#simu_pea.inv-mode-av .inv-bourse-only,#simu_pea:not(.inv-mode-av) .inv-av-only{display:none!important}
+.assv-sub{font-size:11.5px;color:var(--text3);font-weight:400;line-height:1.4}
+.assv-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.assv-repart{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+.assv-barre{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--bg4);margin:4px 0 6px}
+.assv-barre>span{display:block;height:100%}
+.assv-legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-bottom:4px}
+.assv-fisc{max-width:520px;margin:12px 0 0 auto;padding:10px 14px;background:var(--bg4);border-radius:8px}
+.assv-foyer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--text2);margin:0 0 14px}
+.assv-foyer .recap-toggle{font-size:12.5px;padding:5px 12px}
+.assv-reprise{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;font-size:13px;line-height:1.7}
+.assv-reprise .btn{margin-left:6px}
+.assv-lignes input{width:130px;padding:6px 9px;text-align:right;font-family:var(--font-mono)}
+.assv-lignes td{vertical-align:middle}
+.assv-info{min-height:20px;margin-top:10px;font-size:13px;color:var(--text2)}
+.assv-journal .assv-detail{white-space:normal;min-width:240px;font-size:12.5px}
+@media(max-width:600px){
+  .assv-repart{grid-template-columns:1fr}
+  .assv-fisc{max-width:none}
+  .inv-mode{display:flex;width:100%}
+  .inv-mode .recap-toggle{flex:1;justify-content:center;padding:8px 6px}
+  .assv-lignes input{width:96px}
+}
+
 /* ── Opérations : tableau à hauteur limitée, en-tête fixe ── */
 .ops-scroll{max-height:min(560px,62vh);overflow:auto}
 .ops-scroll thead th{position:sticky;top:0;z-index:1;background:var(--bg2)}

@@ -24,7 +24,8 @@ function getSidebarAccountGroups() {
       items: [...actifs('liquide'), ...actifs('semiliquide')].map(a=>({kind:'actif', id:a.id, label:a.label, value:a.valeur||0}))},
     {key:'invest', label:'Investissements', icon:'trending-up', add:'pea',
       items: (state.peaComptes||[]).map(c=>({kind:'pea', id:c.id, label:c.nom, value:peaValeur(c.id), sub:c.type||''}))
-        .concat(peaSansCompte ? [{kind:'pea', id:'', label:'Positions sans compte', value:peaSansCompte}] : [])},
+        .concat(peaSansCompte ? [{kind:'pea', id:'', label:'Positions sans compte', value:peaSansCompte}] : [])
+        .concat((state.assurancesVie||[]).map(c=>({kind:'assv', id:c.id, label:c.nom, value:assvValeurContrat(c.id), sub:'AV'})))},
     {key:'immo', label:'Immobilier', icon:'home', add:'immo',
       items: actifs('immobilier').map(a=>a._immoRef
         ? {kind:'bien', id:a._immoRef, label:a.label, value:a.valeur||0}
@@ -101,12 +102,14 @@ const SIDEBAR_ACC_TARGETS = {
   actif:  {section:'actifs', tab:'patr-vue'},
   passif: {section:'actifs', tab:'patr-vue'},
   bien:   {section:'immobilier', tab:'bien-list'},
-  pea:    {section:'simu_pea', tab:'inv-comptes'},
+  pea:    {section:'simu_pea', tab:'inv-comptes', mode:'bourse'},
+  assv:   {section:'simu_pea', mode:'av'},
 };
 function goToSidebarAccount(kind, id) {
   const target = SIDEBAR_ACC_TARGETS[kind];
   if (!target) return;
   showSection(target.section, document.querySelector(`.nav-item[data-section="${target.section}"]`));
+  if (target.mode) setInvMode(target.mode); // Investissements : vue Bourse ou Assurance-vie
   if (target.tab) {
     const tab = document.querySelector(`#${target.section} .sub-tab[data-onclick*="'${target.tab}'"]`);
     if (tab && !tab.classList.contains('active')) tab.click();
