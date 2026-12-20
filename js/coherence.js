@@ -58,12 +58,12 @@ function getControlesCoherence() {
   epargneCibles().filter(a=>a.mensuel>0 && !compteExiste(a.compteSourceId)).forEach(a=>out.push({niv:'warn', titre:'Épargne sans compte source',
     txt:`« ${esc(a.label)} » reçoit ${fmt(a.mensuel,0)}/mois sans qu'aucun compte ne soit débité : le patrimoine augmente d'autant. Choisissez le compte prélevé dans la fiche de l'actif (ou ignorez si ce compte n'est pas suivi ici).`}));
   const recDep = getRecurrents().filter(r=>r.type==='depense' && r.montant>0);
-  state.passifs.filter(p=>p.mensualite>0 && p.crd>0).forEach(p=>{
+  state.passifs.filter(p=>p.mensualite>0 && p.crd>0 && !p.compteId).forEach(p=>{
     const paye = recDep.some(r=>Math.abs(r.montant-p.mensualite) <= Math.max(1, p.mensualite*0.05) || normLib(r.label).includes(normLib(p.label)));
     if (!paye) {
       const capital = Math.max(0, p.mensualite - p.crd*(p.taux||0)/100/12);
       out.push({niv:'warn', titre:'Mensualité non débitée',
-        txt:`Le capital restant dû de « ${esc(p.label)} » baisse chaque mois, mais aucune dépense récurrente de ${fmt(p.mensualite,0)} ne la paie : le patrimoine net monte d'environ ${fmt(capital,0)}/mois sans contrepartie. Ajoutez la mensualité en dépense récurrente.`});
+        txt:`Le capital restant dû de « ${esc(p.label)} » baisse chaque mois, mais aucune dépense récurrente de ${fmt(p.mensualite,0)} ne la paie : le patrimoine net monte d'environ ${fmt(capital,0)}/mois sans contrepartie. Activez le prélèvement automatique dans la fiche du crédit (ou ajoutez la mensualité en dépense récurrente).`});
     }
   });
   // Achats de titres des 12 derniers mois vs argent sorti des comptes vers l'épargne (virements sans destination).

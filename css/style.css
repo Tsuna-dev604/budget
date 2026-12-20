@@ -724,6 +724,14 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .nav-admin-icon{display:inline-flex;color:var(--text3)}
 .nav-admin-row .icon-btn:disabled{opacity:.3;cursor:default}
 
+/* ── Crédits : avancement du remboursement (js/passifs.js) ── */
+.credit-cell{min-width:150px}
+.credit-barre{height:6px;border-radius:99px;background:var(--bg4);overflow:hidden}
+.credit-barre>span{display:block;height:100%;background:var(--green);border-radius:99px}
+.credit-barre.grande{height:12px}
+.credit-cell-txt{font-size:11.5px;color:var(--text3);margin-top:4px;white-space:nowrap}
+.credit-avancement-head{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:8px;color:var(--text2)}
+
 /* ── Opérations : tableau à hauteur limitée, en-tête fixe ── */
 .ops-scroll{max-height:min(560px,62vh);overflow:auto}
 .ops-scroll thead th{position:sticky;top:0;z-index:1;background:var(--bg2)}

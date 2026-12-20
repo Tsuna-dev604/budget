@@ -341,7 +341,7 @@ function renderBudgetTable() {
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
       <td class="op-check"><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
       <td class="highlight op-date" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
-      <td class="highlight op-label">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}${b.detail?`<div class="op-detail" title="${esc(b.detail)}">${esc(b.detail)}</div>`:''}</td>
+      <td class="highlight op-label">${(b._recId||b._versementActif||b._creditId)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}${b.detail?`<div class="op-detail" title="${esc(b.detail)}">${esc(b.detail)}</div>`:''}</td>
       <td class="op-categ"><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td class="op-compte">${compteCell}</td>
       <td class="op-type">${typeBadge}</td>
@@ -374,7 +374,7 @@ function renderBudgetTable() {
 //  titres, virements d'épargne programmés) gardent leur compte et ne se suppriment que depuis cet écran.
 // ═══════════════════════════════════════
 let checkedOpIds = new Set();
-const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._avMvtId || b._versementActif || touchePoche(b));
+const opLiee = b => !!(b._peaVenteId || b._peaDivId || b._peaAchatId || b._avMvtId || b._versementActif || b._creditId || touchePoche(b));
 
 function toggleDepenseCheck(id, checked) {
   if (checked) checkedOpIds.add(id); else checkedOpIds.delete(id);

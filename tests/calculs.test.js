@@ -281,3 +281,28 @@ test('livret exclu de l\'argent disponible : hors liquidités et mois couverts, 
   run('setLivretDispo("a2", true)');
   assert.equal(run('getLiquidity().liquid'), 18000);
 });
+
+test('crédit : prélèvement automatique de la mensualité et échéancier', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 5000 }],
+    passifs: [{ id: 'p1', label: 'Prêt auto', crd: 10000, mensualite: 500, taux: 6, jour: 5,
+      lastAmortYm: '2026-09', compteId: 'c1', categPrelev: 'Transport', prelevYm: '2026-09', capitalInitial: 15000 }],
+  });
+  run('syncAmortissementCredits()');
+  // « Aujourd'hui » = 3 décembre : octobre et novembre sont dus (le 5 décembre pas encore).
+  const ops = JSON.parse(run('JSON.stringify(state.budget.filter(b=>b._creditId==="p1").map(b=>[b.date,b.montant,b.categ,b.type]))'));
+  assert.deepEqual(ops, [['2026-10-05', 500, 'Transport', 'depense'], ['2026-11-05', 500, 'Transport', 'depense']]);
+  let crd = 10000; for (let i = 0; i < 2; i++) crd -= 500 - crd * 0.005;
+  assert.ok(Math.abs(run('state.passifs[0].crd') - crd) < 0.02);
+  // Relancer ne recrée rien ; supprimer une opération ne la fait pas revenir.
+  run('syncAmortissementCredits(); state.budget = state.budget.slice(1); syncAmortissementCredits()');
+  assert.equal(run('state.budget.length'), 1);
+  assert.equal(run('getSoldeCompte("c1")'), 4500);
+  // Échéancier : commence à décembre, se termine, intérêts positifs ; avancement cohérent.
+  const ech = run('creditEcheancier(state.passifs[0])');
+  assert.equal(ech.mois[0].ym, '2026-12');
+  assert.ok(ech.mois[ech.mois.length - 1].crd < 0.01 && ech.interets > 0);
+  assert.ok(Math.abs(run('creditAvancement(state.passifs[0]).pct') - (15000 - crd) / 15000 * 100) < 0.01);
+  // Mensualité trop faible : pas d'échéancier.
+  assert.equal(run('creditEcheancier({crd:10000, mensualite:40, taux:6})'), null);
+});
