@@ -726,6 +726,9 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 
 /* ── Crédits : avancement du remboursement (js/passifs.js) ── */
 .credit-cell{min-width:150px}
+.immo-metric-lien{font:inherit;color:inherit;text-align:inherit;border:0;cursor:pointer;width:100%}
+.immo-metric-lien:hover{outline:1px solid var(--gold)}
+.immo-metric-lien .ic{width:12px;height:12px;vertical-align:-1px}
 .credit-barre{height:6px;border-radius:99px;background:var(--bg4);overflow:hidden}
 .credit-barre>span{display:block;height:100%;background:var(--green);border-radius:99px}
 .credit-barre.grande{height:12px}

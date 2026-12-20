@@ -93,6 +93,9 @@ function deletePassif(id) {
   const lie = p && p._immoRef && state.immoBiens.find(b=>b.id===p._immoRef);
   if (!confirm(lie ? `Ce crédit est lié au bien « ${lie.label} ». Le supprimer ramène son capital restant dû à 0. Continuer ?` : 'Supprimer ce passif ?')) return;
   state.passifs = state.passifs.filter(x=>x.id!==id);
+  // Les échéances déjà prélevées restent (l'argent est bien sorti), mais ne sont plus pilotées par le crédit :
+  // sans cela, elles resteraient « à modifier depuis Patrimoine › Dettes », où elles n'existent plus.
+  state.budget.forEach(b=>{ if (b._creditId===id) { delete b._creditId; delete b._ym; } });
   // Sans cette remise à zéro, syncBiensFromPassifs() voit encore un crédit sur le bien
   // et recrée (ou réadopte) aussitôt un passif : la suppression n'avait aucun effet.
   if (lie) { lie.creditCRD = 0; lie.creditMens = 0; }
@@ -113,7 +116,7 @@ function creditAvancementCellule(p) {
 function renderPassifs() {
   document.getElementById('passifTbody').innerHTML = state.passifs.length
     ? state.passifs.map(p=>`<tr data-acc="passif:${p.id}">
-        <td class="highlight">${p._immoRef?ic('home','ic-muted')+' ':''}${esc(p.label)}</td>
+        <td class="highlight">${p._immoRef?ic('home','ic-muted')+' ':''}<button type="button" class="link-btn" data-action="creditVoir" data-id="${esc(p.id)}" title="Voir l'avancement du remboursement">${esc(p.label)}</button></td>
         <td class="red">${fmt(p.crd)}</td>
         <td>${fmt(p.mensualite)}/mois${creditCapitalLabel(p)}</td>
         <td>${fmtPct(p.taux)}</td>
@@ -138,8 +141,9 @@ function renderPassifs() {
 //  Amortissement : chaque mois, au jour de prélèvement, la part d'intérêts (CRD × taux / 12) est
 //  retirée de la mensualité et le reste vient diminuer le CRD. Idempotent grâce à lastAmortYm
 //  (rattrape les mois manqués, ne double jamais). À la première prise en compte, le CRD saisi est
-//  supposé déjà à jour : aucun rattrapage rétroactif. Le paiement de la mensualité elle-même
-//  reste à saisir côté Budget (ex. via une dépense récurrente) : elle n'est pas dupliquée ici.
+//  supposé déjà à jour : aucun rattrapage rétroactif. Le paiement de la mensualité est créé ici si
+//  le crédit a un compte de prélèvement (p.compteId : une opération liée _creditId par mois) ; sinon
+//  il reste à saisir côté Budget (ex. via une dépense récurrente).
 // ═══════════════════════════════════════
 function creditCapitalLabel(p) {
   if (!(p.mensualite>0) || !(p.crd>0)) return '';

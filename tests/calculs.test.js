@@ -306,3 +306,19 @@ test('crédit : prélèvement automatique de la mensualité et échéancier', ()
   // Mensualité trop faible : pas d'échéancier.
   assert.equal(run('creditEcheancier({crd:10000, mensualite:40, taux:6})'), null);
 });
+
+test('solde prévu : les mensualités de crédit prélevées automatiquement sont anticipées, sans double compte', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 3000 }],
+    passifs: [{ id: 'p1', label: 'Prêt', crd: 5000, mensualite: 400, taux: 0, jour: 10, lastAmortYm: '2026-11', compteId: 'c1', prelevYm: '2026-11' }],
+    settings: { prevVariables: false },
+  });
+  const mv = JSON.parse(run('JSON.stringify(getMouvementsFuturs("2027-01-31").filter(m=>m.compteId==="c1").map(m=>[m.date,m.delta]))'));
+  assert.deepEqual(mv, [['2026-12-10', -400], ['2027-01-10', -400]]);
+  // Échéance de décembre déjà générée (opération datée) : comptée une seule fois, pas anticipée en plus.
+  run('state.budget.push({id:"x", type:"depense", montant:400, date:"2026-12-10", compteId:"c1", _creditId:"p1", _ym:"2026-12"})');
+  assert.equal(run('getMouvementsFuturs("2027-01-31").filter(m=>m.compteId==="c1").reduce((s,m)=>s+m.delta,0)'), -800);
+  // Et elle n'entre pas dans la moyenne des dépenses courantes.
+  run('state.budget.push({id:"y", type:"depense", montant:400, date:"2026-11-10", compteId:"c1", _creditId:"p1", _ym:"2026-11"})');
+  assert.equal(run('depensesVariablesMensuelles("c1")'), 0);
+});
