@@ -266,3 +266,18 @@ test('patrimoine brut : actifs et comptes sans retirer les dettes (= net + dette
   assert.equal(run('getPatrimoineNet()'), 5000);
   assert.equal(run('getPatrimoineBrut() - getPatrimoineNet()'), run('getTotalPassifs()'));
 });
+
+test('livret exclu de l\'argent disponible : hors liquidités et mois couverts, toujours dans le patrimoine', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 2000 }],
+    actifs: [{ id: 'a1', label: 'Livret A', category: 'liquide', valeur: 10000 },
+             { id: 'a2', label: 'LDDS précaution', category: 'liquide', valeur: 6000, horsDispo: true }],
+  });
+  const liq = run('getLiquidity()');
+  assert.equal(liq.liquid, 12000);
+  assert.equal(liq.exclu, 6000);
+  assert.equal(run('getPatrimoineNet()'), 18000);
+  assert.equal(run('getAllocationClasses().groups.liquide'), 18000);
+  run('setLivretDispo("a2", true)');
+  assert.equal(run('getLiquidity().liquid'), 18000);
+});

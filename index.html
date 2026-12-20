@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220g">
+<link rel="stylesheet" href="css/style.css?v=20261220i">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -146,7 +146,7 @@
         <div class="card card-sm" data-block="liquid">
           <div class="card-title">Liquidités disponibles</div>
           <div class="card-value blue" id="kpi-liquid2">—</div>
-          <div class="card-sub">Livrets, cash, comptes</div>
+          <div class="card-sub" id="kpi-liquid2-sub">Livrets, cash, comptes</div>
         </div>
         <div class="card card-sm" data-block="dette">
           <div class="card-title">Dettes restantes</div>
@@ -469,7 +469,8 @@
         <div class="card card-sm" data-block="liquidites">
           <div class="card-title">Liquidités totales</div>
           <div class="card-value blue" id="liq-total">—</div>
-          <div class="card-sub">Comptes + livrets (actifs liquides)</div>
+          <div class="card-sub" id="liq-total-sub">Comptes + livrets (actifs liquides)</div>
+          <details class="liq-choix" id="liqChoixLivrets"></details>
         </div>
         <div class="card card-sm" data-block="mois">
           <div class="card-title">Mois de dépenses couverts</div>
@@ -1512,6 +1513,10 @@
           <option value="aucune">Aucune (pas de plafond)</option>
         </select>
       </div>
+      <div class="form-group" id="fieldHorsDispo">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0"><input type="checkbox" id="aHorsDispo"> Ne pas compter dans l'argent disponible</label>
+        <p class="form-hint" style="margin-top:4px">Épargne de précaution à ne pas toucher, livret réservé à un projet… Exclu des liquidités disponibles et des mois de dépenses couverts ; reste compté dans le patrimoine.</p>
+      </div>
       <div id="fieldVersementOpts">
         <div class="grid-2">
           <div class="form-group"><label for="aJourVersement">Jour du versement (1-31)</label><input type="number" id="aJourVersement" min="1" max="31" value="1"></div>
@@ -2177,14 +2182,14 @@
 <script src="js/budget.js?v=20261220c"></script>
 <script src="js/comptes.js?v=20261220a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
-<script src="js/liquidites.js?v=20261207a"></script>
+<script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
-<script src="js/actifs.js?v=20261207a"></script>
+<script src="js/actifs.js?v=20261220h"></script>
 <script src="js/plafonds.js?v=20261209a"></script>
 <script src="js/coherence.js?v=20261206a"></script>
 <script src="js/passifs.js?v=20261207a"></script>
-<script src="js/patrimoine.js?v=20261220g"></script>
-<script src="js/synthese.js?v=20261220g"></script>
+<script src="js/patrimoine.js?v=20261220i"></script>
+<script src="js/synthese.js?v=20261220i"></script>
 <script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261207a"></script>

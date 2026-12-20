@@ -26,6 +26,18 @@ function getTotalPassifs() {
 function getTotalMensualitesPassifs() {
   return state.passifs.reduce((s,p)=>s+(p.mensualite||0),0);
 }
+// Bascule depuis la liste « livrets comptés » (page Comptes) ou la fiche de l'actif.
+function setLivretDispo(id, compte) {
+  const a = state.actifs.find(x=>x.id===id && x.category==='liquide');
+  if (!a) return;
+  if (compte) delete a.horsDispo; else a.horsDispo = true;
+  renderAll();
+}
+// Texte court des exclusions, repris sous les indicateurs concernés.
+function texteHorsDispo() {
+  const l = livretsHorsDispo();
+  return l.length ? `hors ${l.map(a=>a.label).join(', ')} (${fmt(l.reduce((s,a)=>s+(a.valeur||0),0),0)})` : '';
+}
 function getPatrimoineNet() {
   return getTotalActifs() + getTotalComptes() - getTotalPassifs();
 }
@@ -84,12 +96,17 @@ function getRdmtMoyen() {
   if (!totalA) return 0;
   return finActifs.reduce((s,a)=>s+(taxNet(a.taux||0,a.fiscal||'exonere')*(a.valeur||0)/totalA),0);
 }
+// Argent disponible : comptes + livrets, sauf les livrets marqués « hors argent disponible » (a.horsDispo :
+// épargne de précaution qu'on s'interdit de toucher, livret réservé à un projet…). Ils restent dans le patrimoine
+// et dans l'allocation ; seuls l'argent disponible et les mois de dépenses couverts les ignorent.
+const livretsHorsDispo = () => state.actifs.filter(a=>a.category==='liquide' && a.horsDispo);
 function getLiquidity() {
-  const liquid    = state.actifs.filter(a=>a.category==='liquide').reduce((s,a)=>s+(a.valeur||0),0) + getTotalComptes();
+  const liquid    = state.actifs.filter(a=>a.category==='liquide' && !a.horsDispo).reduce((s,a)=>s+(a.valeur||0),0) + getTotalComptes();
+  const exclu     = livretsHorsDispo().reduce((s,a)=>s+(a.valeur||0),0);
   const semi      = state.actifs.filter(a=>a.category==='semiliquide').reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille();
   const illiquid  = state.actifs.filter(a=>['immobilier','physique'].includes(a.category)).reduce((s,a)=>s+(a.valeur||0),0);
   const loyers    = state.actifs.filter(a=>a.category==='immobilier').reduce((s,a)=>s+(a.loyer||0),0);
-  return {liquid,semi,illiquid,loyers};
+  return {liquid,semi,illiquid,loyers,exclu};
 }
 
 // Répartition factuelle par classe d'actif (en %, sans score arbitraire) — §14
@@ -263,3 +280,5 @@ function getDecompositionMoisCourant() {
 
   return {debutMois, netDebut, netFin, variationTotale, epargne, performanceInvest, remboursementCredit, variationImmobiliere, autres};
 }
+
+enregistrerActions({ livretDispo: el => setLivretDispo(el.dataset.id, el.checked) });
