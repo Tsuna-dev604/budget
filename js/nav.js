@@ -68,9 +68,10 @@ function showSettingsPanel(id) {
   try { localStorage.setItem('settingsPanel', id); } catch {}
 }
 // Ouvre Paramètres directement sur une rubrique (ex. « Catégories » depuis le Budget).
+// Sans rubrique (bouton de la barre du haut sur téléphone) : la dernière rubrique consultée reste affichée.
 function openSettings(id) {
   showSection('parametres', document.querySelector('.nav-item[data-section="parametres"]'));
-  showSettingsPanel(id);
+  if (id) showSettingsPanel(id);
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-settings-panel]');
