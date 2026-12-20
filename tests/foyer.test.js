@@ -114,3 +114,38 @@ test('historique : l\'instantané du jour enregistre le patrimoine net de chaque
   assert.ok(Math.abs(somme - pt.net) < 0.05, `${somme} ≠ ${pt.net}`);
   assert.equal(pt.parTitulaire.lea, 1500);
 });
+
+test('budget par personne : une ligne personnelle suit ses comptes, la ligne du foyer le reste, sans double compte', () => {
+  const d = foyer();
+  d.budget.push(
+    { id: 'l1', date: '2026-12-08', type: 'depense', montant: 60, categ: 'Loisirs', label: 'Cinéma', compteId: 'cTho' },
+    { id: 'l2', date: '2026-12-09', type: 'depense', montant: 40, categ: 'Loisirs', label: 'Livre', compteId: 'cMoi' },
+    { id: 'l3', date: '2026-12-10', type: 'depense', montant: 25, categ: 'Shopping', label: 'Tshirt', compteId: 'cTho' });
+  d.budgetPlan = { groupes: [{ id: 'g', nom: 'Loisirs', lignes: [
+    { id: 'lt', nom: 'Loisirs Thomas', categs: ['Loisirs'], personne: 'thomas', report: 'aucun' },
+    { id: 'lf', nom: 'Loisirs foyer', categs: ['Loisirs'], report: 'aucun' },
+  ] }], alloc: { '2026-12': { lt: 100, lf: 100 } } };
+  app.setState(d);
+  const act = id => run(`planActivite("2026-12", planLignes().find(l=>l.id==="${id}"))`);
+  assert.equal(act('lt'), 60);
+  assert.equal(act('lf'), 40);
+  // Shopping (et les Courses du joint) ne sont suivis par aucune ligne : signalés hors budget ; Loisirs non.
+  const hors = JSON.parse(run('JSON.stringify(planSynthese("2026-12").nonBudgete)'));
+  assert.deepEqual(hors, [['Courses', 300], ['Shopping', 25]]);
+});
+
+test('échéancier : virement interne en une ligne, argent de poche anticipé selon sa destination', () => {
+  const d = foyer();
+  d.comptes.push({ id: 'cLea', label: 'Compte Léa', soldeInitial: 0, titulaire: 'lea' });
+  d.recurrents = [
+    { id: 'r1', label: 'Pot commun', type: 'virement', compteId: 'cMoi', compteDestId: 'cJoint', categ: 'Virement interne', montant: 800, jour: 28, fromYear: 2026, fromMonth: 12 },
+    { id: 'r2', label: 'Argent de poche Léa', type: 'virement', compteId: 'cMoi', compteDestId: 'cLea', categ: 'Virement interne', montant: 20, jour: 1, fromYear: 2027, fromMonth: 1, argentPoche: 'lea' },
+  ];
+  app.setState(d);
+  const l = JSON.parse(run('JSON.stringify(echeancierLignes(30))'));
+  assert.deepEqual(l.map(x => [x.date, x.label, x.src, x.dst, x.montant, x.interne]), [
+    ['2026-12-28', 'Pot commun', 'cMoi', 'cJoint', 800, true],
+    ['2027-01-01', 'Argent de poche Léa', 'cMoi', 'cLea', 20, true],
+  ]);
+  assert.equal(run('argentPocheDe("lea").montant'), 20);
+});

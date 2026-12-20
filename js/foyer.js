@@ -285,6 +285,9 @@ function renderFamille() {
         || `<div class="form-hint">Aucun livret au nom de ${esc(m.prenom)} : choisissez-le comme titulaire dans la fiche d'un livret.</div>`}
       ${autres.map(e=>`<div class="famille-livret-head" style="margin-top:6px"><span>${esc(e.label)} <span class="famille-vide">${esc(e.groupeLabel)}</span></span><span>${fmt(e.value,0)}</span></div>`).join('')}
       ${conseil}
+      ${(()=>{ const r = argentPocheDe(m.id);
+        return `<div class="famille-poche">${r ? `${ic('repeat')} Argent de poche : <strong>${fmt(r.montant)}</strong> le ${r.jour||1} · ${r.compteDestId ? `vers « ${esc(compteLabel(r.compteDestId))} »` : 'en espèces'}` : ''}
+          <button type="button" class="btn btn-sm" data-action="argentPoche" data-id="${esc(m.id)}">${r ? 'Modifier' : '+ Argent de poche'}</button></div>`; })()}
     </div>`; }).join('')}</div>` : '';
 
   // Argent entre les membres (mois en cours et année).
@@ -322,7 +325,9 @@ function renderFamille() {
       : `<p class="form-hint">${ic('info')} L'historique se construit à partir d'aujourd'hui : la courbe apparaîtra après quelques jours.</p>`}
   </div>`;
 
-  wrap.innerHTML = chips + tableau + evolution + enfantsHtml + transferts + attribution;
+  const echeancier = `<div class="card" style="margin-bottom:16px"><div class="card-header"><span class="card-title">Échéancier du foyer</span><span class="card-sub" style="margin:0">prélèvements, versements et revenus prévus sur tous les comptes</span></div><div id="familleEcheancier"></div></div>`;
+  wrap.innerHTML = chips + tableau + echeancier + evolution + enfantsHtml + transferts + attribution;
+  renderEcheancier('familleEcheancier');
 
   if (familleChart) { familleChart.destroy(); familleChart = null; }
   const cv = document.getElementById('chartFamille');
@@ -339,6 +344,131 @@ function renderFamille() {
   }
 }
 
+// ═══════════════════════════════════════
+//  ÉCHÉANCIER DU FOYER — prochains mouvements de tous les comptes (js/prevision.js getMouvementsFuturs) :
+//  opérations datées, récurrents (dont argent de poche), épargne programmée, versements d'assurance-vie,
+//  mensualités de crédit. Un virement entre deux comptes suivis n'apparaît qu'une fois (« A → B »).
+// ═══════════════════════════════════════
+let echeancierHorizon = 30;
+function echeancierLignes(n) {
+  const fin = addDaysIso(today(), n);
+  const mvts = getMouvementsFuturs(fin), lignes = [], pris = new Set();
+  mvts.forEach((m, i)=>{
+    if (pris.has(i)) return;
+    // Virement interne : la sortie et l'entrée de même libellé, même date et même montant forment une ligne.
+    const j = mvts.findIndex((x, k)=>k!==i && !pris.has(k) && x.date===m.date && x.label===m.label && Math.abs(x.delta+m.delta)<0.005 && x.compteId!==m.compteId);
+    if (j>=0) {
+      pris.add(i); pris.add(j);
+      const src = m.delta<0 ? m : mvts[j], dst = m.delta<0 ? mvts[j] : m;
+      lignes.push({date:m.date, label:m.label, src:src.compteId, dst:dst.compteId, montant:Math.abs(m.delta), interne:true});
+    } else {
+      pris.add(i);
+      lignes.push({date:m.date, label:m.label, src:m.delta<0 ? m.compteId : null, dst:m.delta>0 ? m.compteId : null, montant:Math.abs(m.delta), interne:false});
+    }
+  });
+  return lignes.sort((a,b)=>a.date.localeCompare(b.date) || b.montant-a.montant);
+}
+function renderEcheancierComptes() { renderEcheancier('comptesEcheancier'); }
+function renderEcheancier(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const lignes = echeancierLignes(echeancierHorizon), foyer = foyerActif();
+  const sorties = lignes.filter(l=>!l.interne && l.src).reduce((s,l)=>s+l.montant, 0);
+  const entrees = lignes.filter(l=>!l.interne && l.dst).reduce((s,l)=>s+l.montant, 0);
+  const qui = id => { if (!foyer || !id) return ''; const t = titulaireDe(state.comptes.find(c=>c.id===id));
+    return `<span class="famille-pastille sm" style="background:${couleurTitulaire(t)}" title="${esc(nomTitulaire(t))}"></span> `; };
+  const cpt = id => id ? `${qui(id)}${esc(compteLabel(id))}` : '';
+  const tabs = [30,60].map(h=>`<div class="month-tab${echeancierHorizon===h?' active':''}" data-action="echeancierHorizon" data-h="${h}">${h} j</div>`).join('');
+  el.innerHTML = `<div class="echeancier-head"><span class="card-sub" style="margin:0">${lignes.length} échéance${lignes.length>1?'s':''} · sorties <strong class="red">${fmt(sorties,0)}</strong> · entrées <strong class="green">${fmt(entrees,0)}</strong></span>
+      <div class="month-tabs" style="margin:0">${tabs}</div></div>
+    ${lignes.length ? `<div class="table-wrap"><table class="echeancier-table"><thead><tr><th>Date</th><th>Échéance</th><th>Compte</th><th class="num">Montant</th></tr></thead><tbody>
+      ${lignes.map(l=>`<tr><td style="white-space:nowrap">${esc(fmtDateFr(l.date))}</td><td>${esc(l.label||'—')}</td>
+        <td>${l.interne ? `${cpt(l.src)} ${ic('chevron-right')} ${cpt(l.dst)}` : cpt(l.src || l.dst)}</td>
+        <td class="num ${l.interne?'':l.src?'red':'green'}">${l.interne?'':l.src?'−':'+'}${fmt(l.montant)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="form-hint">Rien de prévu sur cette période : ajoutez vos dépenses et revenus fixes en opérations récurrentes.</p>'}`;
+}
+
+// ═══════════════════════════════════════
+//  ARGENT DE POCHE — versement mensuel à un enfant, enregistré comme une opération récurrente (r.argentPoche =
+//  id de l'enfant), donc généré, anticipé dans le solde prévu et l'échéancier comme les autres récurrents.
+//  Différence avec un virement classique : la destination décide de ce que compte le budget.
+//    · vers un compte de l'enfant suivi ici : virement (ni dépense ni revenu) ; ce que l'enfant dépense ensuite
+//      sur son compte est compté au moment où il le dépense (budgétable avec une ligne à son nom) ;
+//    · en espèces ou vers un compte non suivi : dépense « Argent de poche », car l'argent sort du foyer suivi.
+// ═══════════════════════════════════════
+const CATEG_ARGENT_POCHE = 'Argent de poche';
+const argentPocheDe = id => getRecurrents().find(r=>r.argentPoche===id) || null;
+function assurerCategorieDepense(nom, couleur) {
+  if (CATEG_DEPENSE.includes(nom)) return;
+  const cats = ensureCategState();
+  const i = cats.depense.findIndex(c=>c.nom===CATEG_REPLI);
+  cats.depense.splice(i<0 ? cats.depense.length : i, 0, {nom, couleur, desc:'Versé aux enfants (js/foyer.js)'});
+  applyCategories();
+}
+function openArgentPoche(enfantId) {
+  const m = foyerMembre(enfantId); if (!m) return;
+  const r = argentPocheDe(enfantId);
+  document.getElementById('apocheEnfant').value = enfantId;
+  document.getElementById('apocheTitle').textContent = `Argent de poche — ${m.prenom}`;
+  document.getElementById('apocheMontant').value = r?.montant || '';
+  document.getElementById('apocheJour').value = r?.jour || 1;
+  const comptes = state.comptes.filter(c=>titulaireDe(c)!==enfantId);
+  document.getElementById('apocheSource').innerHTML = comptes.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}${foyerActif()?` (${esc(nomTitulaire(titulaireDe(c)))})`:''}</option>`).join('');
+  if (r?.compteId) document.getElementById('apocheSource').value = r.compteId;
+  const siens = state.comptes.filter(c=>titulaireDe(c)===enfantId);
+  document.getElementById('apocheDest').innerHTML = siens.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')
+    + '<option value="">Espèces / compte non suivi ici</option>';
+  document.getElementById('apocheDest').value = r ? (r.compteDestId || '') : (siens[0]?.id || '');
+  document.getElementById('apocheStop').style.display = r ? 'inline-block' : 'none';
+  argentPocheAide();
+  openModal('modalArgentPoche');
+}
+function argentPocheAide() {
+  const dest = document.getElementById('apocheDest').value;
+  const c = dest && state.comptes.find(x=>x.id===dest);
+  document.getElementById('apocheAide').textContent = !c
+    ? `Compté comme une dépense « ${CATEG_ARGENT_POCHE} » du foyer : l'argent sort des comptes suivis.`
+    : compteHorsBudget(c)
+      ? `Virement vers « ${c.label} ». Ce compte est hors budget : ce que l'enfant en dépensera ne sera pas compté (incluez-le dans le budget pour le suivre).`
+      : `Virement vers « ${c.label} » : ni dépense ni revenu. Ce que l'enfant dépense ensuite est compté sur son compte (une ligne de budget à son nom permet de le suivre).`;
+}
+function saveArgentPoche() {
+  const enfantId = document.getElementById('apocheEnfant').value, m = foyerMembre(enfantId);
+  if (!m) return;
+  const montant = centimes(parseFloat(document.getElementById('apocheMontant').value)||0);
+  const jour = clampJourMois(document.getElementById('apocheJour').value);
+  const src = document.getElementById('apocheSource').value;
+  const dest = document.getElementById('apocheDest').value || null;
+  if (!(montant>0)) { notify('Montant requis', true); return; }
+  if (!src) { notify('Choisissez le compte qui verse', true); return; }
+  if (!dest) assurerCategorieDepense(CATEG_ARGENT_POCHE, '#f59e0b');
+  const prev = argentPocheDe(enfantId);
+  // Premier mois : celui-ci si le jour n'est pas passé, sinon le suivant (rien n'est créé rétroactivement).
+  const nowYm = today().slice(0,7), depart = prev ? `${prev.fromYear}-${pad2(prev.fromMonth)}` : (dateEcheance(nowYm, jour) >= today() ? nowYm : nextYm(nowYm));
+  const rec = {id: prev?.id || ('rec_'+uid()), label:`Argent de poche ${m.prenom}`, type: dest ? 'virement' : 'depense',
+    compteId:src, compteDestId:dest, categ: dest ? CATEG_TRANSFERT : CATEG_ARGENT_POCHE, montant, jour,
+    fromYear:+depart.slice(0,4), fromMonth:+depart.slice(5,7), toYear:null, toMonth:null,
+    lastSyncYm: prev?.lastSyncYm || null, argentPoche: enfantId};
+  // Modification : les mois déjà versés restent tels quels, le nouveau montant vaut pour la suite.
+  if (prev) state.recurrents = getRecurrents().map(r=>r.id===prev.id ? rec : r); else getRecurrents().push(rec);
+  runAutoSync();
+  closeModal('modalArgentPoche');
+  notify(`Argent de poche de ${m.prenom} : ${fmt(montant)} le ${jour} de chaque mois`);
+  renderAll();
+}
+function stopArgentPoche() {
+  const r = argentPocheDe(document.getElementById('apocheEnfant').value);
+  if (!r || !confirm('Arrêter l\'argent de poche ? Les versements déjà faits sont conservés.')) return;
+  state.recurrents = getRecurrents().filter(x=>x.id!==r.id);
+  state.budget.forEach(b=>{ if (b._recId===r.id) { delete b._recId; delete b._ym; } });
+  closeModal('modalArgentPoche');
+  renderAll();
+}
+
+enregistrerActions({
+  echeancierHorizon: el => { echeancierHorizon = +el.dataset.h===60 ? 60 : 30; renderEcheancier('familleEcheancier'); renderEcheancier('comptesEcheancier'); },
+  argentPoche:       el => openArgentPoche(el.dataset.id),
+});
 enregistrerActions({
   foyerMembre:    el => openFoyerMembre(el.dataset.id),
   foyerTitulaire: el => setTitulaireElement(el.dataset.kind, el.dataset.id, el.value),
