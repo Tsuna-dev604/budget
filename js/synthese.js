@@ -53,6 +53,8 @@ function renderSyntheseKpis() {
   epEl.className = 'card-value '+(epMois.solde>=0?'green':'red');
 
   document.getElementById('kpi-liquid2').textContent = fmt(liq.liquid);
+  const liqSub = document.getElementById('kpi-liquid2-sub');
+  if (liqSub) liqSub.textContent = liq.exclu>0 ? `Comptes et livrets, ${texteHorsDispo()}` : 'Livrets, cash, comptes';
   document.getElementById('kpi-dette').textContent = fmt(dette);
 }
 

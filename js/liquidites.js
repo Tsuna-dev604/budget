@@ -51,6 +51,7 @@ function renderTresorerieKpis() {
 
   const totalEl = document.getElementById('liq-total');
   if (totalEl) totalEl.textContent = fmt(liq.liquid);
+  renderChoixLivretsDispo();
 
   const moisEl = document.getElementById('liq-mois-couverts');
   if (moisEl) {
@@ -58,13 +59,32 @@ function renderTresorerieKpis() {
     moisEl.className = 'card-value ' + (moisCouverts===null ? '' : moisCouverts<3 ? 'red' : moisCouverts<6 ? 'gold' : 'green');
   }
   const subEl = document.getElementById('liq-mois-couverts-sub');
-  if (subEl) subEl.textContent = depMoy>0 ? `Basé sur ${fmt(depMoy)}/mois de dépenses (moy. 3 derniers mois)` : 'Pas assez de dépenses enregistrées';
+  if (subEl) subEl.textContent = depMoy>0 ? `Basé sur ${fmt(depMoy)}/mois de dépenses (moy. 3 derniers mois)${liq.exclu>0?' · '+texteHorsDispo():''}` : 'Pas assez de dépenses enregistrées';
 
   const minEl = document.getElementById('liq-min-histo');
   const minInfo = getComptesTotalMin();
   if (minEl) minEl.textContent = minInfo ? fmt(minInfo.value) : '—';
   const minSubEl = document.getElementById('liq-min-histo-sub');
   if (minSubEl) minSubEl.textContent = minInfo ? `Atteint en ${minInfo.dateLabel}` : 'Historique insuffisant';
+}
+
+// Liste des livrets avec une case « compté dans l'argent disponible » (carte Liquidités totales, page Comptes).
+function renderChoixLivretsDispo() {
+  const el = document.getElementById('liqChoixLivrets');
+  if (!el) return;
+  const livrets = state.actifs.filter(a=>a.category==='liquide');
+  const exclus = livrets.filter(a=>a.horsDispo).length;
+  const sub = document.getElementById('liq-total-sub');
+  if (sub) sub.textContent = exclus ? `Comptes + livrets · ${exclus} exclu${exclus>1?'s':''}` : 'Comptes + livrets (actifs liquides)';
+  if (!livrets.length) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const ouvert = el.open;
+  el.innerHTML = `<summary>Livrets comptés : ${livrets.length-exclus}/${livrets.length}</summary>
+    <div class="liq-choix-liste">${livrets.map(a=>`<label class="liq-choix-item">
+      <input type="checkbox" data-action="livretDispo" data-id="${esc(a.id)}" ${a.horsDispo?'':'checked'}>
+      <span>${esc(a.label)}</span><span class="liq-choix-val">${fmt(a.valeur||0,0)}</span></label>`).join('')}</div>
+    <div class="liq-choix-aide">Décochez un livret à ne pas compter comme argent disponible (épargne de précaution, livret réservé…). Il reste dans le patrimoine.</div>`;
+  el.open = ouvert;
 }
 
 // Minimum historique du total des comptes courants (reconstruction exacte, pas une estimation).

@@ -12,6 +12,8 @@ function toggleActifFields() {
   if (vo) vo.style.display = (cat==='liquide'||cat==='semiliquide')?'block':'none';
   const fe = document.getElementById('fieldEnveloppe');
   if (fe) fe.style.display = (cat==='liquide'||cat==='semiliquide')?'block':'none';
+  const fd = document.getElementById('fieldHorsDispo');
+  if (fd) fd.style.display = cat==='liquide'?'block':'none';
 }
 function openAddActif() {
   document.getElementById('actifModalTitle').textContent = 'Nouvel Actif';
@@ -26,6 +28,7 @@ function openAddActif() {
   document.getElementById('aCategory').value = 'liquide';
   document.getElementById('aFiscal').value = 'exonere';
   document.getElementById('aEnveloppe').value = '';
+  document.getElementById('aHorsDispo').checked = false;
   toggleActifFields();
   openModal('modalActif');
 }
@@ -51,6 +54,7 @@ function openEditActif(id) {
     document.getElementById('aJourVersement').value = a.jourVersement||1;
     document.getElementById('aCompteSource').value = a.compteSourceId||'';
     document.getElementById('aEnveloppe').value = ENVELOPPES[a.enveloppe] || a.enveloppe==='aucune' ? a.enveloppe : '';
+    document.getElementById('aHorsDispo').checked = !!a.horsDispo;
   }
   toggleActifFields();
   openModal('modalActif');
@@ -79,6 +83,7 @@ function saveActif() {
       jourVersement: clampJourMois(document.getElementById('aJourVersement').value),
       compteSourceId: isEpargne ? (document.getElementById('aCompteSource').value||null) : null,
       enveloppe: isEpargne ? document.getElementById('aEnveloppe').value : '', // '' = détection d'après le libellé (js/plafonds.js)
+      horsDispo: cat==='liquide' && document.getElementById('aHorsDispo').checked ? true : undefined, // exclu de l'argent disponible
       // suivi des versements automatiques : conservé si un versement était déjà en place
       lastVersementYm: (prevA && prevA.mensuel>0) ? prevA.lastVersementYm : undefined,
       dernierVersementDate: prevA ? prevA.dernierVersementDate : undefined};
