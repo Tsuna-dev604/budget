@@ -154,12 +154,8 @@ function csvCategOptions(type, selected) {
   const list = type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
   return list.map(c=>`<option value="${esc(c)}"${c===selected?' selected':''}>${esc(c)}</option>`).join('');
 }
-function csvAutoCateg(label, type) {
-  const n = normTxt(label);
-  const r = (state.reglesCateg||[]).find(x=>x.type===type && normTxt(x.motif) && n.includes(normTxt(x.motif)));
-  const list = type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
-  return r && list.includes(r.categ) ? r.categ : 'Autre';
-}
+// Catégorie proposée (règles, habitudes, dictionnaire d'enseignes : js/categ-auto.js).
+const csvAutoCateg = (label, type, detail='', idx=null) => categSuggeree(label, detail, type, idx).categ;
 
 // Motif proposé pour une règle créée depuis une ligne : le créancier d'un prélèvement SEPA (« DE: SFR »),
 // sinon les premiers mots distinctifs du libellé, sans les mots génériques des banques (CARTE, PRLV, VIR…),
@@ -256,6 +252,7 @@ function csvRebuild() {
   });
 
   const rows = []; let invalid = 0; const seen = {};
+  const habitudes = categIndexHistorique();
   c.table.slice(start).forEach((r, k)=>{
     const i = start + k;
     const date = iDate>=0 ? csvParseDate(r[iDate], fmtDate) : null;
@@ -276,12 +273,18 @@ function csvRebuild() {
     seen[key] = (seen[key]||0) + 1;
     const dup = seen[key] <= (existing[key]||0);
     const dupRec = !dup && recKeys.has([type, montant.toFixed(2), date.slice(0,7)].join('|'));
-    rows.push({i, date, label, detail, type, montant, dup, dupRec, auto:csvAutoCateg(`${label} ${detail}`,type)});
+    const sug = categSuggeree(label, detail, type, habitudes);
+    rows.push({i, date, label, detail, type, montant, dup, dupRec, auto:sug.categ, source:sug.source});
   });
   c.rows = rows; c.invalid = invalid;
   csvRenderPreview();
 }
 
+// Origine de la catégorie proposée, tant qu'elle n'a pas été changée à la main.
+function csvSourceBadge(r) {
+  const s = csvImport.manual[r.i]===undefined && CATEG_SOURCE_LIBELLE[r.source];
+  return s ? `<div class="csv-source csv-source-${r.source}" title="${esc(s[1])}">${esc(s[0])}</div>` : '';
+}
 const csvCategOf = r => (csvImport.manual[r.i] !== undefined ? csvImport.manual[r.i] : r.auto);
 const csvIncluded = r => csvImport.toggle[r.i] !== undefined ? csvImport.toggle[r.i] : (!r.dup && !r.dupRec);
 
@@ -301,7 +304,7 @@ function csvRenderPreview() {
         <td class="highlight" style="white-space:nowrap">${r.date}</td>
         <td>${esc(r.label)}${r.detail?`<div class="op-detail" title="${esc(r.detail)}">${esc(r.detail)}</div>`:''}</td>
         <td style="white-space:nowrap"><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select>
-          <button type="button" class="icon-btn csv-regle-btn" data-action="csvRegleRapide" data-i="${r.i}" title="Toujours classer ce type d'opération dans une catégorie (règle automatique)">${ic('tag')}</button></td>
+          <button type="button" class="icon-btn csv-regle-btn" data-action="csvRegleRapide" data-i="${r.i}" title="Toujours classer ce type d'opération dans une catégorie (règle automatique)">${ic('tag')}</button>${csvSourceBadge(r)}</td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
         <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold" title="Une opération récurrente ou le prélèvement automatique d\'un crédit a déjà créé ce montant ce mois-ci">Déjà générée (automatique)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
@@ -312,6 +315,8 @@ function csvUpdateSummary() {
   const n = c.rows.filter(csvIncluded).length;
   const dup = c.rows.filter(r=>r.dup).length, dupRec = c.rows.filter(r=>r.dupRec).length;
   const parts = [`${c.rows.length} opération(s) lue(s)`, `${n} sélectionnée(s)`];
+  const classees = c.rows.filter(r=>csvCategOf(r)!==CATEG_REPLI).length;
+  parts.push(`${classees} catégorisée(s) automatiquement ou à la main`);
   if (dup) parts.push(`${dup} déjà importée(s)`);
   if (dupRec) parts.push(`${dupRec} déjà générée(s) par un récurrent`);
   if (c.invalid) parts.push(`${c.invalid} ligne(s) ignorée(s) (date ou montant illisible)`);
@@ -323,6 +328,7 @@ function csvUpdateSummary() {
 function csvToggleRow(i, checked) { csvImport.toggle[i] = checked; csvUpdateSummary(); }
 function csvSetCateg(i, v) {
   csvImport.manual[i] = v;
+  document.querySelector(`#csvPreview tr[data-csv-row="${i}"] .csv-source`)?.remove();
   // Catégorie changée à la main : le raccourci « règle » de la ligne est mis en évidence.
   document.querySelector(`#csvPreview tr[data-csv-row="${i}"] .csv-regle-btn`)?.classList.add('suggere');
 }

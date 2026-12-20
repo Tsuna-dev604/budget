@@ -744,6 +744,11 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .secours-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}
 .secours-actions{display:flex;gap:6px}
 
+/* ── Import CSV : origine de la catégorie proposée (js/categ-auto.js) ── */
+.csv-source{font-size:10.5px;line-height:1;margin-top:3px;color:var(--text3)}
+.csv-source-dico{color:var(--gold)}
+.csv-source-habitude{color:var(--green)}
+
 /* ── Échéancier, argent de poche (js/foyer.js) ── */
 .echeancier-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .echeancier-table td .ic{width:12px;height:12px;vertical-align:middle;color:var(--text3)}
