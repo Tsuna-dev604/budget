@@ -575,19 +575,21 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .mobile-menu-btn{background:transparent;border:1px solid var(--border2);color:var(--text);width:36px;height:36px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0}
   .mobile-title{font-family:var(--font-display);font-size:16px;color:var(--text);flex:1}
 
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:minmax(0,1fr)}
   /* Synthèse sur mobile : une colonne, hauteur naturelle (largeur/hauteur choisies ignorées) */
-  .page-blocks{grid-template-columns:1fr}
+  .page-blocks{grid-template-columns:minmax(0,1fr)}
   .page-blocks>.page-block{grid-column:1/-1!important}
   .page-block.has-h{height:auto;display:block}
   .page-block.has-h>.chart-wrap{height:220px!important}
   .page-head{flex-direction:column}
   .budget-filters{position:static}
-  .settings-layout{grid-template-columns:1fr}
-  .settings-nav{position:static;flex-direction:row;overflow-x:auto;padding:6px}
+  /* minmax(0,1fr) : une colonne « 1fr » s'élargit jusqu'à la largeur minimale de son contenu (débordement latéral) */
+  .settings-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  /* Rubriques des paramètres : toutes visibles en pastilles sur plusieurs lignes (un défilement horizontal les cachait) */
+  .settings-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;padding:8px}
   .settings-nav-group{display:none}
-  .settings-nav-item{width:auto;flex-shrink:0}
+  .settings-nav-item{width:auto;flex:0 0 auto;padding:7px 11px;border:1px solid var(--border2);border-radius:99px;font-size:13px}
   .set-row-move{opacity:1}
   .page-actions{width:100%}
   .layout-editing .layout-resize{display:none}
@@ -787,8 +789,22 @@ input[type=checkbox],input[type=radio]{width:auto;padding:0;flex-shrink:0}
   /* 16 px minimum : en dessous, Safari iOS zoome la page à chaque saisie */
   input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea,
   .search-wrap input,.select-sm{font-size:16px}
-  .sidebar{width:min(300px,84vw)}
+  /* 100vh vaut la hauteur SANS les barres du navigateur mobile : le bas du menu (Paramètres, compte)
+     passait sous la barre d'adresse. dvh = hauteur réellement visible ; 100vh reste en repli. */
+  .sidebar{width:min(300px,84vw);height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+  .sidebar-nav{overscroll-behavior:contain}
   .sidebar-collapse-btn{display:none}
+  /* Barre du haut : l'e-mail est déjà dans le menu ; à sa place, un accès direct aux Paramètres */
+  .mobile-topbar .user-badge{display:none}
+  .mobile-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Filet de sécurité : aucun contenu trop large ne doit faire défiler toute la page latéralement
+     (les tableaux et graphiques larges gardent leur propre défilement, dans leur cadre). */
+  html,body{overflow-x:hidden}
+  @supports (overflow:clip){html,body{overflow-x:clip}}
+  .main-area{overflow-x:clip}
+  img,video{max-width:100%}
+  .settings-main,.set-row-main,.set-row-title{min-width:0}
+  .set-row-title{flex-wrap:wrap;overflow-wrap:anywhere}
   html.sidebar-collapsed .sidebar{width:min(300px,84vw)}
 }
 @media(max-width:600px){
