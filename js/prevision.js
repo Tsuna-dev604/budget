@@ -52,12 +52,14 @@ function getMouvementsFuturs(fin) {
       ajouter(date, a.compteSourceId, -a.mensuel, `Versement ${a.label}`);
     }
   });
-  // 4. Crédits prélevés automatiquement : prochaines échéances, tant que le capital n'est pas remboursé.
+  // 4. Versements programmés sur une assurance-vie
+  assvVersementsFuturs(fin).forEach(v=>ajouter(v.date, v.compteId, -v.montant, v.label));
+  // 5. Crédits prélevés automatiquement : prochaines échéances, tant que le capital n'est pas remboursé.
   (state.passifs||[]).filter(p=>p.compteId && p.mensualite>0 && p.crd>0 && compteExiste(p.compteId)).forEach(p=>{
     const ech = creditEcheancier(p);
     (ech ? ech.mois : []).slice(0, 6).forEach(m=>{
       if ((state.budget||[]).some(b=>b._creditId===p.id && b._ym===m.ym)) return;
-      ajouter(dateEcheance(m.ym, p.jour||1), p.compteId, -Math.min(p.mensualite, m.capital + m.interet), `Échéance ${p.label}`);
+      ajouter(dateEcheance(m.ym, p.jour||1), p.compteId, -(m.capital + m.interet + (p.assurance||0)), `Échéance ${p.label}`);
     });
   });
   return out.sort((a,b)=>a.date.localeCompare(b.date));

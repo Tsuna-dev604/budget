@@ -7,6 +7,7 @@ function openAddPassif() {
   ['pLabel','pCRD','pMensualite','pTaux','pEcheance'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('pJour').value = '1';
   document.getElementById('pCapitalInitial').value = '';
+  document.getElementById('pAssurance').value = '';
   creditChampsPrelevement(null);
   foyerChamp('pTitulaire');
   document.getElementById('pDeleteBtn').style.display = 'none';
@@ -24,6 +25,7 @@ function openEditPassif(id) {
   document.getElementById('pEcheance').value = p.echeance||'';
   document.getElementById('pJour').value = p.jour||1;
   document.getElementById('pCapitalInitial').value = p.capitalInitial || '';
+  document.getElementById('pAssurance').value = p.assurance || '';
   creditChampsPrelevement(p);
   foyerChamp('pTitulaire', p.titulaire);
   document.getElementById('pDeleteBtn').style.display = 'inline-block';
@@ -58,6 +60,8 @@ function savePassif() {
   const echeance   = document.getElementById('pEcheance').value;
   const jour       = clampJourMois(document.getElementById('pJour').value); // 29-31 : dernier jour des mois courts
   const capitalInitial = parseFloat(document.getElementById('pCapitalInitial').value)||0;
+  const assurance = Math.max(0, parseFloat(document.getElementById('pAssurance').value)||0);
+  if (assurance && assurance >= mensualite) { notify('L\'assurance doit être inférieure à la mensualité (elle y est comprise)', true); return; }
   const compteId   = document.getElementById('pCompte').value || '';
   const categPrelev = document.getElementById('pCategPrelev').value || 'Banque';
   if (!label||crd<=0){notify('Champs invalides',true);return;}
@@ -67,6 +71,7 @@ function savePassif() {
   const prev = editId ? state.passifs.find(x=>x.id===editId) : null;
   const extra = p0 => {
     if (capitalInitial>0) p0.capitalInitial = capitalInitial;
+    if (assurance>0) p0.assurance = assurance;
     if (compteId) { p0.compteId = compteId; p0.categPrelev = categPrelev;
       p0.prelevYm = prev && prev.compteId===compteId && prev.prelevYm ? prev.prelevYm : (prev?.lastAmortYm || p0.lastAmortYm || null); }
     return p0;
@@ -145,11 +150,15 @@ function renderPassifs() {
 //  le crédit a un compte de prélèvement (p.compteId : une opération liée _creditId par mois) ; sinon
 //  il reste à saisir côté Budget (ex. via une dépense récurrente).
 // ═══════════════════════════════════════
+// Assurance emprunteur (p.assurance, €/mois) : comprise dans la mensualité prélevée, elle ne rembourse rien.
+// Seule la mensualité hors assurance paie les intérêts et le capital.
+const creditMensHorsAssurance = p => Math.max(0, (p.mensualite||0) - (p.assurance||0));
 function creditCapitalLabel(p) {
   if (!(p.mensualite>0) || !(p.crd>0)) return '';
-  const info = getCreditInfo(p.crd, p.taux||0, p.mensualite);
+  const info = getCreditInfo(p.crd, p.taux||0, creditMensHorsAssurance(p));
+  const ass = p.assurance>0 ? ` · ${fmt(p.assurance)} d'assurance` : '';
   return info.capitalMensuel>0
-    ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">dont ${fmt(info.capitalMensuel)} de capital</div>`
+    ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">dont ${fmt(info.capitalMensuel)} de capital${ass}</div>`
     : `<div style="font-family:var(--font-mono);font-size:10px;color:var(--red)">ne couvre pas les intérêts</div>`;
 }
 
@@ -158,7 +167,7 @@ function syncAmortissementCredits() {
   const now = today(), nowYm = now.slice(0,7);
   let changed = false;
   state.passifs.forEach(p=>{
-    if (!(p.mensualite>0) || !(p.crd>0)) return;
+    if (!(creditMensHorsAssurance(p)>0) || !(p.crd>0)) return;
     const dateDuMois = ym => dateEcheance(ym, p.jour||1); // même règle que les récurrents (1-31)
     if (!p.lastAmortYm) {
       p.lastAmortYm = dateDuMois(nowYm) <= now ? nowYm : prevYm(nowYm);
@@ -169,9 +178,9 @@ function syncAmortissementCredits() {
       const ym = nextYm(p.lastAmortYm);
       if (ym > nowYm || dateDuMois(ym) > now) break;
       const interet = p.crd * (p.taux||0)/100/12;
-      const capital = Math.min(p.crd, p.mensualite - interet);
+      const capital = Math.min(p.crd, creditMensHorsAssurance(p) - interet);
       if (capital <= 0) break; // la mensualité ne couvre pas les intérêts : le capital ne baisse pas
-      const paye = Math.min(p.mensualite, p.crd + interet); // dernière échéance : le solde seulement
+      const paye = Math.min(creditMensHorsAssurance(p), p.crd + interet) + (p.assurance||0); // dernière échéance : le solde seulement
       p.crd = Math.round((p.crd - capital)*100)/100;
       if (p.crd < 0.005) p.crd = 0;
       p.lastAmortYm = ym;
@@ -191,20 +200,21 @@ function syncAmortissementCredits() {
 // Échéancier à venir d'un crédit, à partir de son CRD actuel (même formule que l'amortissement réel).
 // Retourne {mois:[{ym, interet, capital, crd}], interets, fin} ; null si la mensualité ne couvre pas les intérêts.
 function creditEcheancier(p) {
-  if (!(p.crd>0) || !(p.mensualite>0)) return {mois:[], interets:0, fin:null};
+  const mha = creditMensHorsAssurance(p);
+  if (!(p.crd>0) || !(mha>0)) return {mois:[], interets:0, assurance:0, fin:null};
   const r = (p.taux||0)/100/12;
-  if (p.mensualite <= p.crd*r) return null;
+  if (mha <= p.crd*r) return null;
   const nowYm = today().slice(0,7);
   // Dernière échéance déjà déduite du CRD : celle de ce mois si son jour est passé (même règle que syncAmortissementCredits).
   let crd = p.crd, ym = p.lastAmortYm || (dateEcheance(nowYm, p.jour||1) <= today() ? nowYm : prevYm(nowYm));
   const mois = [];
   while (crd > 0.005 && mois.length < 600) {
     ym = nextYm(ym);
-    const interet = crd*r, capital = Math.min(crd, p.mensualite - interet);
+    const interet = crd*r, capital = Math.min(crd, mha - interet);
     crd = Math.max(0, crd - capital);
     mois.push({ym, interet, capital, crd});
   }
-  return {mois, interets:mois.reduce((s,m)=>s+m.interet,0), fin: mois.length ? mois[mois.length-1].ym : null};
+  return {mois, interets:mois.reduce((s,m)=>s+m.interet,0), assurance:mois.length*(p.assurance||0), fin: mois.length ? mois[mois.length-1].ym : null};
 }
 // Montant emprunté : saisi, sinon le bien immobilier lié le connaît (creditInitial).
 function creditCapitalInitial(p) {
@@ -265,15 +275,15 @@ function openCreditAvancement(id) {
       <div class="credit-barre grande"><span style="width:${Math.min(100,av.pct)}%"></span></div></div>`;
   else html += `<p class="form-hint">${ic('info')} Indiquez le montant emprunté dans la fiche du crédit pour voir la part déjà remboursée.</p>`;
   if (ech===null) {
-    html += `<p class="form-hint" style="color:var(--red)">La mensualité (${fmt(p.mensualite)}) ne couvre pas les intérêts (${fmt(p.crd*(p.taux||0)/1200)}/mois) : le capital ne baisse pas.</p>`;
+    html += `<p class="form-hint" style="color:var(--red)">La mensualité hors assurance (${fmt(creditMensHorsAssurance(p))}) ne couvre pas les intérêts (${fmt(p.crd*(p.taux||0)/1200)}/mois) : le capital ne baisse pas.</p>`;
   } else {
     const n = ech.mois.length;
     const finTxt = ech.fin ? `${MOIS_LONG[+ech.fin.slice(5)]} ${ech.fin.slice(0,4)}` : '—';
     html += `<div class="kpi-grid kpi-grid-auto" style="margin:14px 0">
       ${kpi('Capital restant dû', fmt(p.crd,0), '', 'red')}
       ${kpi('Fin estimée', finTxt, n ? `${n} mensualité${n>1?'s':''} · ${dureeTexte(Math.round(n*30.44))}` : '')}
-      ${kpi('Intérêts restants', fmt(ech.interets,0), `coût restant ${fmt(p.crd+ech.interets,0)}`, 'gold')}
-      ${kpi('Ce mois-ci', fmt(p.mensualite,0), n ? `dont ${fmt(ech.mois[0].capital,0)} de capital, ${fmt(ech.mois[0].interet,0)} d'intérêts` : '')}
+      ${kpi('Intérêts restants', fmt(ech.interets,0), `${p.assurance>0 ? `+ ${fmt(ech.assurance,0)} d'assurance · ` : ''}coût restant ${fmt(p.crd+ech.interets+ech.assurance,0)}`, 'gold')}
+      ${kpi('Ce mois-ci', fmt(p.mensualite,0), n ? `dont ${fmt(ech.mois[0].capital,0)} de capital, ${fmt(ech.mois[0].interet,0)} d'intérêts${p.assurance>0?`, ${fmt(p.assurance,0)} d'assurance`:''}` : '')}
     </div>`;
     if (n) html += `<div class="chart-wrap" style="height:240px"><canvas id="chartCredit"></canvas></div>
       <p class="form-hint" style="margin-top:6px">Par année à venir : capital remboursé et intérêts payés (barres), capital restant dû en fin d'année (courbe).</p>`;

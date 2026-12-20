@@ -63,7 +63,7 @@ function projeterPatrimoine(params) {
   const dettes0 = getTotalPassifs();
   // Chaque crédit est amorti mois par mois à sa mensualité et son taux réels : seule la part
   // capital réduit la dette (la mensualité entière la faisait baisser beaucoup trop vite).
-  const credits = state.passifs.map(p=>({crd:p.crd||0, taux:p.taux||0, mens:p.mensualite||0}));
+  const credits = state.passifs.map(p=>({crd:p.crd||0, taux:p.taux||0, mens:creditMensHorsAssurance(p)})); // l'assurance ne rembourse rien
   let financierNet0 = patrimoineInitial - (immoValeur0 - dettes0);
   if (choc) financierNet0 *= 0.70; // choc de marché immédiat : -30% sur les actifs financiers
 

@@ -322,3 +322,18 @@ test('solde prévu : les mensualités de crédit prélevées automatiquement son
   run('state.budget.push({id:"y", type:"depense", montant:400, date:"2026-11-10", compteId:"c1", _creditId:"p1", _ym:"2026-11"})');
   assert.equal(run('depensesVariablesMensuelles("c1")'), 0);
 });
+
+test('crédit : l\'assurance emprunteur est prélevée mais ne rembourse pas de capital', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 5000 }],
+    passifs: [{ id: 'p1', label: 'Prêt', crd: 10000, mensualite: 530, assurance: 30, taux: 0, jour: 1,
+      lastAmortYm: '2026-10', compteId: 'c1', prelevYm: '2026-10' }],
+  });
+  run('syncAmortissementCredits()');
+  // Novembre et décembre : 2 × 500 € de capital ; 2 × 530 € prélevés.
+  assert.equal(run('state.passifs[0].crd'), 9000);
+  assert.equal(run('getSoldeCompte("c1")'), 5000 - 1060);
+  const ech = run('creditEcheancier(state.passifs[0])');
+  assert.equal(ech.mois.length, 18);
+  assert.equal(ech.assurance, 18 * 30);
+});

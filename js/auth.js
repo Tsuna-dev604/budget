@@ -160,6 +160,7 @@ function reprendreApresRejet() {
 
 function scheduleCloudSave() {
   if (!sb || !currentUser || isLoadingCloud || !cloudReady) return;
+  if (typeof planifierSecoursLocal==='function') planifierSecoursLocal(); // copie de secours sur cet appareil
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(saveCloudState, 1200);
 }

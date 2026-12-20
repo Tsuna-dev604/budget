@@ -139,7 +139,10 @@ function deleteCompte(idParam) {
   // Crédits prélevés sur ce compte : plus de prélèvement automatique. Assurance-vie : versements et rachats
   // déliés du compte (leurs opérations restent, sans compte, comme les autres).
   state.passifs.forEach(p=>{ if (p.compteId===id) { delete p.compteId; delete p.prelevYm; } });
-  (state.assurancesVie||[]).forEach(c=>(c.mouvements||[]).forEach(m=>{ if (m.compteId===id) delete m.compteId; }));
+  (state.assurancesVie||[]).forEach(c=>{
+    (c.mouvements||[]).forEach(m=>{ if (m.compteId===id) delete m.compteId; });
+    if (c.programme && c.programme.compteId===id) delete c.programme.compteId;
+  });
   closeModal('modalCompte');
   notify('Compte supprimé');
   renderAll();

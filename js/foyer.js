@@ -314,7 +314,29 @@ function renderFamille() {
             : `<select data-action="foyerTitulaire" data-action-event="change" data-kind="${esc(it.kind)}" data-id="${esc(it.id)}" aria-label="Titulaire de ${esc(it.label)}">${options(t)}</select>`}</div>`; }).join('')}
     </div>`).join('')}</div></div>`;
 
-  wrap.innerHTML = chips + tableau + enfantsHtml + transferts + attribution;
+  // Évolution du patrimoine de chacun (instantanés quotidiens, depuis l'ajout des membres du foyer).
+  const histo = (state.patrimoineHistory||[]).filter(p=>p.parTitulaire && typeof p.parTitulaire==='object');
+  const evolution = `<div class="card" style="margin-bottom:16px">
+    <div class="card-header"><span class="card-title">Évolution par personne</span><span class="card-sub" style="margin:0">patrimoine net de chacun, relevé chaque jour d'ouverture de l'application</span></div>
+    ${histo.length>=2 ? '<div class="chart-wrap" style="height:240px"><canvas id="chartFamille"></canvas></div>'
+      : `<p class="form-hint">${ic('info')} L'historique se construit à partir d'aujourd'hui : la courbe apparaîtra après quelques jours.</p>`}
+  </div>`;
+
+  wrap.innerHTML = chips + tableau + evolution + enfantsHtml + transferts + attribution;
+
+  if (familleChart) { familleChart.destroy(); familleChart = null; }
+  const cv = document.getElementById('chartFamille');
+  if (cv && typeof Chart!=='undefined') {
+    const cs = getComputedStyle(document.documentElement), coul = v => v.startsWith('var(') ? (cs.getPropertyValue(v.slice(4,-1)).trim() || '#888') : v;
+    const series = titulaires.filter(t=>histo.some(p=>p.parTitulaire[t]!==undefined));
+    familleChart = new Chart(cv.getContext('2d'), {type:'line',
+      data:{labels:histo.map(p=>fmtDateFr(p.date)), datasets:series.map(t=>({label:nomTitulaire(t), data:histo.map(p=>p.parTitulaire[t] ?? null),
+        borderColor:coul(couleurTitulaire(t)), backgroundColor:coul(couleurTitulaire(t)), pointRadius:histo.length>40?0:2, tension:.25, spanGaps:true}))},
+      options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+        plugins:{legend:{labels:{boxWidth:10, color:coul('var(--text2)')}}, tooltip:{callbacks:{label:c=>`${c.dataset.label} : ${fmt(c.parsed.y,0)}`}}},
+        scales:{x:{ticks:{color:coul('var(--text3)'), maxTicksLimit:8}, grid:{display:false}},
+          y:{ticks:{color:coul('var(--text3)'), callback:v=>Math.abs(v)>=1000 ? `${Math.round(v/1000)} k€` : `${v} €`}}}}});
+  }
 }
 
 enregistrerActions({

@@ -678,7 +678,7 @@ function assvContratHtml(sy, imp) {
     if (m.type==='arbitrage') return `${l.filter(x=>x.montant<0).map(x=>esc(nomSup(x.supportId))).join(', ')} → ${l.filter(x=>x.montant>0).map(x=>esc(nomSup(x.supportId))).join(', ')}${m.frais?` · frais ${fmt(m.frais)}`:''}`;
     const parts = l.map(x=>`${esc(nomSup(x.supportId))} ${fmt(Math.abs(x.montant))}${x.vl?` <span class="assv-sub">(${fmtQte(Math.abs(x.montant)/x.vl)} parts à ${fmt(x.vl,2)})</span>`:''}`).join(' · ');
     const op = assvOpLiee(m.id);
-    const extra = m.type==='versement' ? (m.frais?` · frais ${fmt(m.frais)}`:'') + (m.reprise?' · <span class="badge badge-gray">reprise du solde</span>':'')
+    const extra = m.type==='versement' ? (m.frais?` · frais ${fmt(m.frais)}`:'') + (m.reprise?' · <span class="badge badge-gray">reprise du solde</span>':'') + (m.programme?' · <span class="badge badge-gray">programmé</span>':'')
       : m.type==='interets' ? (m.ps?` · PS ${fmt(m.ps)}`:'')
       : m.type==='rachat' ? (sy.rj.parRachat[m.id] ? ` · dont gains ${fmt(sy.rj.parRachat[m.id].partGains)}` : '') + (m.netRecu?` · reçu ${fmt(m.netRecu)}`:'') : '';
     return parts + extra + (op ? ` · <span class="badge badge-blue">${esc(compteLabel(op.compteId || op.compteDestId))}</span>` : '');
@@ -716,6 +716,7 @@ function assvContratHtml(sy, imp) {
         <button class="btn btn-sm" type="button" data-action="assvMvt" data-c="${esc(c.id)}" data-t="arbitrage">Arbitrage</button>
         <button class="btn btn-sm" type="button" data-action="assvMvt" data-c="${esc(c.id)}" data-t="interets">Intérêts</button>
         <button class="btn btn-sm" type="button" data-action="assvMvt" data-c="${esc(c.id)}" data-t="frais">Frais</button>
+        <button class="btn btn-sm" type="button" data-action="assvProg" data-c="${esc(c.id)}" title="Versement automatique chaque mois">${ic('repeat')} Programmer</button>
         <button class="icon-btn" type="button" data-action="assvSupport" data-c="${esc(c.id)}" title="Ajouter un support">${ic('plus')}</button>
         <button class="icon-btn" type="button" data-action="assvEditer" data-id="${esc(c.id)}" title="Modifier le contrat">${ic('pencil')}</button>
       </div>
@@ -732,6 +733,9 @@ function assvContratHtml(sy, imp) {
       <div class="assv-legende">${repart.map(r=>`<span><span class="flux-dot" style="background:${r.couleur}"></span> ${esc(r.label)} ${fmtPct(r.pct,0)}</span>`).join('')}</div>` : ''}
     ${sy.sansVl.length ? `<div class="form-hint" style="color:var(--red)">${ic('alert','ic-warn')} Valeur liquidative inconnue pour ${sy.sansVl.map(x=>'« '+esc(x.s.nom)+' »').join(', ')} : ce support est compté pour 0.</div>` : ''}
     ${huit ? `<div class="form-hint" style="margin:6px 0 10px">${huit}</div>` : ''}
+    ${assvProgrammeValide(c) ? `<div class="form-hint" style="margin:0 0 10px">${ic('repeat')} Versement programmé : <strong>${fmt(c.programme.montant)}</strong>/mois le ${c.programme.jour||1}${c.programme.compteId ? ` depuis « ${esc(compteLabel(c.programme.compteId))} »` : ''}
+      · ${c.programme.repartition.map(r=>`${esc(assvSupports(c).find(x=>x.id===r.supportId)?.nom||'?')} ${fmtPct(r.pct,0)}`).join(', ')}
+      ${c.programme.erreur ? ` · <span style="color:var(--red)">en attente : ${esc(c.programme.erreur)} (saisissez-la avec le crayon du support)</span>` : ''}</div>` : ''}
     <div class="table-wrap"><table>
       <thead><tr><th>Support</th><th class="num">Parts</th><th class="num">VL</th><th class="num">Net investi</th><th class="num">Valeur</th><th class="num">+/−</th><th class="num">Part</th><th></th></tr></thead>
       <tbody>${lignes}</tbody></table></div>
@@ -739,6 +743,127 @@ function assvContratHtml(sy, imp) {
     <button type="button" class="btn btn-sm" style="margin-top:10px" data-action="assvJournal" data-id="${esc(c.id)}">${ic(ouvert?'chevron-down':'chevron-right')} Mouvements (${mvts.length})</button>
     ${journal}
   </div>`;
+}
+
+// ═══════════════════════════════════════
+//  VERSEMENTS PROGRAMMÉS — contrat.programme = {montant, jour, compteId?, repartition:[{supportId, pct}],
+//  depuis:'AAAA-MM', dernierYm?:'AAAA-MM'}. Chaque mois, au jour choisi, un versement est créé (frais du
+//  contrat, répartition en %, VL du moment pour les UC) et, si un compte est choisi, le compte est débité
+//  (opération liée _avMvtId, comme un versement saisi à la main). Rattrape au plus 24 mois.
+// ═══════════════════════════════════════
+function assvProgrammeValide(c) {
+  const p = c && c.programme;
+  return !!(p && p.montant>0 && Array.isArray(p.repartition) && p.repartition.some(r=>r.pct>0) && /^\d{4}-\d{2}$/.test(p.depuis||''));
+}
+// Lignes d'un versement programmé : net de frais réparti selon les %, VL actuelle pour les UC.
+// Retourne {lignes} ou {erreur} si une UC n'a pas de valeur liquidative connue.
+function assvLignesProgramme(c, net) {
+  const rep = c.programme.repartition.filter(r=>r.pct>0 && assvSupports(c).some(s=>s.id===r.supportId));
+  const tot = rep.reduce((s,r)=>s+r.pct, 0);
+  if (!tot) return {erreur:'aucun support'};
+  const rj = assvRejouer(c, today());
+  let reste = net;
+  const lignes = rep.map((r, i)=>{
+    const s = assvSupports(c).find(x=>x.id===r.supportId);
+    const montant = i===rep.length-1 ? r2(reste) : r2(net*r.pct/tot);
+    reste -= montant;
+    const l = {supportId:s.id, montant};
+    if (s.kind==='uc') l.vl = assvVlActuelle(s, rj.sup[s.id]).vl;
+    return l;
+  });
+  const sansVl = lignes.find(l=>'vl' in l && !(l.vl>0));
+  return sansVl ? {erreur:`VL inconnue pour « ${assvSupports(c).find(s=>s.id===sansVl.supportId)?.nom} »`} : {lignes};
+}
+function syncVersementsAssv() {
+  let changed = false;
+  const now = today(), nowYm = now.slice(0,7);
+  assvContrats().forEach(c=>{
+    if (!assvProgrammeValide(c)) return;
+    const p = c.programme;
+    let ym = p.dernierYm ? nextYm(p.dernierYm) : p.depuis, n = 0;
+    while (ym <= nowYm && n++ < 24) {
+      const date = dateEcheance(ym, p.jour||1);
+      if (date > now) break;
+      const frais = r2(p.montant*(c.fraisVersementPct||0)/100);
+      const r = assvLignesProgramme(c, r2(p.montant - frais));
+      if (r.erreur) { if (p.erreur!==r.erreur) { p.erreur = r.erreur; changed = true; } break; } // repris au prochain passage
+      const m = {id:uid(), date, type:'versement', brut:r2(p.montant), frais, lignes:r.lignes, programme:true};
+      if (p.compteId && state.comptes.some(x=>x.id===p.compteId)) m.compteId = p.compteId;
+      if (!Array.isArray(c.mouvements)) c.mouvements = [];
+      c.mouvements.push(m);
+      assvSyncBudget(c, m);
+      p.dernierYm = ym; delete p.erreur;
+      changed = true;
+      ym = nextYm(ym);
+    }
+  });
+  return changed;
+}
+// Prochains versements programmés débitant un compte (js/prevision.js) : [{date, compteId, montant, label}].
+function assvVersementsFuturs(fin) {
+  const out = [], debut = today();
+  assvContrats().forEach(c=>{
+    if (!assvProgrammeValide(c) || !c.programme.compteId) return;
+    const p = c.programme;
+    let ym = p.dernierYm ? nextYm(p.dernierYm) : p.depuis;
+    for (let i=0; i<6 && ym<=fin.slice(0,7); i++, ym=nextYm(ym)) {
+      const date = dateEcheance(ym, p.jour||1);
+      if (date>debut && date<=fin) out.push({date, compteId:p.compteId, montant:p.montant, label:`Versement ${c.nom}`});
+    }
+  });
+  return out;
+}
+
+function openAssvProgramme(contratId) {
+  const c = assvContrat(contratId);
+  if (!c) return;
+  if (!assvSupports(c).length) { notify('Ajoutez d\'abord un support à ce contrat', true); openAssvSupport(c.id); return; }
+  const p = c.programme || {};
+  document.getElementById('apContratId').value = c.id;
+  document.getElementById('assvProgTitle').textContent = `Versement programmé — ${c.nom}`;
+  document.getElementById('apMontant').value = p.montant || '';
+  document.getElementById('apJour').value = p.jour || 5;
+  document.getElementById('apDepuis').value = p.depuis || nextYm(today().slice(0,7));
+  document.getElementById('apCompte').innerHTML = '<option value="">— Aucun compte suivi ici —</option>'
+    + state.comptes.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+  document.getElementById('apCompte').value = p.compteId && state.comptes.some(x=>x.id===p.compteId) ? p.compteId : '';
+  const pct = id => (p.repartition||[]).find(r=>r.supportId===id)?.pct ?? (assvSupports(c).length===1 ? 100 : '');
+  document.getElementById('apLignes').innerHTML = assvSupports(c).map(s=>`<div class="ap-ligne" data-support="${esc(s.id)}">
+    <span>${esc(s.nom)} <span class="assv-sub">${s.kind==='uc' ? esc(ASSV_CLASSES[assvClasse(s)].label) : 'Fonds euros'}</span></span>
+    <input type="number" min="0" max="100" step="1" class="ap-pct" value="${pct(s.id)}" aria-label="Part de ${esc(s.nom)} en %"><span>%</span></div>`).join('');
+  document.getElementById('apArreterBtn').style.display = c.programme ? 'inline-block' : 'none';
+  document.getElementById('apInfo').textContent = c.programme?.dernierYm ? `Dernier versement programmé : ${MOIS_LONG[+c.programme.dernierYm.slice(5)]} ${c.programme.dernierYm.slice(0,4)}` : '';
+  openModal('modalAssvProg');
+}
+function saveAssvProgramme() {
+  const c = assvContrat(document.getElementById('apContratId').value);
+  if (!c) return;
+  const montant = r2(parseFloat(document.getElementById('apMontant').value)||0);
+  const jour = clampJourMois(document.getElementById('apJour').value);
+  const depuis = document.getElementById('apDepuis').value;
+  const compteId = document.getElementById('apCompte').value || '';
+  const repartition = [...document.querySelectorAll('#apLignes .ap-ligne')].map(el=>({supportId:el.dataset.support, pct:Math.max(0, parseFloat(el.querySelector('.ap-pct').value)||0)})).filter(r=>r.pct>0);
+  const tot = repartition.reduce((s,r)=>s+r.pct, 0);
+  if (!(montant>0)) { notify('Montant mensuel requis', true); return; }
+  if (!/^\d{4}-\d{2}$/.test(depuis)) { notify('Mois de début requis', true); return; }
+  if (Math.abs(tot-100) > 0.01) { notify(`La répartition doit faire 100 % (actuellement ${fmtPct(tot,0)})`, true); return; }
+  const prev = c.programme || {};
+  c.programme = {montant, jour, depuis, repartition};
+  if (compteId) c.programme.compteId = compteId;
+  // Même départ : on garde le dernier mois versé (pas de doublon) ; départ changé : on repart de là.
+  if (prev.dernierYm && prev.depuis===depuis) c.programme.dernierYm = prev.dernierYm;
+  else if (prev.dernierYm && depuis <= prev.dernierYm) c.programme.dernierYm = prev.dernierYm;
+  closeModal('modalAssvProg');
+  syncVersementsAssv();
+  notify('Versement programmé enregistré');
+  renderAll();
+}
+function arreterAssvProgramme() {
+  const c = assvContrat(document.getElementById('apContratId').value);
+  if (!c || !confirm('Arrêter le versement programmé ? Les versements déjà faits sont conservés.')) return;
+  delete c.programme;
+  closeModal('modalAssvProg');
+  renderAll();
 }
 
 // Bascule Bourse / Assurance-vie de la page Investissements (mémorisée sur l'appareil).
@@ -766,5 +891,6 @@ enregistrerActions({
   assvJournal:   el => { if (assvOuverts.has(el.dataset.id)) assvOuverts.delete(el.dataset.id); else assvOuverts.add(el.dataset.id); renderAssuranceVie(); },
   assvFoyer:     el => setAssvFoyer(el.dataset.v),
   assvReprendre: el => assvReprendreActif(el.dataset.id),
+  assvProg:      el => openAssvProgramme(el.dataset.c),
   invMode:       el => setInvMode(el.dataset.invMode),
 });

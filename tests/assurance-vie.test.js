@@ -133,3 +133,20 @@ test('validation des données : un contrat valide passe, un identifiant piégé 
   piege.mouvements[0].lignes[0].supportId = "x');alert(1);//";
   assert.ok(run(`validateStateShape(${JSON.stringify({ assurancesVie: [piege] })})`).length > 0);
 });
+
+test('versement programmé : créé chaque mois échu, frais et répartition, compte débité, sans doublon', () => {
+  const c = contrat({ fraisVersementPct: 1 });
+  c.programme = { montant: 200, jour: 5, depuis: '2026-11', compteId: 'cc', repartition: [{ supportId: 'euro', pct: 50 }, { supportId: 'etf', pct: 50 }] };
+  app.setState({ assurancesVie: [c], comptes: [{ id: 'cc', label: 'Courant', soldeInitial: 5000 }] });
+  run('syncVersementsAssv(); syncVersementsAssv()');
+  const progs = JSON.parse(run('JSON.stringify(state.assurancesVie[0].mouvements.filter(m=>m.programme).map(m=>[m.date,m.brut,m.frais,m.lignes.map(l=>[l.supportId,l.montant,l.vl||null])]))'));
+  assert.deepEqual(progs, [
+    ['2026-11-05', 200, 2, [['euro', 99, null], ['etf', 99, 150]]],
+    ['2026-12-05', 200, 2, [['euro', 99, null], ['etf', 99, 150]]],
+  ]);
+  assert.equal(run('state.assurancesVie[0].programme.dernierYm'), '2026-12');
+  assert.equal(run('getSoldeCompte("cc")'), 5000 - 400);
+  assert.equal(run('state.budget.filter(b=>b._avMvtId).length'), 2);
+  // Solde prévu : le versement de janvier est anticipé.
+  assert.equal(run('assvVersementsFuturs("2027-01-31").length'), 1);
+});

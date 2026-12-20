@@ -102,3 +102,15 @@ test('validation : foyer et titulaires valides acceptés, valeurs piégées refu
   const d2 = foyer(); d2.foyer.membres[0].role = 'roi';
   assert.ok(run(`validateStateShape(${JSON.stringify(d2)}).length`) > 0);
 });
+
+test('historique : l\'instantané du jour enregistre le patrimoine net de chaque personne', () => {
+  app.setState(foyer());
+  run('syncActifsFromBiens(); syncBiensFromPassifs()');
+  const fn = run(`Object.keys(globalThis).find(k=>typeof globalThis[k]==='function' && /patrimoineHistory/.test(String(globalThis[k])) && /parTitulaire/.test(String(globalThis[k])))`);
+  assert.ok(fn, 'fonction d\'instantané introuvable');
+  run(`${fn}()`);
+  const pt = run('state.patrimoineHistory[state.patrimoineHistory.length-1]');
+  const somme = Object.values(pt.parTitulaire).reduce((s, v) => s + v, 0);
+  assert.ok(Math.abs(somme - pt.net) < 0.05, `${somme} ≠ ${pt.net}`);
+  assert.equal(pt.parTitulaire.lea, 1500);
+});

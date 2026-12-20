@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221d">
+<link rel="stylesheet" href="css/style.css?v=20261221e">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -1192,6 +1192,13 @@
                 <input type="file" id="importFile" accept=".json" style="display:none" data-onchange="importData(event)">
               </div>
             </div>
+            <div class="set-row set-row-static secours-row">
+              <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-database"></use></svg></span>
+              <span class="set-row-main"><span class="set-row-title">Copies de secours sur cet appareil</span>
+                <span class="set-row-sub">Une copie par jour des 7 derniers jours, gardée dans ce navigateur, utile si le service en ligne est indisponible. Non chiffrée : désactivez-la sur un ordinateur partagé.</span>
+                <span id="secoursListe" class="secours-liste"></span></span>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;text-transform:none;letter-spacing:0;white-space:nowrap"><input type="checkbox" id="secoursToggle" style="width:auto" data-action="secoursToggle"> Activées</label>
+            </div>
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Versions en ligne</span><span class="set-row-sub">Une version au plus par quart d'heure, gardée 30 jours. Restaurer en télécharge d'abord une copie de l'état actuel. Pour la dernière modification, Ctrl+Z suffit.</span></span>
@@ -1633,8 +1640,10 @@
     <div class="form-group"><label for="pTitulaire">Titulaire</label><select id="pTitulaire"></select></div>
     <div class="grid-2">
       <div class="form-group"><label for="pCRD">Capital Restant Dû (€)</label><input type="number" id="pCRD" placeholder="0"></div>
-      <div class="form-group"><label for="pMensualite">Mensualité (€)</label><input type="number" id="pMensualite" placeholder="0"></div>
+      <div class="form-group"><label for="pMensualite">Mensualité (€)</label><input type="number" id="pMensualite" placeholder="0" title="Montant prélevé chaque mois, assurance comprise"></div>
     </div>
+    <div class="form-group"><label for="pAssurance">dont assurance emprunteur (€/mois) — facultatif</label><input type="number" id="pAssurance" step="0.01" min="0" placeholder="ex: 32">
+      <p class="form-hint" style="margin-top:4px">Comprise dans la mensualité : elle ne rembourse pas de capital. Sans elle, l'avancement du crédit serait surestimé.</p></div>
     <div class="grid-2">
       <div class="form-group"><label for="pTaux">Taux nominal (%)</label><input type="number" id="pTaux" step="0.01" placeholder="ex: 1.35"></div>
       <div class="form-group"><label for="pEcheance">Date d'échéance</label><input type="date" id="pEcheance"></div>
@@ -2190,6 +2199,28 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modalAssvProg">
+  <div class="modal">
+    <div class="modal-title" id="assvProgTitle">Versement programmé</div>
+    <input type="hidden" id="apContratId">
+    <div class="grid-3">
+      <div class="form-group"><label for="apMontant">Montant / mois (€)</label><input type="number" id="apMontant" step="0.01" min="0" placeholder="ex: 150"></div>
+      <div class="form-group"><label for="apJour">Jour du mois</label><input type="number" id="apJour" min="1" max="31" value="5"></div>
+      <div class="form-group"><label for="apDepuis">À partir de</label><input type="month" id="apDepuis"></div>
+    </div>
+    <div class="form-group"><label for="apCompte">Prélevé sur le compte</label><select id="apCompte"></select></div>
+    <label class="micro-label">Répartition entre les supports (total 100 %)</label>
+    <div id="apLignes" class="ap-lignes"></div>
+    <p class="form-hint">Les frais sur versement du contrat s'appliquent. Les unités de compte sont achetées à leur dernière valeur liquidative connue : mettez-la à jour si besoin.</p>
+    <p class="form-hint" id="apInfo"></p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="arreterAssvProgramme()" id="apArreterBtn" style="display:none">Arrêter</button>
+      <button class="btn" data-onclick="closeModal('modalAssvProg')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveAssvProgramme()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalAssvMvt">
   <div class="modal modal-wide">
     <div class="modal-title" id="assvMvtTitle">Mouvement</div>
@@ -2340,26 +2371,26 @@
 <script src="js/state.js?v=20261221a"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261207a"></script>
+<script src="js/auth.js?v=20261221e"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261221b"></script>
 <script src="js/budget.js?v=20261221d"></script>
-<script src="js/comptes.js?v=20261221d"></script>
+<script src="js/comptes.js?v=20261221e"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
 <script src="js/actifs.js?v=20261221a"></script>
 <script src="js/plafonds.js?v=20261209a"></script>
-<script src="js/coherence.js?v=20261221c"></script>
-<script src="js/passifs.js?v=20261221d"></script>
-<script src="js/patrimoine.js?v=20261220j"></script>
+<script src="js/coherence.js?v=20261221e"></script>
+<script src="js/passifs.js?v=20261221e"></script>
+<script src="js/patrimoine.js?v=20261221e"></script>
 <script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261221d"></script>
 <script src="js/performance.js?v=20261206a"></script>
 <script src="js/inv-frais.js?v=20261207a"></script>
-<script src="js/assurance-vie.js?v=20261221a"></script>
+<script src="js/assurance-vie.js?v=20261221e"></script>
 <script src="js/inv-geo.js?v=20261207a"></script>
 <script src="js/market-data.js?v=20261206a"></script>
 <script src="js/salaire.js?v=20261207a"></script>
@@ -2369,17 +2400,18 @@
 <script src="js/recurrents-widget.js?v=20261209a"></script>
 <script src="js/budget-plan.js?v=20261221d"></script>
 <script src="js/flux.js?v=20261221a"></script>
-<script src="js/prevision.js?v=20261221d"></script>
+<script src="js/prevision.js?v=20261221e"></script>
 <script src="js/immobilier.js?v=20261221d"></script>
 <script src="js/sidebar-accounts.js?v=20261221d"></script>
-<script src="js/render.js?v=20261221a"></script>
+<script src="js/render.js?v=20261221e"></script>
 <script src="js/historique.js?v=20261207a"></script>
-<script src="js/import-export.js?v=20261221a"></script>
+<script src="js/sauvegarde-locale.js?v=20261221a"></script>
+<script src="js/import-export.js?v=20261221e"></script>
 <script src="js/import-csv.js?v=20261221d"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
-<script src="js/simulations.js?v=20261206a"></script>
+<script src="js/simulations.js?v=20261221e"></script>
 <script src="js/projets.js?v=20261210b"></script>
-<script src="js/foyer.js?v=20261221a"></script>
+<script src="js/foyer.js?v=20261221e"></script>
 <script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261207a"></script>
 <script src="js/demo-data.js?v=20261210a"></script>
