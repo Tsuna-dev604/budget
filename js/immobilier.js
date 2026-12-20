@@ -298,7 +298,6 @@ function renderImmoBiensList() {
     const rdmtNet = b.valeur>0?(netMens*12/b.valeur*100):0;
     const cashflow = netMens;
     const equity = (b.valeur||0)-(b.creditCRD||0);
-    const cfColor = cashflow>=0?'var(--green)':'var(--red)';
     const netApresImpotsBien = (b.loyer||0)*(1-taxRateBien) - chargesM - (b.creditMens||0);
     return `<div class="immo-card" data-acc="bien:${b.id}">
       <div class="immo-card-header">
@@ -323,7 +322,9 @@ function renderImmoBiensList() {
         <div class="immo-metric"><div class="immo-metric-label">Valeur</div><div class="immo-metric-val">${fmt(b.valeur)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Rdt Brut</div><div class="immo-metric-val ${rdmtBrut>5?'roi-positive':'roi-negative'}">${fmtPct(rdmtBrut)}</div></div>
         <div class="immo-metric"><div class="immo-metric-label">Rdt Net</div><div class="immo-metric-val ${rdmtNet>3?'roi-positive':'roi-negative'}">${fmtPct(rdmtNet)}</div></div>
-        <div class="immo-metric"><div class="immo-metric-label">CRD Crédit</div><div class="immo-metric-val" style="color:var(--red)">${fmt(b.creditCRD||0)}</div></div>
+        ${(()=>{ const pl = state.passifs.find(x=>x._immoRef===b.id); // crédit du bien : avancement du remboursement
+          return pl ? `<button type="button" class="immo-metric immo-metric-lien" data-action="creditVoir" data-id="${esc(pl.id)}" title="Voir l'avancement du remboursement"><div class="immo-metric-label">CRD Crédit ${ic('bar-chart')}</div><div class="immo-metric-val" style="color:var(--red)">${fmt(b.creditCRD||0)}</div></button>`
+            : `<div class="immo-metric"><div class="immo-metric-label">CRD Crédit</div><div class="immo-metric-val" style="color:var(--red)">${fmt(b.creditCRD||0)}</div></div>`; })()}
         <div class="immo-metric"><div class="immo-metric-label">Prix d'achat</div><div class="immo-metric-val">${fmt(b.acquisition||b.valeur)}</div></div>
       </div>
       ${locActifs.length?`<div style="margin-bottom:8px"><div class="micro-label" style="color:var(--text3);margin-bottom:6px">Locataire actuel</div>${locActifs.map(l=>`<div class="tenant-row"><div class="tenant-status actif"></div><span style="font-weight:500;color:var(--text)">${esc(l.nom)}</span><span style="color:var(--text3);font-size:11px">Depuis ${esc(l.entree)}</span><span class="badge badge-green" style="margin-left:auto">${fmt(l.loyer)}/m</span><span style="color:var(--text3);font-size:11px;margin-left:8px">Caution: ${fmt(l.caution)}</span></div>`).join('')}</div>`:''}

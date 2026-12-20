@@ -500,7 +500,6 @@ function setRecapView(v) {
   renderCategRecap(anneeFiltre());
 }
 function renderCategRecap(year) {
-  const MOIS = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   let items, periodLabel;
   if (recapView === 'annee') {
     if (year===TOUTES_ANNEES) { items = getBudgetOps(); periodLabel = libelleToutesAnnees(items); }

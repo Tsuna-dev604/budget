@@ -160,6 +160,12 @@ function validateStateShape(data) {
     const okId = v => typeof v==='string' && ID_PATTERN.test(v);
     if (c.supports!==undefined && !Array.isArray(c.supports)) return bad('« supports »');
     if (c.mouvements!==undefined && !Array.isArray(c.mouvements)) return bad('« mouvements »');
+    if (c.programme!==undefined) {
+      const p = c.programme;
+      const ok = p && typeof p==='object' && num(p.montant) && Array.isArray(p.repartition) && p.repartition.every(r=>r && okId(r.supportId) && num(r.pct))
+        && (p.compteId===undefined || typeof p.compteId==='string') && (p.depuis===undefined || /^\d{4}-\d{2}$/.test(p.depuis)) && (p.dernierYm===undefined || /^\d{4}-\d{2}$/.test(p.dernierYm));
+      if (!ok) return bad('« programme »');
+    }
     (c.supports||[]).forEach((s, j)=>{
       const ok = s && typeof s==='object' && okId(s.id) && typeof s.nom==='string' && ['euro','uc'].includes(s.kind)
         && (s.classe===undefined || typeof s.classe==='string') && (s.vl===undefined || num(s.vl)) && (s.vlDate===undefined || isDate(s.vlDate));

@@ -190,6 +190,11 @@ function recordPatrimoineSnapshot() {
     immobilier: groups.immobilier,
     physique: groups.physique,
   };
+  // Foyer (js/foyer.js) : patrimoine net de chaque personne ce jour-là, pour l'historique de la page Famille.
+  if (typeof foyerActif==='function' && foyerActif()) {
+    const b = foyerBilan();
+    point.parTitulaire = Object.fromEntries(Object.entries(b.lignes).map(([t,l])=>[t, Math.round(l.net*100)/100]));
+  }
   const existing = state.patrimoineHistory.find(p=>p.date===date);
   if (existing) {
     // Un seul point par jour : on met à jour la valeur du jour (dernier état connu)

@@ -251,7 +251,8 @@ function csvRebuild() {
     if ((b.compteId||null) !== compteId) return;
     const k = csvKey(compteId, b.date, b.type, b.montant, b.label);
     existing[k] = (existing[k]||0) + 1;
-    if (b._recId) recKeys.add([b.type, Number(b.montant).toFixed(2), b.date.slice(0,7)].join('|'));
+    // Opérations créées automatiquement (récurrents, prélèvement d'un crédit) : la même ligne du relevé est un doublon.
+    if (b._recId || b._creditId) recKeys.add([b.type, Number(b.montant).toFixed(2), b.date.slice(0,7)].join('|'));
   });
 
   const rows = []; let invalid = 0; const seen = {};
@@ -302,7 +303,7 @@ function csvRenderPreview() {
         <td style="white-space:nowrap"><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select>
           <button type="button" class="icon-btn csv-regle-btn" data-action="csvRegleRapide" data-i="${r.i}" title="Toujours classer ce type d'opération dans une catégorie (règle automatique)">${ic('tag')}</button></td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
-        <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold">Déjà générée (récurrent)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
+        <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold" title="Une opération récurrente ou le prélèvement automatique d\'un crédit a déjà créé ce montant ce mois-ci">Déjà générée (automatique)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
   csvUpdateSummary();
 }

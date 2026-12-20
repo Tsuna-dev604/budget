@@ -19,7 +19,7 @@ function getSidebarAccountGroups() {
   const groups = [
     {key:'comptes', label:'Comptes courants', icon:'bank', add:'compte',
       items: state.comptes.map(c=>({kind:'compte', id:c.id, label:c.label, value:soldeComptePatrimoine(c), // compte joint : votre part
-        sub: [compteJoint(c) ? `joint · ${fmtPart(jointPart(c))}` : '', compteHorsBudget(c) ? 'hors budget' : ''].filter(Boolean).join(' · ')}))},
+        sub: [compteJoint(c) ? (jointFoyer(c) ? 'joint · foyer' : `joint · ${fmtPart(jointPart(c))}`) : '', compteHorsBudget(c) ? 'hors budget' : ''].filter(Boolean).join(' · ')}))},
     {key:'epargne', label:'Épargne', icon:'coins', add:'epargne',
       items: [...actifs('liquide'), ...actifs('semiliquide')].map(a=>({kind:'actif', id:a.id, label:a.label, value:a.valeur||0}))},
     {key:'invest', label:'Investissements', icon:'trending-up', add:'pea',
@@ -98,6 +98,8 @@ document.addEventListener('click', e=>{
   else if (t.dataset.add) addSidebarAccount(t.dataset.add);
   // Compte courant ou actif (livret, assurance-vie…) : courbe d'évolution ; les autres ouvrent leur page.
   else if ((t.dataset.kind==='compte' || t.dataset.kind==='actif') && t.dataset.id) openCompteDetail(t.dataset.kind, t.dataset.id);
+  // Dette : fenêtre « avancement du remboursement » (js/passifs.js)
+  else if (t.dataset.kind==='passif' && t.dataset.id) { closeSidebarMobile(); openCreditAvancement(t.dataset.id); }
   else goToSidebarAccount(t.dataset.kind, t.dataset.id);
 });
 

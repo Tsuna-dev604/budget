@@ -968,7 +968,7 @@ function renderPeaEvolution() {
     : 'La valeur s\'enregistre chaque jour où vous ouvrez l\'application';
   const ts = iso => new Date(iso+'T00:00:00').getTime();
   const dateFr = v => new Date(v).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'2-digit'});
-  const cText3 = cssVar('--text3','#8b93a8'), cAccent = cssVar('--gold','#5b8def'), cBlue = cssVar('--blue','#3b82f6');
+  const cText3 = cssVar('--text3','#8b93a8'), cAccent = cssVar('--gold','#5b8def');
   const mono = {family:'DM Mono', size:10};
   chartPeaEvol = new Chart(document.getElementById('chartPeaEvol').getContext('2d'), {
     type:'line',

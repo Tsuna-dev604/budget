@@ -19,7 +19,7 @@ const RENDUS_SECTION = {
   joint:       ['renderJoint'],                            // js/joint.js
   famille:     ['renderFamille'],                          // js/foyer.js
   objectifs:   ['renderObjectifs'],
-  parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings'],
+  parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings', 'renderSecours'],
 };
 const sectionsAJour = new Set();
 const sectionActive = () => document.querySelector('.section.active')?.id || 'synthese';
@@ -74,6 +74,7 @@ function runAutoSync() {
     migrateComptesHorsBudget,   // Caisse d'Épargne : hors périmètre du budget
     syncRecurrents,             // salaires, virements reçus, dépenses fixes
     syncVersementsProgrammes,   // virements compte → livrets
+    syncVersementsAssv,         // versements programmés sur les assurances-vie (js/assurance-vie.js)
     appliquerVirementsPoches,   // virements échus touchant un livret (js/transferts.js)
     syncActifsFromBiens,        // ligne miroir de chaque bien dans les actifs (patrimoine net)
     syncBiensFromPassifs,       // lie chaque bien à son passif (adoption / création)

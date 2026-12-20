@@ -61,7 +61,7 @@ function getControlesCoherence() {
   state.passifs.filter(p=>p.mensualite>0 && p.crd>0 && !p.compteId).forEach(p=>{
     const paye = recDep.some(r=>Math.abs(r.montant-p.mensualite) <= Math.max(1, p.mensualite*0.05) || normLib(r.label).includes(normLib(p.label)));
     if (!paye) {
-      const capital = Math.max(0, p.mensualite - p.crd*(p.taux||0)/100/12);
+      const capital = Math.max(0, creditMensHorsAssurance(p) - p.crd*(p.taux||0)/100/12);
       out.push({niv:'warn', titre:'Mensualité non débitée',
         txt:`Le capital restant dû de « ${esc(p.label)} » baisse chaque mois, mais aucune dépense récurrente de ${fmt(p.mensualite,0)} ne la paie : le patrimoine net monte d'environ ${fmt(capital,0)}/mois sans contrepartie. Activez le prélèvement automatique dans la fiche du crédit (ou ajoutez la mensualité en dépense récurrente).`});
     }

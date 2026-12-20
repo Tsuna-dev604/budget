@@ -109,10 +109,13 @@ function planControles(ym, s) {
   const out = [];
   if (s.reste < -0.5) out.push({niv:'danger', txt:`Le budget dépasse les revenus attendus de <strong>${fmt(-s.reste,0)}</strong> (alloué ${fmt(s.alloue,0)} + épargne programmée ${fmt(s.epargne,0)} pour ${fmt(s.rev.montant,0)} de revenus).`});
   else if (s.reste > 0.5 && s.rev.montant>0) out.push({niv:'info', txt:`<strong>${fmt(s.reste,0)}</strong> de revenus attendus ne sont pas encore attribués : à allouer à une ligne ou à laisser en épargne.`});
-  // Prélèvements fixes (récurrents) : chaque dépense fixe doit tomber dans une ligne qui la couvre.
+  // Prélèvements fixes (récurrents, mensualités de crédit prélevées automatiquement) : chaque dépense fixe
+  // doit tomber dans une ligne qui la couvre.
   const parLigne = new Map(), orphelins = [];
   getRecurrents().filter(r=>r.type==='depense' && r.montant>0 && r.fromYear && r.fromMonth
     && `${r.fromYear}-${pad2(r.fromMonth)}`<=ym && !(r.toYear && r.toMonth && `${r.toYear}-${pad2(r.toMonth)}`<ym) && compteDansBudget(r.compteId))
+    .concat((state.passifs||[]).filter(p=>p.compteId && p.mensualite>0 && p.crd>0 && compteDansBudget(p.compteId))
+      .map(p=>({label:`Échéance ${p.label}`, montant:p.mensualite, categ:p.categPrelev||'Banque'})))
     .forEach(r=>{
       const l = planLignes().find(x=>(x.categs||[]).includes(r.categ||CATEG_REPLI));
       if (!l) { orphelins.push(r); return; }

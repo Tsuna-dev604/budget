@@ -6,6 +6,7 @@
 //   - les occurrences à venir des opérations récurrentes (revenus, dépenses, virements entre comptes),
 //     sauf celles déjà générées dans le Budget (même _recId et même mois) ;
 //   - les virements d'épargne programmés (compte → livret) ;
+//   - les mensualités des crédits prélevées automatiquement (js/passifs.js, p.compteId) ;
 //   - en option, les dépenses courantes non récurrentes, estimées par la moyenne des 3 derniers mois
 //     complets de chaque compte et étalées uniformément (sinon le solde prévu ne baisserait qu'aux
 //     prélèvements fixes, ce qui l'embellit).
@@ -51,13 +52,23 @@ function getMouvementsFuturs(fin) {
       ajouter(date, a.compteSourceId, -a.mensuel, `Versement ${a.label}`);
     }
   });
+  // 4. Versements programmés sur une assurance-vie
+  assvVersementsFuturs(fin).forEach(v=>ajouter(v.date, v.compteId, -v.montant, v.label));
+  // 5. Crédits prélevés automatiquement : prochaines échéances, tant que le capital n'est pas remboursé.
+  (state.passifs||[]).filter(p=>p.compteId && p.mensualite>0 && p.crd>0 && compteExiste(p.compteId)).forEach(p=>{
+    const ech = creditEcheancier(p);
+    (ech ? ech.mois : []).slice(0, 6).forEach(m=>{
+      if ((state.budget||[]).some(b=>b._creditId===p.id && b._ym===m.ym)) return;
+      ajouter(dateEcheance(m.ym, p.jour||1), p.compteId, -(m.capital + m.interet + (p.assurance||0)), `Échéance ${p.label}`);
+    });
+  });
   return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
 
 // Dépenses courantes (hors récurrents et virements) : moyenne mensuelle des 3 derniers mois complets.
 function depensesVariablesMensuelles(compteId) {
   const ymCourant = today().slice(0,7), m1 = prevYm(ymCourant), m3 = prevYm(prevYm(m1));
-  const total = (state.budget||[]).map(vueAnalyse).filter(b=>b.compteId===compteId && b.type==='depense' && !b._recId && b.date
+  const total = (state.budget||[]).map(vueAnalyse).filter(b=>b.compteId===compteId && b.type==='depense' && !b._recId && !b._creditId && b.date
     && b.date.slice(0,7)>=m3 && b.date.slice(0,7)<=m1).reduce((s,b)=>s+b.montant, 0);
   return total/3;
 }
