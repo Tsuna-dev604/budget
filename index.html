@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220f">
+<link rel="stylesheet" href="css/style.css?v=20261220g">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -125,7 +125,11 @@
       <!-- Ligne 1 : 5 KPI essentiels -->
       <div class="kpi-grid kpi-grid-auto" id="kpiGrid" data-layout="synthese.kpis" data-layout-label="Indicateurs" data-sizable="0">
         <div class="card card-sm" data-block="net">
-          <div class="card-title">Patrimoine net</div>
+          <div class="card-title kpi-net-head"><span id="kpi-net-title">Patrimoine net</span>
+            <span class="mini-seg" role="group" aria-label="Patrimoine net ou brut">
+              <button type="button" data-action="vuePatrimoine" data-v="net" title="Actifs et comptes, moins les dettes">Net</button>
+              <button type="button" data-action="vuePatrimoine" data-v="brut" title="Actifs et comptes, sans retirer les dettes">Brut</button>
+            </span></div>
           <div class="card-value gold" id="kpi-net">—</div>
           <div class="card-sub" id="kpi-net-sub">—</div>
         </div>
@@ -2179,8 +2183,8 @@
 <script src="js/plafonds.js?v=20261209a"></script>
 <script src="js/coherence.js?v=20261206a"></script>
 <script src="js/passifs.js?v=20261207a"></script>
-<script src="js/patrimoine.js?v=20261220a"></script>
-<script src="js/synthese.js?v=20261209a"></script>
+<script src="js/patrimoine.js?v=20261220g"></script>
+<script src="js/synthese.js?v=20261220g"></script>
 <script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261207a"></script>
@@ -2197,7 +2201,7 @@
 <script src="js/flux.js?v=20261217a"></script>
 <script src="js/prevision.js?v=20261206a"></script>
 <script src="js/immobilier.js?v=20261209a"></script>
-<script src="js/sidebar-accounts.js?v=20261220a"></script>
+<script src="js/sidebar-accounts.js?v=20261220g"></script>
 <script src="js/render.js?v=20261220a"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/import-export.js?v=20261220c"></script>

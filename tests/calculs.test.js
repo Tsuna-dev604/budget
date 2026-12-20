@@ -255,3 +255,14 @@ test('À rembourser : catégories par défaut, réglage par catégorie, disposit
   assert.deepEqual(vis(`normalizeLayoutList([{id:"taux",visible:true},{id:"rev",visible:true}], ${defs}, false)`), ['taux:false', 'remb:true', 'rev:true']);
   assert.deepEqual(vis(`normalizeLayoutList([{id:"rev"},{id:"taux",visible:true},{id:"remb",visible:false}], ${defs}, false)`), ['rev:true', 'taux:true', 'remb:false']);
 });
+
+test('patrimoine brut : actifs et comptes sans retirer les dettes (= net + dettes)', () => {
+  app.setState({
+    comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 2000 }],
+    actifs: [{ id: 'a1', label: 'Livret A', category: 'liquide', valeur: 10000 }],
+    passifs: [{ id: 'p1', label: 'Prêt auto', crd: 7000, mensualite: 300, taux: 4 }],
+  });
+  assert.equal(run('getPatrimoineBrut()'), 12000);
+  assert.equal(run('getPatrimoineNet()'), 5000);
+  assert.equal(run('getPatrimoineBrut() - getPatrimoineNet()'), run('getTotalPassifs()'));
+});
