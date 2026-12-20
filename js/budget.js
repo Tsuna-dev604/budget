@@ -41,7 +41,7 @@ let editBudgetId = null;
 function openAddBudget() {
   editBudgetId = null;
   document.getElementById('budgetModalTitle').textContent = 'Nouvelle Opération';
-  ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
+  ['bLabel','bDetail','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('bDate').value = today();
   document.getElementById('bType').value = 'depense';
   document.getElementById('bRembourse').value = '';
@@ -54,6 +54,7 @@ function openAddBudget() {
 
 function saveBudget() {
   const label    = document.getElementById('bLabel').value.trim();
+  const detail   = csvCleanLabel(document.getElementById('bDetail').value, CSV_DETAIL_MAX);
   const categ    = document.getElementById('bCateg').value.trim();
   const montant  = centimes(parseFloat(String(document.getElementById('bMontant').value).replace(',','.')));
   const type     = document.getElementById('bType').value;
@@ -67,15 +68,17 @@ function saveBudget() {
   if (modif) {
     const b = state.budget.find(x=>x.id===editBudgetId);
     if (b) { Object.assign(b,{label,categ,montant,type,date,compteId}); if (rembourse) b.rembourse = rembourse; else delete b.rembourse;
+      if (detail) b.detail = detail; else delete b.detail;
       delete b.jointPar; delete b.partageJoint; delete b.regulJoint; Object.assign(b, joint); }
     editBudgetId = null;
   } else {
     const op = {id:uid(),label,categ,montant,type,date,compteId, ...joint};
     if (rembourse) op.rembourse = rembourse;
+    if (detail) op.detail = detail;
     state.budget.push(op);
   }
   closeModal('modalBudget');
-  ['bLabel','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
+  ['bLabel','bDetail','bCateg','bMontant'].forEach(id=>document.getElementById(id).value='');
   notify(modif?'Opération modifiée':'Opération enregistrée');
   renderAll();
 }
@@ -93,6 +96,7 @@ function editBudget(id) {
   document.getElementById('bRembourse').value = b.rembourse||'';
   populateCompteSelects();
   document.getElementById('bLabel').value   = b.label;
+  document.getElementById('bDetail').value  = b.detail||'';
   document.getElementById('bMontant').value = b.montant;
   document.getElementById('bDate').value    = b.date;
   document.getElementById('bCompte').value  = b.compteId||'';
@@ -246,7 +250,7 @@ function renderBudgetTable() {
   else if (compteFiltre==='none') items = items.filter(b=>!b.compteId);
   else if (compteFiltre!=='all') items = items.filter(b=>b.compteId===compteFiltre || b.compteDestId===compteFiltre);
   const recherche = normTxtBudget(document.getElementById('filterBudgetSearch')?.value||'');
-  if (recherche) items = items.filter(b=>normTxtBudget(`${b.label} ${b.categ||''}`).includes(recherche));
+  if (recherche) items = items.filter(b=>normTxtBudget(`${b.label} ${b.detail||''} ${b.categ||''}`).includes(recherche));
   const categFiltre = buildCategFilter(items, type);
   if (categFiltre) items = items.filter(b=>b.type===categFiltre.type && categOf(b)===categFiltre.categ);
   // Un compte (ou « sans compte ») choisi explicitement est totalisé tel quel, même hors budget.
@@ -328,7 +332,7 @@ function renderBudgetTable() {
     <tr${compteDansBudget(b.compteId)?'':' style="opacity:.55" title="Compte hors budget : non compté dans les totaux"'}>
       <td class="op-check"><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
       <td class="highlight op-date" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
-      <td class="highlight op-label">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}</td>
+      <td class="highlight op-label">${(b._recId||b._versementActif)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}${b.detail?`<div class="op-detail" title="${esc(b.detail)}">${esc(b.detail)}</div>`:''}</td>
       <td class="op-categ"><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
       <td class="op-compte">${compteCell}</td>
       <td class="op-type">${typeBadge}</td>

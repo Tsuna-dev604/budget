@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220b">
+<link rel="stylesheet" href="css/style.css?v=20261220c">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -1452,6 +1452,7 @@
       <div class="form-hint">Ex. remboursement santé, article retourné : le compte est crédité, mais le montant vient en moins de la dépense choisie au lieu de compter comme revenu.</div>
     </div>
     <div class="form-group"><label for="bLabel">Libellé</label><input type="text" id="bLabel" placeholder="ex: Courses Monoprix, Loyer..."></div>
+    <div class="form-group"><label for="bDetail">Détail (facultatif)</label><textarea id="bDetail" rows="2" maxlength="300" placeholder="ex: motif ou référence du prélèvement"></textarea></div>
     <div class="form-group">
       <label for="bCompte">Compte associé</label>
       <select id="bCompte" data-onchange="majChampJoint()"><option value="">— Aucun compte —</option></select>
@@ -1790,6 +1791,8 @@
       <div class="grid-3">
         <div class="form-group"><label for="csvColDate">Colonne Date</label><select id="csvColDate" data-onchange="csvRebuild()"></select></div>
         <div class="form-group"><label for="csvColLabel">Colonne Libellé</label><select id="csvColLabel" data-onchange="csvRebuild()"></select></div>
+        <div class="form-group"><label for="csvColDetail">Colonne Détail (facultatif)</label><select id="csvColDetail" data-onchange="csvRebuild()"></select><div class="form-hint">Motif, créancier, référence… affiché sous le libellé</div></div>
+        <div class="form-group"><label for="csvDateFmt">Format des dates</label><select id="csvDateFmt" data-onchange="csvRebuild()"><option value="auto">Automatique</option><option value="dmy">JJ/MM/AAAA</option><option value="mdy">MM/JJ/AAAA (américain)</option></select><div class="form-hint" id="csvDateFmtInfo"></div></div>
         <div class="form-group"><label for="csvColMontant">Montant unique (signé)</label><select id="csvColMontant" data-onchange="csvRebuild()"></select></div>
         <div class="form-group"><label for="csvColDebit">Colonne Débit</label><select id="csvColDebit" data-onchange="csvRebuild()"></select></div>
         <div class="form-group"><label for="csvColCredit">Colonne Crédit</label><select id="csvColCredit" data-onchange="csvRebuild()"></select></div>
@@ -2167,7 +2170,7 @@
 <script src="js/auth.js?v=20261207a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261220b"></script>
-<script src="js/budget.js?v=20261220a"></script>
+<script src="js/budget.js?v=20261220c"></script>
 <script src="js/comptes.js?v=20261220a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261207a"></script>
@@ -2197,8 +2200,8 @@
 <script src="js/sidebar-accounts.js?v=20261220a"></script>
 <script src="js/render.js?v=20261220a"></script>
 <script src="js/historique.js?v=20261207a"></script>
-<script src="js/import-export.js?v=20261220a"></script>
-<script src="js/import-csv.js?v=20261207a"></script>
+<script src="js/import-export.js?v=20261220c"></script>
+<script src="js/import-csv.js?v=20261220c"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261206a"></script>
 <script src="js/projets.js?v=20261210b"></script>

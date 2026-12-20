@@ -58,6 +58,13 @@ test('import CSV : montants et dates aux formats bancaires courants', () => {
   assert.equal(run('csvParseDate("31/12/2025")'), '2025-12-31');
   assert.equal(run('csvParseDate("01/02/26")'), '2026-02-01');
   assert.equal(run('csvParseDate("2025-02-30")'), null);
+  // Format américain MM/JJ/AAAA (ex. 12/18/2026) : illisible en JJ/MM, lu en 'mdy', détecté automatiquement
+  assert.equal(run('csvParseDate("12/18/2026")'), null);
+  assert.equal(run('csvParseDate("12/18/2026", "mdy")'), '2026-12-18');
+  assert.equal(run('csvParseDate("2026-12-18", "mdy")'), '2026-12-18');
+  assert.equal(run('csvDetectDateFmt(["12/01/2026", "12/18/2026"])'), 'mdy');
+  assert.equal(run('csvDetectDateFmt(["18/12/2026", "01/12/2026"])'), 'dmy');
+  assert.equal(run('csvDetectDateFmt(["01/02/2026"])'), 'dmy');
 });
 
 test('solde d\'un compte : à ce jour, à une date, virements entrants', () => {

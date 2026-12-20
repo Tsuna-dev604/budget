@@ -51,10 +51,15 @@ function csvParse(text, delim) {
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.filter(r=>r.some(c=>String(c).trim()!==''));
 }
-function csvParseDate(s) {
+// fmt : 'dmy' (JJ/MM/AAAA, banques françaises, par défaut) ou 'mdy' (MM/JJ/AAAA, format américain).
+// Les dates AAAA-MM-JJ sont lues de la même façon dans les deux cas.
+function csvParseDate(s, fmt) {
   s = String(s||'').trim(); let m, y, mo, d;
   if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) { y=+m[1]; mo=+m[2]; d=+m[3]; }
-  else if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/))) { d=+m[1]; mo=+m[2]; y=+m[3]; if (m[3].length===2) y+=2000; }
+  else if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/))) {
+    if (fmt==='mdy') { mo=+m[1]; d=+m[2]; } else { d=+m[1]; mo=+m[2]; }
+    y=+m[3]; if (m[3].length===2) y+=2000;
+  }
   else return null;
   const dt = new Date(y, mo-1, d);
   if (dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
@@ -73,8 +78,21 @@ function csvParseAmount(s) {
   const v = centimes(parseFloat(t));
   return neg ? -v : v;
 }
-function csvCleanLabel(s) {
-  return String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+function csvCleanLabel(s, max) {
+  return String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0, max||140);
+}
+const CSV_DETAIL_MAX = 300;
+// Format des dates d'une colonne : un premier nombre > 12 ne peut être qu'un jour (JJ/MM), un second > 12
+// qu'un jour au format américain (MM/JJ). Sans indice (tous les nombres ≤ 12), JJ/MM, l'usage des banques françaises.
+function csvDetectDateFmt(values) {
+  let dmy = false, mdy = false;
+  values.forEach(v=>{
+    const m = String(v||'').trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/);
+    if (!m) return;
+    if (+m[1] > 12) dmy = true;
+    if (+m[2] > 12) mdy = true;
+  });
+  return mdy && !dmy ? 'mdy' : 'dmy';
 }
 function csvKey(compteId, date, type, montant, label) {
   return [compteId||'', date, type, Number(montant).toFixed(2), normTxt(label)].join('|');
@@ -86,16 +104,18 @@ function csvFindHeader(table) {
     const n = table[i].map(normTxt);
     if (n.some(c=>/date/.test(c)) && n.some(c=>/libell|montant|debit|credit|description|operation/.test(c))) return {idx:i, hasHeader:true};
   }
-  return {idx:0, hasHeader: !table[0] || !table[0].some(c=>csvParseDate(c)!==null)};
+  return {idx:0, hasHeader: !table[0] || !table[0].some(c=>csvParseDate(c)!==null || csvParseDate(c,'mdy')!==null)};
 }
 function csvGuessColumns(table, headerIdx, hasHeader) {
   const ncol = Math.max(...table.slice(0,30).map(r=>r.length));
-  const g = {date:-1, label:-1, debit:-1, credit:-1, montant:-1};
+  const g = {date:-1, label:-1, detail:-1, debit:-1, credit:-1, montant:-1};
   if (hasHeader) {
     const n = (table[headerIdx]||[]).map(normTxt);
     const find = (re, not) => n.findIndex(c=>re.test(c) && !(not && not.test(c)));
     g.date = find(/date.*operation|operation.*date/); if (g.date<0) g.date = find(/date/, /valeur/); if (g.date<0) g.date = find(/date/);
     g.label = find(/libell|description|intitul|detail|reference|nom/, /date/);
+    // Détail d'écriture (motif, référence SEPA…) : une seconde colonne de texte, distincte du libellé
+    g.detail = n.findIndex((c,i)=>i!==g.label && /detail|complement|information|motif|description|reference|libelle (long|complet)/.test(c) && !/date/.test(c));
     g.debit = find(/debit/); g.credit = find(/credit/);
     if (g.debit<0 && g.credit<0) g.montant = find(/montant|amount|somme/);
   }
@@ -103,18 +123,28 @@ function csvGuessColumns(table, headerIdx, hasHeader) {
     const sample = table.slice(hasHeader?headerIdx+1:headerIdx, (hasHeader?headerIdx+1:headerIdx)+10);
     for (let c=0;c<ncol;c++) {
       const col = sample.map(r=>r[c]);
-      if (g.date<0 && col.length && col.every(v=>csvParseDate(v)!==null)) g.date = c;
+      if (g.date<0 && col.length && col.every(v=>csvParseDate(v)!==null || csvParseDate(v,'mdy')!==null)) g.date = c;
       else if (g.montant<0 && g.debit<0 && g.credit<0 && col.length && col.every(v=>csvParseAmount(v)!==null)) g.montant = c;
     }
   }
-  if (g.label<0) { // colonne texte la plus longue
-    let best = -1, len = 0;
+  if (g.label<0) {
+    // Colonnes de texte (hors date et montants, hors codes courts comme « EUR ») : la plus à gauche est le
+    // libellé ; une autre nettement plus longue est le détail d'écriture (motif, créancier, référence).
+    const debut = hasHeader ? headerIdx+1 : headerIdx;
+    const lignes = table.slice(debut, debut+10);
+    const texte = [];
     for (let c=0;c<ncol;c++) {
       if ([g.date,g.debit,g.credit,g.montant].includes(c)) continue;
-      const l = table.slice(headerIdx+1, headerIdx+11).reduce((s,r)=>s+String(r[c]||'').length,0);
-      if (l > len) { len = l; best = c; }
+      const vals = lignes.map(r=>String(r[c]||'').trim()).filter(Boolean);
+      if (!vals.length || vals.every(v=>csvParseAmount(v)!==null)) continue;
+      const moy = vals.reduce((s,v)=>s+v.length,0) / vals.length;
+      if (moy >= 4) texte.push({c, moy});
     }
-    g.label = best;
+    if (texte.length) {
+      g.label = texte[0].c;
+      const autre = texte.slice(1).sort((a,b)=>b.moy-a.moy)[0];
+      if (autre && g.detail<0 && autre.moy > texte[0].moy) g.detail = autre.c;
+    }
   }
   return g;
 }
@@ -165,10 +195,11 @@ function csvOnFile(event) {
       const ncol = Math.max(...table.slice(0,30).map(r=>r.length));
       const head = hasHeader ? table[idx] : [];
       const opts = '<option value="">— aucune —</option>' + Array.from({length:ncol},(_,i)=>`<option value="${i}">${esc(`Col. ${i+1}${head[i]?' — '+String(head[i]).slice(0,28):''}`)}</option>`).join('');
-      [['csvColDate',g.date],['csvColLabel',g.label],['csvColMontant',g.montant],['csvColDebit',g.debit],['csvColCredit',g.credit]].forEach(([id,v])=>{
+      [['csvColDate',g.date],['csvColLabel',g.label],['csvColDetail',g.detail],['csvColMontant',g.montant],['csvColDebit',g.debit],['csvColCredit',g.credit]].forEach(([id,v])=>{
         const el = document.getElementById(id); el.innerHTML = opts; el.value = v>=0 ? String(v) : '';
       });
       document.getElementById('csvHasHeader').checked = hasHeader;
+      document.getElementById('csvDateFmt').value = 'auto';
       document.getElementById('csvMapping').style.display = 'block';
       csvRebuild();
     } catch (err) {
@@ -183,9 +214,13 @@ function csvRebuild() {
   const c = csvImport;
   if (!c) return;
   const col = id => { const v = document.getElementById(id).value; return v==='' ? -1 : parseInt(v); };
-  const iDate=col('csvColDate'), iLabel=col('csvColLabel'), iMont=col('csvColMontant'), iDeb=col('csvColDebit'), iCred=col('csvColCredit');
+  const iDate=col('csvColDate'), iLabel=col('csvColLabel'), iDetail=col('csvColDetail'), iMont=col('csvColMontant'), iDeb=col('csvColDebit'), iCred=col('csvColCredit');
   const compteId = document.getElementById('csvCompte').value || null;
   const start = document.getElementById('csvHasHeader').checked ? c.headerIdx+1 : 0;
+  const choixFmt = document.getElementById('csvDateFmt').value;
+  const fmtDate = choixFmt==='auto' ? csvDetectDateFmt(iDate>=0 ? c.table.slice(start).map(r=>r[iDate]) : []) : choixFmt;
+  const fmtInfo = document.getElementById('csvDateFmtInfo');
+  if (fmtInfo) fmtInfo.textContent = choixFmt==='auto' ? `Détecté : ${fmtDate==='mdy' ? 'MM/JJ/AAAA' : 'JJ/MM/AAAA'}` : '';
 
   // Opérations déjà présentes (même compte) : pour repérer doublons et opérations déjà générées par un récurrent
   const existing = {}, recKeys = new Set();
@@ -199,7 +234,7 @@ function csvRebuild() {
   const rows = []; let invalid = 0; const seen = {};
   c.table.slice(start).forEach((r, k)=>{
     const i = start + k;
-    const date = iDate>=0 ? csvParseDate(r[iDate]) : null;
+    const date = iDate>=0 ? csvParseDate(r[iDate], fmtDate) : null;
     let type = null, montant = null;
     if (iMont >= 0) {
       const v = csvParseAmount(r[iMont]);
@@ -211,11 +246,13 @@ function csvRebuild() {
     }
     if (!date || !type || rows.length >= CSV_MAX_ROWS) { invalid++; return; }
     const label = csvCleanLabel(iLabel>=0 ? r[iLabel] : '') || 'Opération importée';
-    const key = csvKey(compteId, date, type, montant, label);
+    let detail = iDetail>=0 && iDetail!==iLabel ? csvCleanLabel(r[iDetail], CSV_DETAIL_MAX) : '';
+    if (normTxt(detail)===normTxt(label)) detail = '';
+    const key = csvKey(compteId, date, type, montant, label); // le détail n'entre pas dans la clé : imports passés reconnus
     seen[key] = (seen[key]||0) + 1;
     const dup = seen[key] <= (existing[key]||0);
     const dupRec = !dup && recKeys.has([type, montant.toFixed(2), date.slice(0,7)].join('|'));
-    rows.push({i, date, label, type, montant, dup, dupRec, auto:csvAutoCateg(label,type)});
+    rows.push({i, date, label, detail, type, montant, dup, dupRec, auto:csvAutoCateg(`${label} ${detail}`,type)});
   });
   c.rows = rows; c.invalid = invalid;
   csvRenderPreview();
@@ -238,7 +275,7 @@ function csvRenderPreview() {
       <tr style="${(r.dup||r.dupRec)?'opacity:.6':''}">
         <td><input type="checkbox" ${csvIncluded(r)?'checked':''} data-onchange="csvToggleRow(${r.i}, this.checked)"></td>
         <td class="highlight">${r.date}</td>
-        <td>${esc(r.label)}</td>
+        <td>${esc(r.label)}${r.detail?`<div class="op-detail" title="${esc(r.detail)}">${esc(r.detail)}</div>`:''}</td>
         <td><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select></td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
         <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold">Déjà générée (récurrent)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
@@ -268,7 +305,9 @@ function csvConfirmImport() {
   const compteId = document.getElementById('csvCompte').value || null;
   const batch = 'imp_' + Date.now();
   sel.forEach(r=>{
-    state.budget.push({id:uid(), label:r.label, categ:csvCategOf(r), montant:r.montant, type:r.type, date:r.date, compteId, _importId:batch});
+    const op = {id:uid(), label:r.label, categ:csvCategOf(r), montant:r.montant, type:r.type, date:r.date, compteId, _importId:batch};
+    if (r.detail) op.detail = r.detail;
+    state.budget.push(op);
   });
   closeModal('modalImportCsv');
   csvImport = null;

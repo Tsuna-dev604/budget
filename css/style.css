@@ -626,6 +626,11 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   .plafond-reste{text-align:left}
 }
 
+/* Détail d'écriture d'une opération (motif, créancier, référence) : une ligne discrète sous le libellé */
+.op-detail{font-size:11.5px;font-weight:400;color:var(--text3);line-height:1.35;margin-top:2px;max-width:420px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.op-detail{max-width:none;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+
 /* ── Opérations : tableau à hauteur limitée, en-tête fixe ── */
 .ops-scroll{max-height:min(560px,62vh);overflow:auto}
 .ops-scroll thead th{position:sticky;top:0;z-index:1;background:var(--bg2)}
