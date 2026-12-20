@@ -94,6 +94,7 @@ function defaireVirementPoches(b) {
 // Mouvement lié à un autre écran (épargne programmée, vente ou dividende de titres) : modifiable là-bas seulement.
 function origineLiee(b) {
   if (b._versementActif) return 'Comptes › Épargne automatique';
+  if (b._creditId) return 'Patrimoine › Dettes (prélèvement automatique du crédit)';
   if (b._peaVenteId || b._peaDivId) return 'Investissements › Ventes & dividendes';
   if (b._peaAchatId) return 'Investissements › détail de la position (achat)';
   if (b._avMvtId) return 'Investissements › Assurance-vie (mouvements du contrat)';

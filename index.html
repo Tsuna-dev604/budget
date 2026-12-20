@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221b">
+<link rel="stylesheet" href="css/style.css?v=20261221c">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -652,7 +652,7 @@
           <div class="card-header"><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> Passifs — Dettes &amp; Crédits</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Libellé</th><th>Capital Restant Dû</th><th>Mensualité</th><th>Taux</th><th>Échéance</th><th></th></tr></thead>
+              <thead><tr><th>Libellé</th><th>Capital Restant Dû</th><th>Mensualité</th><th>Taux</th><th>Avancement</th><th></th></tr></thead>
               <tbody id="passifTbody"></tbody>
             </table>
           </div>
@@ -1615,6 +1615,15 @@
   </div>
 </div>
 
+<!-- Avancement d'un crédit (js/passifs.js) -->
+<div class="modal-overlay" id="modalCredit">
+  <div class="modal modal-wide">
+    <div class="modal-title"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> <span id="creditTitle">Crédit</span></div>
+    <div id="creditBody"></div>
+    <div class="modal-actions"><button class="btn" data-onclick="closeModal('modalCredit')">Fermer</button></div>
+  </div>
+</div>
+
 <!-- Modal Passif -->
 <div class="modal-overlay" id="modalPassif">
   <div class="modal">
@@ -1630,7 +1639,15 @@
       <div class="form-group"><label for="pTaux">Taux nominal (%)</label><input type="number" id="pTaux" step="0.01" placeholder="ex: 1.35"></div>
       <div class="form-group"><label for="pEcheance">Date d'échéance</label><input type="date" id="pEcheance"></div>
     </div>
-    <div class="form-group"><label for="pJour">Jour de prélèvement (1-31)</label><input type="number" id="pJour" min="1" max="31" value="1"></div>
+    <div class="grid-2">
+      <div class="form-group"><label for="pJour">Jour de prélèvement (1-31)</label><input type="number" id="pJour" min="1" max="31" value="1"></div>
+      <div class="form-group"><label for="pCapitalInitial">Montant emprunté (€) — facultatif</label><input type="number" id="pCapitalInitial" placeholder="ex: 200 000" title="Sert à afficher l'avancement du remboursement"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label for="pCompte">Prélèvement automatique sur</label><select id="pCompte" data-onchange="creditPrelevementChange()"></select></div>
+      <div class="form-group" id="pCategPrelevGroup"><label for="pCategPrelev">Catégorie de la dépense</label><select id="pCategPrelev"></select></div>
+    </div>
+    <p class="form-hint" id="pPrelevHint"></p>
     <div class="modal-actions">
       <button class="btn btn-danger" data-onclick="deletePassif(document.getElementById('pEditId').value)" id="pDeleteBtn" style="display:none">Supprimer</button>
       <button class="btn" data-onclick="closeModal('modalPassif')">Annuler</button>
@@ -2326,15 +2343,15 @@
 <script src="js/auth.js?v=20261207a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261221b"></script>
-<script src="js/budget.js?v=20261221a"></script>
+<script src="js/budget.js?v=20261221c"></script>
 <script src="js/comptes.js?v=20261221a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
 <script src="js/actifs.js?v=20261221a"></script>
 <script src="js/plafonds.js?v=20261209a"></script>
-<script src="js/coherence.js?v=20261220d"></script>
-<script src="js/passifs.js?v=20261221a"></script>
+<script src="js/coherence.js?v=20261221c"></script>
+<script src="js/passifs.js?v=20261221c"></script>
 <script src="js/patrimoine.js?v=20261220j"></script>
 <script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261209a"></script>
@@ -2346,7 +2363,7 @@
 <script src="js/inv-geo.js?v=20261207a"></script>
 <script src="js/market-data.js?v=20261206a"></script>
 <script src="js/salaire.js?v=20261207a"></script>
-<script src="js/transferts.js?v=20261220d"></script>
+<script src="js/transferts.js?v=20261221c"></script>
 <script src="js/compte-detail.js?v=20261207a"></script>
 <script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261209a"></script>
