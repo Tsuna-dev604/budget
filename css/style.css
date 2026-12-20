@@ -711,6 +711,19 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .famille-attrib-ligne select{width:auto;padding:4px 8px;font-size:12.5px}
 @media(max-width:600px){.famille-attrib{grid-template-columns:minmax(0,1fr)}.famille-enfants{grid-template-columns:minmax(0,1fr)}}
 
+/* ── Paramètres › Bandeau latéral : pages affichées et ordre (js/nav.js) ── */
+.nav-admin-row{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border:1px solid var(--border);border-radius:8px;background:var(--bg2)}
+.nav-admin-row.masquee .nav-admin-label{opacity:.55}
+.nav-admin-row.glisse{opacity:.4}
+.nav-admin-row.cible-avant{box-shadow:0 -2px 0 var(--gold)}
+.nav-admin-row.cible-apres{box-shadow:0 2px 0 var(--gold)}
+.nav-admin-grip{display:inline-flex;color:var(--text3);cursor:grab;padding:4px}
+.nav-admin-label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-size:13px;font-family:var(--font-body);
+  text-transform:none;letter-spacing:0;color:var(--text2)}
+.nav-admin-label input{width:auto}
+.nav-admin-icon{display:inline-flex;color:var(--text3)}
+.nav-admin-row .icon-btn:disabled{opacity:.3;cursor:default}
+
 /* ── Opérations : tableau à hauteur limitée, en-tête fixe ── */
 .ops-scroll{max-height:min(560px,62vh);overflow:auto}
 .ops-scroll thead th{position:sticky;top:0;z-index:1;background:var(--bg2)}
