@@ -29,6 +29,18 @@ function getTotalMensualitesPassifs() {
 function getPatrimoineNet() {
   return getTotalActifs() + getTotalComptes() - getTotalPassifs();
 }
+// Patrimoine brut : tout ce que l'on possède, sans retirer les dettes (= patrimoine net + dettes).
+function getPatrimoineBrut() {
+  return getTotalActifs() + getTotalComptes();
+}
+// Vue choisie pour le chiffre principal (Synthèse, menu latéral) : 'net' (par défaut) ou 'brut', mémorisée sur l'appareil.
+function vuePatrimoine() { try { return localStorage.getItem('vuePatrimoine')==='brut' ? 'brut' : 'net'; } catch { return 'net'; } }
+function setVuePatrimoine(v) {
+  try { localStorage.setItem('vuePatrimoine', v==='brut' ? 'brut' : 'net'); } catch {}
+  renderSyntheseKpis();
+  renderSidebarAccounts();
+}
+enregistrerActions({ vuePatrimoine: el => setVuePatrimoine(el.dataset.v) });
 
 // Épargne du mois calendaire en cours — sert de "capacité d'épargne mensuelle".
 // (Ne pas confondre avec l'épargne cumulée depuis toujours.)

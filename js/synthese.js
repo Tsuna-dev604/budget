@@ -31,10 +31,19 @@ function renderSyntheseKpis() {
   const var12 = getVariationPatrimoine(12);
   const var1 = getVariationPatrimoine(1);
 
-  document.getElementById('kpi-net').textContent = fmt(net);
+  const brut = vuePatrimoine()==='brut';
+  document.getElementById('kpi-net').textContent = fmt(brut ? getPatrimoineBrut() : net);
+  const titre = document.getElementById('kpi-net-title');
+  if (titre) titre.textContent = brut ? 'Patrimoine brut' : 'Patrimoine net';
+  document.querySelectorAll('[data-action="vuePatrimoine"]').forEach(b=>{
+    const actif = b.dataset.v===(brut ? 'brut' : 'net');
+    b.classList.toggle('active', actif); b.setAttribute('aria-pressed', String(actif));
+  });
   const subNet = document.getElementById('kpi-net-sub');
   if (subNet) {
-    subNet.textContent = var1 ? `${var1.delta>=0?'+':''}${fmt(var1.delta)} sur le mois` : 'Historique en cours de constitution';
+    subNet.textContent = brut
+      ? (dette>0 ? `net ${fmt(net)} · dettes ${fmt(dette)}` : 'Aucune dette : brut = net')
+      : var1 ? `${var1.delta>=0?'+':''}${fmt(var1.delta)} sur le mois` : 'Historique en cours de constitution';
   }
 
   const var12El = document.getElementById('kpi-var12');
@@ -100,7 +109,7 @@ function renderPatrimoineChart() {
   ['net','actifs','passifs'].forEach(k=>{ const cb = document.getElementById('serieToggle-'+k); if (cb) cb.checked = serieVisible(k); });
   const datasets = [];
   if (serieVisible('net')) datasets.push({label:'Patrimoine net', data:serie('net'), borderColor:cGold, backgroundColor:'transparent', tension:.3, borderWidth:2.5, pointRadius:2});
-  if (serieVisible('actifs')) datasets.push({label:'Total actifs', data:serie('actifs'), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
+  if (serieVisible('actifs')) datasets.push({label:'Patrimoine brut (actifs)', data:serie('actifs'), borderColor:cGreen, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
   if (serieVisible('passifs')) datasets.push({label:'Total dettes', data:serie('passifs'), borderColor:cRed, backgroundColor:'transparent', tension:.3, borderWidth:1.5, borderDash:[4,3], pointRadius:0});
 
   if (chartPatrimoineEvol) { chartPatrimoineEvol.destroy(); chartPatrimoineEvol=null; }

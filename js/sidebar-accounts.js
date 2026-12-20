@@ -60,8 +60,10 @@ function renderSidebarAccounts() {
   const closed = sidebarAccClosed();
   const money = v => `<span class="sacc-amount${v<0?' neg':''}" title="${esc(fmt(v))}">${esc(fmt(v,0))}</span>`;
   const net = getPatrimoineNet();
+  // En vue « brut » (Synthèse), l'en-tête montre ce que l'on possède sans retirer les dettes.
+  const brut = vuePatrimoine()==='brut';
   el.innerHTML = `
-    <div class="sacc-head" title="Somme de tous les groupes ci-dessous"><span>Patrimoine net</span>${money(net)}</div>
+    <div class="sacc-head" title="${brut ? `Tous les groupes sauf Dettes · net ${esc(fmt(net))}` : `Somme de tous les groupes ci-dessous · brut ${esc(fmt(getPatrimoineBrut()))}`}"><span>${brut ? 'Patrimoine brut' : 'Patrimoine net'}</span>${money(brut ? getPatrimoineBrut() : net)}</div>
     ${groups.map(g=>{
       const open = !closed.has(g.key);
       return `<div class="sacc-group${open?' open':''}">
