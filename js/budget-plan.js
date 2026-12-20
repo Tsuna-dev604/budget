@@ -7,8 +7,12 @@
 //              avant lui : un budget se reconduit tout seul, une modification vaut pour la suite.
 //    revenus : {'AAAA-MM': montant} — revenus attendus saisis (sinon estimés, voir revenusAttendus)
 //    notes   : {'AAAA-MM': texte}
-//  Une catégorie de dépense appartient à une seule ligne. Activité d'une ligne = dépenses du mois dans ses
-//  catégories (comptes inclus dans le budget, comme partout ailleurs). Disponible = report + alloué − activité.
+//  Une catégorie de dépense appartient à une seule ligne par personne. Activité d'une ligne = dépenses du mois
+//  dans ses catégories (comptes inclus dans le budget, comme partout ailleurs). Disponible = report + alloué − activité.
+//  Budget par personne (js/foyer.js) : une ligne peut porter `personne` (moi, id d'un membre, 'commun') et ne
+//  compte alors que les dépenses des comptes de cette personne. Une ligne « tout le foyer » (sans personne)
+//  compte les dépenses de ses catégories qui ne sont pas déjà suivies par une ligne personnelle : chaque
+//  dépense est comptée dans une seule ligne. Personne d'une dépense = titulaire de son compte (sans compte : moi).
 //  Report d'un mois sur l'autre, au choix par ligne :
 //    'aucun'   : chaque mois repart de zéro ;
 //    'surplus' : l'excédent est reporté, un dépassement est oublié ;
@@ -47,7 +51,29 @@ function planDepensesMois(ym) {
   }
   return planMemo.get(k);
 }
-const planActivite = (ym, l) => (l.categs||[]).reduce((s,c)=>s+(planDepensesMois(ym)[c]||0), 0);
+// Même chose, par catégorie ET personne : {'catégorie|personne': montant}.
+const personneDepense = b => b.compteId ? titulaireDe(state.comptes.find(c=>c.id===b.compteId)) : 'moi';
+function planDepensesPersonneMois(ym) {
+  const k = 'depp|'+ym;
+  if (!planMemo.has(k)) {
+    const m = Object.create(null);
+    getBudgetOps().forEach(b=>{ if (b.type==='depense' && b.date && b.date.startsWith(ym)) { const kk = (b.categ||CATEG_REPLI)+'|'+personneDepense(b); m[kk] = (m[kk]||0)+b.montant; } });
+    planMemo.set(k, m);
+  }
+  return planMemo.get(k);
+}
+// Personnes suivies par une ligne personnelle pour une catégorie.
+const personnesSuivies = c => new Set(planLignes().filter(x=>x.personne && (x.categs||[]).includes(c)).map(x=>x.personne));
+function planActivite(ym, l) {
+  const parP = planDepensesPersonneMois(ym);
+  return (l.categs||[]).reduce((s,c)=>{
+    if (l.personne) return s + (parP[c+'|'+l.personne]||0);
+    // Ligne du foyer : tout, sauf ce que suivent les lignes personnelles de cette catégorie.
+    let v = planDepensesMois(ym)[c]||0;
+    personnesSuivies(c).forEach(p=>{ v -= parP[c+'|'+p]||0; });
+    return s + v;
+  }, 0);
+}
 // Report entrant et disponible d'une ligne pour un mois.
 function planReport(ym, l) {
   const debut = planDebut();
@@ -87,8 +113,11 @@ function revenusAttendus(ym) {
   return {montant:revenusMoyens3Mois(ym), source:'moyenne 3 mois'};
 }
 // Épargne programmée (compte du budget → livret) : à réserver avant d'allouer.
+// Versements programmés sur une assurance-vie depuis un compte du budget : réservés de la même façon.
 const epargneProgrammeeMois = () => epargneCibles().filter(a=>a.mensuel>0 && compteExiste(a.compteSourceId) && compteDansBudget(a.compteSourceId))
-  .reduce((s,a)=>s+a.mensuel, 0);
+  .reduce((s,a)=>s+a.mensuel, 0)
+  + (state.assurancesVie||[]).filter(c=>assvProgrammeValide(c) && c.programme.compteId && compteExiste(c.programme.compteId) && compteDansBudget(c.programme.compteId))
+    .reduce((s,c)=>s+c.programme.montant, 0);
 
 // ── Synthèse du mois et contrôles de cohérence ──
 function planSynthese(ym) {
@@ -97,8 +126,14 @@ function planSynthese(ym) {
     return {l, alloue, activite, report, dispo: report + alloue - activite};
   });
   const sum = k => lignes.reduce((s,x)=>s+x[k], 0);
-  const assignees = new Set(planLignes().flatMap(l=>l.categs||[]));
-  const nonBudgete = Object.entries(planDepensesMois(ym)).filter(([c,v])=>v>0 && !assignees.has(c)).sort((a,b)=>b[1]-a[1]);
+  // Dépense hors budget : ni une ligne du foyer, ni une ligne de sa personne ne suit sa catégorie.
+  const foyer = new Set(planLignes().filter(l=>!l.personne).flatMap(l=>l.categs||[]));
+  const hors = Object.create(null);
+  Object.entries(planDepensesPersonneMois(ym)).forEach(([k,v])=>{
+    const i = k.lastIndexOf('|'), c = k.slice(0,i), p = k.slice(i+1);
+    if (v>0 && !foyer.has(c) && !personnesSuivies(c).has(p)) hors[c] = (hors[c]||0) + v;
+  });
+  const nonBudgete = Object.entries(hors).sort((a,b)=>b[1]-a[1]);
   const rev = revenusAttendus(ym), epargne = epargneProgrammeeMois();
   const alloue = sum('alloue');
   return {lignes, alloue, activite:sum('activite'), report:sum('report'), dispo:sum('dispo'),
@@ -107,6 +142,9 @@ function planSynthese(ym) {
 }
 function planControles(ym, s) {
   const out = [];
+  // Foyer : les comptes d'autres membres sont suivis, mais un compte joint ne compte que pour votre part.
+  if (foyerActif() && state.comptes.some(c=>!['moi','commun'].includes(titulaireDe(c))) && comptesJoints().some(c=>!jointFoyer(c)))
+    out.push({niv:'warn', txt:`Le compte joint ne compte que pour votre part, alors que les comptes d'autres membres du foyer sont suivis : ses dépenses sont sous-estimées. Mettez son titulaire sur « Commun » (page Famille).`});
   if (s.reste < -0.5) out.push({niv:'danger', txt:`Le budget dépasse les revenus attendus de <strong>${fmt(-s.reste,0)}</strong> (alloué ${fmt(s.alloue,0)} + épargne programmée ${fmt(s.epargne,0)} pour ${fmt(s.rev.montant,0)} de revenus).`});
   else if (s.reste > 0.5 && s.rev.montant>0) out.push({niv:'info', txt:`<strong>${fmt(s.reste,0)}</strong> de revenus attendus ne sont pas encore attribués : à allouer à une ligne ou à laisser en épargne.`});
   // Prélèvements fixes (récurrents, mensualités de crédit prélevées automatiquement) : chaque dépense fixe
@@ -115,9 +153,11 @@ function planControles(ym, s) {
   getRecurrents().filter(r=>r.type==='depense' && r.montant>0 && r.fromYear && r.fromMonth
     && `${r.fromYear}-${pad2(r.fromMonth)}`<=ym && !(r.toYear && r.toMonth && `${r.toYear}-${pad2(r.toMonth)}`<ym) && compteDansBudget(r.compteId))
     .concat((state.passifs||[]).filter(p=>p.compteId && p.mensualite>0 && p.crd>0 && compteDansBudget(p.compteId))
-      .map(p=>({label:`Échéance ${p.label}`, montant:p.mensualite, categ:p.categPrelev||'Banque'})))
+      .map(p=>({label:`Échéance ${p.label}`, montant:p.mensualite, categ:p.categPrelev||'Banque', compteId:p.compteId})))
     .forEach(r=>{
-      const l = planLignes().find(x=>(x.categs||[]).includes(r.categ||CATEG_REPLI));
+      const pers = r.compteId ? titulaireDe(state.comptes.find(c=>c.id===r.compteId)) : 'moi';
+      const avecCateg = planLignes().filter(x=>(x.categs||[]).includes(r.categ||CATEG_REPLI));
+      const l = avecCateg.find(x=>x.personne===pers) || avecCateg.find(x=>!x.personne);
       if (!l) { orphelins.push(r); return; }
       parLigne.set(l.id, {l, total:(parLigne.get(l.id)?.total||0)+r.montant});
     });
@@ -245,15 +285,29 @@ function openPlanLigne(ligneId, groupeId) {
   document.getElementById('plNom').value = l ? l.nom : '';
   document.getElementById('plGroupe').innerHTML = p.groupes.map(g=>`<option value="${esc(g.id)}"${(l?l.groupe.id:groupeId)===g.id?' selected':''}>${esc(g.nom)}</option>`).join('');
   document.getElementById('plReport').value = l ? (l.report||'aucun') : 'surplus';
-  const proprio = Object.create(null);
-  planLignes().forEach(x=>(x.categs||[]).forEach(c=>{ proprio[c] = x; }));
-  document.getElementById('plCategs').innerHTML = CATEG_DEPENSE.map(c=>{
-    const o = proprio[c], mien = l && o && o.id===l.id;
-    return `<label class="pl-categ"><input type="checkbox" value="${esc(c)}" ${mien?'checked':''}>
-      <span class="set-dot" style="background:${categColor(c)||'#95a5a6'}"></span>${esc(c)}${o && !mien ? `<small>${esc(o.nom)}</small>` : ''}</label>`;
-  }).join('');
+  // Personne (foyer) : la liste des catégories indique les lignes de la même personne.
+  const selP = document.getElementById('plPersonne');
+  selP.innerHTML = '<option value="">Tout le foyer</option>' + [...foyerMembres().map(m=>[m.id, m.prenom]), ['commun','Commun']]
+    .map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  selP.value = l?.personne || '';
+  selP.closest('.form-group').style.display = foyerActif() || l?.personne ? '' : 'none';
+  planLigneCategs(l);
   document.getElementById('plDeleteBtn').style.display = l ? '' : 'none';
   openModal('modalPlanLigne');
+}
+function planLigneCategs(l) {
+  if (l===undefined) { const id = document.getElementById('plId').value; l = planLignes().find(x=>x.id===id) || null; }
+  const pers = document.getElementById('plPersonne').value || '';
+  const coches = new Set([...document.querySelectorAll('#plCategs input:checked')].map(i=>i.value));
+  const proprio = Object.create(null);
+  planLignes().filter(x=>(x.personne||'')===pers).forEach(x=>(x.categs||[]).forEach(c=>{ proprio[c] = x; }));
+  const premiere = !document.querySelector('#plCategs input');
+  document.getElementById('plCategs').innerHTML = CATEG_DEPENSE.map(c=>{
+    const o = proprio[c], mien = l && o && o.id===l.id;
+    const coche = premiere ? mien : coches.has(c);
+    return `<label class="pl-categ"><input type="checkbox" value="${esc(c)}" ${coche?'checked':''}>
+      <span class="set-dot" style="background:${categColor(c)||'#95a5a6'}"></span>${esc(c)}${o && !mien ? `<small>${esc(o.nom)}</small>` : ''}</label>`;
+  }).join('');
 }
 function savePlanLigne() {
   const p = getPlan(); if (!p) return;
@@ -264,10 +318,12 @@ function savePlanLigne() {
   if (!nom) { notify('Nom requis', true); return; }
   if (!groupe) { notify('Groupe requis', true); return; }
   const ligne = {id: id||uid(), nom, categs, report: document.getElementById('plReport').value in REPORTS ? document.getElementById('plReport').value : 'aucun'};
-  // Une catégorie n'appartient qu'à une ligne : on la retire des autres.
+  const personne = document.getElementById('plPersonne').value;
+  if (personne && (personne==='commun' || foyerMembre(personne))) ligne.personne = personne;
+  // Une catégorie n'appartient qu'à une ligne de la même personne : on la retire des autres.
   p.groupes.forEach(g=>{
     g.lignes = g.lignes.filter(x=>x.id!==ligne.id);
-    g.lignes.forEach(x=>{ x.categs = (x.categs||[]).filter(c=>!categs.includes(c)); });
+    g.lignes.forEach(x=>{ if ((x.personne||'')===(ligne.personne||'')) x.categs = (x.categs||[]).filter(c=>!categs.includes(c)); });
   });
   // Modification dans le même groupe : la ligne garde sa place ; sinon elle va en fin de groupe.
   const avant = id ? planOrdreAvantEdition : null;
@@ -401,6 +457,7 @@ function renderPlanBudget() {
       const rythme = enCours ? Math.min(100, (+today().slice(8,10))/jours*100) : null;
       return `<tr class="pl-line">
         <td><div class="pl-line-head"><span class="pl-line-name">${esc(x.l.nom)}</span>
+          ${x.l.personne ? `<span class="pl-tag pl-personne" title="Dépenses des comptes de cette personne seulement"><span class="famille-pastille sm" style="background:${couleurTitulaire(x.l.personne)}"></span> ${esc(nomTitulaire(x.l.personne))}</span>` : ''}
           ${REPORT_COURT[x.l.report||'aucun'] ? `<span class="pl-tag">${REPORT_COURT[x.l.report]}</span>` : ''}
           ${x.report ? `<span class="pl-tag" title="Report du mois précédent">${x.report>0?'+':'−'}${fmt(Math.abs(x.report),0)} reporté</span>` : ''}
           <span class="pl-line-etat">${etat}</span></div>

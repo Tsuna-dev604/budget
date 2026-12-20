@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221e">
+<link rel="stylesheet" href="css/style.css?v=20261221f">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -520,6 +520,12 @@
         </div>
         <div id="prevChartWrap" class="chart-wrap" style="height:240px"><canvas id="chartPrevision"></canvas></div>
         <div id="prevList" class="prev-list"></div>
+      </div>
+
+      <!-- Échéancier (js/foyer.js) -->
+      <div class="card page-block" data-block="echeancier" data-span="12" data-label="Échéancier">
+        <div class="card-header"><div><span class="card-title">Échéancier</span><div class="card-sub">Prochains prélèvements, versements et revenus, tous comptes confondus</div></div></div>
+        <div id="comptesEcheancier"></div>
       </div>
 
       <!-- Épargne automatique : virements programmés compte → livret -->
@@ -1253,10 +1259,12 @@
       <div class="form-group"><label for="plNom">Nom</label><input type="text" id="plNom" maxlength="60" placeholder="ex : Courses"></div>
       <div class="form-group"><label for="plGroupe">Groupe</label><select id="plGroupe"></select></div>
     </div>
+    <div class="form-group"><label for="plPersonne">Personne</label><select id="plPersonne" data-onchange="planLigneCategs()"></select>
+      <p class="form-hint" style="margin-top:4px">Une personne : seules les dépenses de ses comptes comptent (ex. « Loisirs de Thomas »). Tout le foyer : le reste de ces catégories.</p></div>
     <div class="form-group"><label for="plReport">D'un mois sur l'autre</label>
       <select id="plReport"><option value="aucun">Repart de zéro chaque mois</option><option value="surplus">Reporte l'excédent (un dépassement est oublié)</option><option value="tout">Reporte l'excédent et le dépassement</option></select></div>
     <div class="form-group"><span class="settings-label" style="display:block">Catégories suivies</span>
-      <p class="form-hint" style="margin:0 0 8px">Une catégorie n'appartient qu'à une ligne : la cocher ici la retire de sa ligne actuelle (indiquée en gris).</p>
+      <p class="form-hint" style="margin:0 0 8px">Une catégorie n'appartient qu'à une ligne par personne : la cocher ici la retire de sa ligne actuelle (indiquée en gris).</p>
       <div id="plCategs" class="pl-categs"></div></div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="plDeleteBtn" style="margin-right:auto" data-onclick="deletePlanLigne()">Supprimer</button>
@@ -2139,6 +2147,27 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modalArgentPoche">
+  <div class="modal">
+    <div class="modal-title" id="apocheTitle">Argent de poche</div>
+    <input type="hidden" id="apocheEnfant">
+    <div class="grid-2">
+      <div class="form-group"><label for="apocheMontant">Montant / mois (€)</label><input type="number" id="apocheMontant" step="0.01" min="0" placeholder="ex: 20"></div>
+      <div class="form-group"><label for="apocheJour">Jour du mois</label><input type="number" id="apocheJour" min="1" max="31" value="1"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label for="apocheSource">Versé depuis</label><select id="apocheSource"></select></div>
+      <div class="form-group"><label for="apocheDest">Vers</label><select id="apocheDest" data-onchange="argentPocheAide()"></select></div>
+    </div>
+    <p class="form-hint" id="apocheAide"></p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="stopArgentPoche()" id="apocheStop" style="display:none">Arrêter</button>
+      <button class="btn" data-onclick="closeModal('modalArgentPoche')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveArgentPoche()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════ ASSURANCE-VIE (js/assurance-vie.js) ═══════ -->
 <div class="modal-overlay" id="modalAssvContrat">
   <div class="modal">
@@ -2398,12 +2427,12 @@
 <script src="js/compte-detail.js?v=20261207a"></script>
 <script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261209a"></script>
-<script src="js/budget-plan.js?v=20261221d"></script>
+<script src="js/budget-plan.js?v=20261221f"></script>
 <script src="js/flux.js?v=20261221a"></script>
 <script src="js/prevision.js?v=20261221e"></script>
 <script src="js/immobilier.js?v=20261221d"></script>
 <script src="js/sidebar-accounts.js?v=20261221d"></script>
-<script src="js/render.js?v=20261221e"></script>
+<script src="js/render.js?v=20261221f"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/sauvegarde-locale.js?v=20261221a"></script>
 <script src="js/import-export.js?v=20261221e"></script>
@@ -2411,7 +2440,7 @@
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261221e"></script>
 <script src="js/projets.js?v=20261210b"></script>
-<script src="js/foyer.js?v=20261221e"></script>
+<script src="js/foyer.js?v=20261221f"></script>
 <script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261207a"></script>
 <script src="js/demo-data.js?v=20261210a"></script>

@@ -9,7 +9,7 @@ const RENDUS_SECTION = {
   synthese:    ['renderSynthese'],
   plan:        ['renderPlanBudget'],                       // js/budget-plan.js
   budget:      ['renderBudgetTable'],
-  comptes:     ['renderComptes', 'renderLiquidites', 'renderVirementsEpargne', 'renderTransferts', 'renderPrevision'],
+  comptes:     ['renderEcheancierComptes', 'renderComptes', 'renderLiquidites', 'renderVirementsEpargne', 'renderTransferts', 'renderPrevision'],
   actifs:      ['renderActifs', 'renderPassifs', 'renderPatrimoineAllocation', 'renderPatrimoineVariation',
                 'renderPatrimoineHistorique', 'renderPlafonds', 'renderCoherence'],
   immobilier:  ['renderImmobilier'],
