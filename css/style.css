@@ -744,6 +744,20 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .secours-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}
 .secours-actions{display:flex;gap:6px}
 
+/* ── Aide (js/aide.js) ── */
+.aide-recherche{max-width:280px}
+.aide-h{font-size:13px;font-weight:600;margin:18px 0 8px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.aide-h:first-child{margin-top:0}
+.aide-etapes{list-style:none;counter-reset:etape;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.aide-etapes li{counter-increment:etape;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+.aide-etapes li::before{content:counter(etape);flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#fff;font-size:12px;font-weight:600}
+.aide-etapes li>div{flex:1;min-width:0}
+.aide-etapes p,.aide-item p{margin:3px 0 0;font-size:13px;color:var(--text2);line-height:1.5}
+.aide-item{border-bottom:1px solid var(--border);padding:10px 2px}
+.aide-item summary{cursor:pointer;font-weight:500;font-size:13.5px}
+.aide-item[open] summary{margin-bottom:4px}
+.aide-item .ic,.aide-etapes .ic{width:12px;height:12px;vertical-align:middle}
+
 /* ── Import CSV : origine de la catégorie proposée (js/categ-auto.js) ── */
 .csv-source{font-size:10.5px;line-height:1;margin-top:3px;color:var(--text3)}
 .csv-source-dico{color:var(--gold)}

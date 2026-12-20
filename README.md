@@ -8,26 +8,26 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 
 | Page | Contenu |
 |---|---|
-| **Synthèse** | Patrimoine net, dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année), paiements récurrents des 30 prochains jours |
-| **Budget** | Plan mensuel par groupes et lignes (une ou plusieurs catégories par ligne) : alloué, activité, disponible, report d'un mois sur l'autre au choix (aucun, excédent, excédent et dépassement), revenus attendus et reste à attribuer, contrôles de cohérence, alloué vs dépensé sur 6 mois, note du mois |
-| **Opérations** | Revenus, dépenses et virements (tableau à hauteur limitée), période (une année, un mois ou toutes les années pour le cumul depuis le début), recherche et filtres (compte, catégorie, type), flux d'argent (diagramme de Sankey), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, modification groupée (catégorie, compte, suppression), import CSV |
-| **Comptes** | Comptes bancaires et soldes à ce jour, virements entre comptes, solde prévu à 30 / 60 / 90 jours avec alerte de découvert, épargne automatique, historique des soldes |
+| **Synthèse** | Patrimoine net ou brut (bouton Net / Brut), dettes, évolution dans le temps, « Où va mon argent ? » (mois, trimestre, année), paiements récurrents des 30 prochains jours |
+| **Budget** | Plan mensuel par groupes et lignes (une ou plusieurs catégories par ligne) : alloué, activité, disponible, report d'un mois sur l'autre au choix (aucun, excédent, excédent et dépassement), revenus attendus et reste à attribuer (épargne automatique et versements programmés d'assurance-vie réservés), lignes rattachées à une personne du foyer, contrôles de cohérence, alloué vs dépensé sur 6 mois, note du mois |
+| **Opérations** | Revenus, dépenses et virements (tableau à hauteur limitée), période (une année, un mois ou toutes les années pour le cumul depuis le début), recherche et filtres (compte, catégorie, type), flux d'argent (diagramme de Sankey), revenus / dépenses / taux d'épargne sur 12 mois, récapitulatifs par période, évolution des dépenses par catégorie, modification groupée (catégorie, compte, suppression), import CSV avec catégorisation automatique |
+| **Comptes** | Comptes bancaires et soldes à ce jour, virements entre comptes, solde prévu à 30 / 60 / 90 jours avec alerte de découvert, échéancier des 30 / 60 prochains jours, épargne automatique, mois de dépenses couverts (livrets « hors argent disponible » exclus), rapprochement bancaire, historique des soldes |
 | **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, plafonds des enveloppes (Livret A, LDDS, LEP, Livret Jeune, PEL, CEL, PEA, PEA-PME), contrôle de cohérence (identité comptable, doublons probables, argent crédité sans débit), allocation, variation mensuelle |
 | **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, performance réelle (TRI et rendement pondéré par le temps), rééquilibrage selon une allocation cible, conversion des devises (taux BCE), fiscalité estimée, cours en ligne, frais et gain net (cascade du gain brut au net en poche, seuil de rentabilité par ligne, cap des 5 ans du PEA), carte de l'exposition géographique |
-| **Investissements › Assurance-vie** | Contrats et supports (fonds euros, unités de compte : actions, obligations, immobilier, monétaire…), versements, rachats, arbitrages, intérêts et frais ; valeur, plus-value, TRI, répartition par classe d'actifs, date des 8 ans et impôt estimé en cas de rachat |
+| **Investissements › Assurance-vie** | Contrats et supports (fonds euros, unités de compte : actions, obligations, immobilier, monétaire…), versements, rachats, arbitrages, intérêts et frais, versements programmés chaque mois ; valeur, plus-value, TRI, répartition par classe d'actifs, date des 8 ans et impôt estimé en cas de rachat |
 | **Crédits** | Prélèvement automatique de la mensualité, assurance emprunteur séparée, avancement du remboursement (barre, fin estimée, intérêts restants, graphique annuel) |
-| **Famille** | Membres du foyer (conjoint, enfants) et titulaire de chaque compte, livret, placement, bien et dette ; patrimoine, revenus et dépenses par personne ; épargne des enfants face aux plafonds ; virements entre membres ; compte joint « commun » compté à 100 % ; filtre des opérations par personne |
+| **Famille** | Membres du foyer (conjoint, enfants) et titulaire de chaque compte, livret, placement, bien et dette ; patrimoine, revenus et dépenses par personne ; épargne des enfants face aux plafonds ; virements entre membres ; compte joint « commun » compté à 100 % ; filtre des opérations par personne ; évolution du patrimoine de chacun ; échéancier du foyer ; argent de poche des enfants |
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Projets** | Argent mis de côté sur un compte courant pour un achat à venir (cadeau, voyage, apport…) : montant réservé, mise de côté mensuelle, rythme nécessaire jusqu'à l'échéance, solde réellement libre par compte, réalisation avec création de la dépense |
 | **Compte joint** | Clé de répartition (50 / 50, prorata des revenus, prorata du reste à vivre, pourcentage), contributions de chacun, dépenses communes, montant à régulariser, détail par mois, avances et remboursements entre vous |
 | **Objectifs** | Suivi d'objectifs financiers |
-| **Paramètres** | Rubriques : Apparence (6 thèmes de couleur + 3 thèmes graphiques Éditorial, Néon, Imaginaire, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
+| **Paramètres** | Rubriques : Apparence (6 thèmes de couleur + 3 thèmes graphiques Éditorial, Néon, Imaginaire, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export (JSON, versions en ligne, copies de secours locales), Bandeau latéral (pages affichées et ordre), Cours en ligne, Devises, Tutoriel et FAQ |
 
 Points notables :
 
 - **Opérations récurrentes** : plusieurs salaires, virements ou dépenses fixes, chacun ajouté au Budget le jour choisi du mois (1 à 31, les jours 29-31 tombent le dernier jour des mois courts), jamais en avance. Les mois manqués sont rattrapés à l'ouverture, la prochaine échéance est affichée, et le bouton « Appliquer les échéances » force la synchronisation.
-- **Crédits** : le capital restant dû diminue chaque mois (mensualité moins intérêts) au jour de prélèvement. Un bien immobilier avec crédit est rattaché à un passif unique, donc la dette n'est comptée qu'une fois dans le patrimoine net.
+- **Crédits** : le capital restant dû diminue chaque mois (mensualité moins intérêts) au jour de prélèvement. Avec un compte de prélèvement, la mensualité et l'assurance emprunteur (saisie à part) sont débitées automatiquement dans le Budget (opération liée au crédit) ; la fiche du crédit montre l'avancement (capital remboursé, fin estimée, intérêts restants, graphique annuel). Un bien immobilier avec crédit est rattaché à un passif unique, donc la dette n'est comptée qu'une fois dans le patrimoine net.
 - **Épargne automatique** (page Liquidités) : un virement mensuel programmé d'un compte vers un livret, un PEL ou une assurance-vie. Au jour choisi, le compte est débité et le livret crédité. L'opération est enregistrée dans le Budget comme un **virement** (badge « Épargne ») : ni dépense ni revenu, elle ne fausse ni les dépenses, ni le taux d'épargne, et le patrimoine net ne change pas. Supprimer un virement du Budget propose d'annuler aussi son effet sur le livret. Sans compte source, le livret est crédité sans débit (le patrimoine net augmente alors d'autant).
 - **Projets** : l'argent reste sur le compte courant, rien n'est viré. Un projet réserve une part du solde : une mise de côté mensuelle (calculée mois par mois, du mois de début au mois en cours, jamais en avance, jusqu'à la cible ou l'échéance ; changer la mensualité ne vaut qu'à partir du mois en cours, les mois passés gardent l'ancienne, et un retrait n'est jamais effacé : les mois suivants complètent à nouveau jusqu'à la cible) et des ajouts ou retraits ponctuels. La page Projets et la carte de chaque compte montrent le solde **libre** (solde − réservé) et signalent un compte dont les réservations dépassent le solde. « Réaliser » archive le projet et peut ajouter l'achat comme dépense ordinaire du compte ; « remettre en cours » propose de supprimer cette dépense.
 - **Compte joint** (js/joint.js) : un compte courant déclaré joint porte le prénom de l'autre personne et une clé de répartition, calculée dans la fenêtre « Clé de répartition » (parts égales, prorata des revenus avec reprise de vos revenus moyens, prorata du reste à vivre, ou pourcentage) avec les virements mensuels qui en découlent.
@@ -35,7 +35,7 @@ Points notables :
   - *À régulariser* = vos contributions − votre part × total des contributions. Positif : l'autre vous doit ce montant ; négatif : vous le lui devez. Le versement sur le joint qui rétablit la proportion est aussi proposé. Un remboursement entre vous se saisit dans Opérations (« Remboursement versé à / reçu de ») ou sur la page s'il ne passe pas par vos comptes.
   - *Budget et patrimoine* : seule votre part des dépenses et revenus communs (et des avances de l'autre) compte dans le budget, les versements de l'autre ne sont pas vos revenus, un remboursement entre vous n'est ni un revenu ni une dépense, et seule votre part du solde entre dans le patrimoine net. Le solde affiché sur la carte du compte reste le solde bancaire complet.
 - **PEA / CTO à deux niveaux** : une ligne par titre (quantité, PRU moyen, rendement), qui se déplie pour détailler les achats à prix et dates différents.
-- **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, catégorisation automatique (vos règles, puis vos habitudes par commerçant, puis un dictionnaire d'enseignes françaises, tout en local), annulation du dernier import. Le fichier est lu localement dans le navigateur.
+- **Import CSV** de relevés bancaires : colonne « Détail » facultative (motif, créancier), format de date détecté (JJ/MM ou MM/JJ), aperçu obligatoire, règle créée depuis une ligne de l'aperçu, détection des doublons, catégorisation automatique (vos règles, puis vos habitudes par commerçant, puis un dictionnaire d'enseignes françaises, tout en local), annulation du dernier import. Le fichier est lu localement dans le navigateur.
 - **Rapprochement bancaire** (page Comptes) : saisissez le solde affiché par la banque à une date ; l'écart avec le solde calculé est affiché sur la carte du compte et dans Patrimoine › Cohérence. « Corriger » ajoute une opération d'ajustement datée du relevé (à n'utiliser qu'après avoir cherché l'opération manquante).
 - **Remboursements** : un revenu peut être rattaché à la catégorie de dépense qu'il rembourse (santé, article retourné…). Le compte est crédité, mais le montant vient en moins de cette dépense dans les récapitulatifs, le budget mensuel, le flux d'argent et le taux d'épargne, au lieu de gonfler les revenus.
 - **Virements entre tous les comptes** (ponctuels ou récurrents) : comptes courants, livrets et autres actifs d'épargne (PEL, assurance-vie…), espèces des PEA / CTO. La poche de départ est débitée, celle d'arrivée créditée ; ni revenu ni dépense, le patrimoine net ne change pas. La valeur d'un livret change le jour du virement (un virement daté dans le futur s'applique ce jour-là) ; supprimer ou modifier le virement défait son effet. Un apport sur un PEA compte dans ses versements (plafond). Bouton « Virement » sur la page Opérations, sur chaque livret (Patrimoine) et sur chaque compte-titres (Investissements).
@@ -43,6 +43,7 @@ Points notables :
 - **Assurance-vie** (js/assurance-vie.js, vue « Assurance-vie » de la page Investissements) : un contrat regroupe des supports. Un fonds euros se suit en euros, une unité de compte en parts (montant ÷ valeur liquidative du jour du mouvement), valorisée à la dernière VL connue (saisie, mouvement ou cours en ligne si un ticker est renseigné).
   - *Mouvements* : versement (frais d'entrée, répartition entre supports, débit facultatif d'un compte courant), rachat (crédit facultatif d'un compte courant, montant reçu après impôts), arbitrage (désinvesti = investi + frais), intérêts du fonds euros (avec les prélèvements sociaux retenus), frais de gestion. Aucun support ne peut sortir plus que son encours.
   - *Fiscalité estimée* (versements depuis le 27/09/2017) : part de gains d'un rachat = rachat × gains ÷ valeur du contrat ; avant 8 ans 12,8 % ; après 8 ans abattement annuel (4 600 € ou 9 200 € en couple) puis 7,5 % (12,8 % pour la fraction des primes au-delà de 150 000 €, tous contrats) ; prélèvements sociaux 17,2 %, sauf sur les intérêts des fonds euros qui les ont déjà supportés.
+  - *Versements programmés* : un montant chaque mois, réparti entre les supports, débité d'un compte courant au jour choisi ; anticipés dans le solde prévu et réservés dans le budget.
   - *Reprise* : une assurance-vie saisie comme simple actif (Patrimoine) peut être convertie en contrat (fonds euros crédité de sa valeur, actif retiré pour ne pas compter deux fois le même argent).
 - **Ventes et dividendes** : une vente ou un dividende peut être crédité sur un compte courant (virement entrant pour une vente, revenu « Dividendes » pour un dividende), l'opération du Budget restant liée au mouvement.
 - **Devises** : les positions en USD, GBP, CHF, JPY ou CAD sont converties en euros au taux de référence de la BCE (API publique Frankfurter, une mise à jour par jour), ou à un taux saisi dans Paramètres › Devises. Chaque achat et chaque vente garde le taux du jour de l'opération (pré-rempli avec le taux BCE de la date), ce qui intègre l'effet de change dans le prix de revient et la plus-value.
@@ -52,6 +53,9 @@ Points notables :
 - **Plafonds** : marge restante par enveloppe. Livrets et plans logement comparés sur le solde ; PEA / PEA-PME sur les versements reconstitués à partir des achats (les rachats financés par une vente ou un dividende restés dans le plan ne comptent pas), cumul PEA + PEA-PME limité à 225 000 €. L'enveloppe est détectée d'après le libellé ou choisie dans la fiche de l'actif.
 - **Solde prévu** : solde du jour + opérations futures saisies + échéances récurrentes non encore générées + épargne programmée, avec en option les dépenses courantes estimées (moyenne des 3 derniers mois complets). Un découvert prévu à 30 jours apparaît dans Synthèse › Points à surveiller.
 - **Budget mensuel** (state.budgetPlan) : un mois sans saisie reprend les montants du dernier mois saisi, si bien qu'une modification vaut pour ce mois et les suivants. Une catégorie de dépense n'appartient qu'à une ligne. Les contrôles signalent un budget supérieur aux revenus attendus, une dépense fixe (récurrente) non couverte par sa ligne et les dépenses hors de toute ligne. L'ancien « budget prévisionnel vs réel » sert à pré-remplir le premier budget.
+- **Foyer** (js/foyer.js) : chaque compte, actif, placement et dette a un titulaire (vous, un membre, ou « Commun »). Une ligne du budget peut être rattachée à une personne : elle ne compte que les dépenses de ses comptes, la ligne « foyer » de la même catégorie compte le reste. L'**argent de poche** est un récurrent lié à l'enfant : virement vers son compte s'il est suivi (ses achats sont comptés quand il dépense), sinon dépense « Argent de poche ». L'**échéancier** regroupe les mouvements prévus de tous les comptes (opérations datées, récurrents, épargne, versements d'assurance-vie, mensualités), un virement entre deux comptes suivis tenant sur une ligne.
+- **Catégorisation automatique** (js/categ-auto.js) : vos règles d'import, puis la catégorie que vous donnez le plus souvent au même commerçant (au moins 60 % de ses opérations), puis un dictionnaire d'enseignes françaises (catégorie retenue seulement si elle existe chez vous). L'origine est affichée dans l'aperçu ; les commerçants trop vagues restent en « Autre ».
+- **Aide** (Paramètres › Tutoriel et FAQ, js/aide.js) : prise en main en six étapes, guide de chaque page et questions fréquentes, avec recherche.
 - **Cohérence du patrimoine** : les espèces restées sur un compte-titres (ventes et dividendes non crédités sur un compte courant) sont comptées dans le patrimoine ; un achat de titres peut être « payé depuis » un compte courant (débit lié, comme les ventes et les dividendes).
 - Menu latéral rétractable, 6 thèmes de couleur, 3 thèmes graphiques (typographie et décors propres) et une couleur d'accent au choix, synchronisés avec le compte.
 
@@ -195,12 +199,18 @@ js/
   salaire.js          Opérations récurrentes
   epargne.js          Épargne automatique (virements compte → livret)
   comptes.js          Comptes et soldes, remboursements (vueAnalyse)
+  compte-detail.js    Détail d'un compte ou d'un livret (clic dans le bandeau latéral)
+  liquidites.js       Liquidités, mois de dépenses couverts
+  sidebar-accounts.js Comptes et placements dans le bandeau latéral
+  synthese.js         Page Synthèse (patrimoine net / brut, points à surveiller)
   rapprochement.js    Rapprochement bancaire (solde constaté vs calculé)
   actifs.js           Actifs
   passifs.js          Passifs
   patrimoine*.js      Patrimoine net, allocation, détail
   immobilier.js       Biens, crédits, loyers
   pea.js              PEA / CTO : positions et achats
+  inv-frais.js        Frais, gain net et seuil de rentabilité
+  inv-geo.js          Exposition géographique (indices, carte)
   assurance-vie.js    Assurance-vie : contrats, supports, mouvements, fiscalité au rachat
   devises.js          Taux de change (BCE / saisie manuelle) et conversion en euros
   performance.js      TRI, rendement pondéré par le temps, rééquilibrage
@@ -212,10 +222,12 @@ js/
   market-data.js      Cours en ligne (Alpha Vantage)
   simulations.js      Simulations
   objectifs.js        Objectifs
+  projets.js          Projets (argent réservé sur un compte courant)
   foyer.js            Foyer : membres, titulaires, page Famille (patrimoine et flux par personne)
   joint.js            Compte joint : clé de répartition, contributions, régularisation
   import-csv.js       Import CSV de relevés
-  sauvegarde-locale.jsCopies de secours quotidiennes dans le navigateur (IndexedDB, 7 jours)
+  categ-auto.js       Catégorisation automatique (règles, habitudes, dictionnaire d'enseignes)
+  sauvegarde-locale.js Copies de secours quotidiennes dans le navigateur (IndexedDB, 7 jours)
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma
   demo-data.js        Données de démonstration
   transferts.js       Virements entre comptes courants, livrets et comptes-titres
@@ -224,6 +236,7 @@ js/
   layout.js           Disposition des pages (ordre, taille, visibilité des blocs)
   nav.js, theme.js    Navigation latérale, thèmes et couleur d'accent
   historique.js       Annuler / rétablir, versions enregistrées en ligne
+  aide.js             Tutoriel et FAQ (Paramètres › Aide)
   main.js             Initialisation
 tests/                Tests des calculs (node --test)
 ```
@@ -235,6 +248,7 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 - Les données sont enregistrées dans votre projet Supabase, sous votre compte.
 - **Annuler / rétablir** : Ctrl+Z et Ctrl+Maj+Z (hors champ de saisie), ou le bouton « Annuler » qui apparaît après chaque modification. Les 20 dernières modifications de la session sont annulables.
 - **Versions en ligne** : voir la table `budget_data_versions` ci-dessus.
+- **Copies de secours locales** : une copie par jour dans le navigateur (IndexedDB), les 7 dernières conservées, restaurables depuis Paramètres › Import / Export. Elles restent sur l'appareil.
 - **Export / import JSON** (Paramètres) : pensez à sauvegarder régulièrement.
   - Le fichier exporté est une enveloppe `{app, schemaVersion, exportedAt, counts, checksum, data}` ; `checksum` est l'empreinte SHA-256 de `data` (JSON canonique, clés triées). Une empreinte absente ou différente (fichier modifié à la main) est signalée dans la confirmation, sans bloquer l'import : la validation de la forme des données reste, elle, obligatoire.
   - La clé Alpha Vantage n'est jamais écrite dans l'export ; à l'import, la clé locale est conservée.
@@ -251,7 +265,7 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 ## Limites connues
 
 - La valeur passée du portefeuille de titres n'est connue qu'à partir des jours où l'application a été ouverte (pas d'historique de cours rétroactif).
-- Le capital restant dû des crédits baisse chaque mois, mais le **paiement de la mensualité** reste à saisir dans le Budget (par exemple en dépense récurrente) : il n'est pas généré automatiquement.
+- La mensualité d'un crédit n'est débitée automatiquement que si un compte de prélèvement est renseigné dans sa fiche.
 - Les intérêts des livrets ne sont pas capitalisés automatiquement : seul le virement mensuel l'est.
 - Les calculs fiscaux sont des **estimations indicatives**, pas un conseil fiscal ou financier.
 - L'application est conçue pour un usage personnel, un utilisateur par compte. Pour un compte joint, l'autre personne n'a pas d'accès : ses versements et avances sont saisis par vous.
