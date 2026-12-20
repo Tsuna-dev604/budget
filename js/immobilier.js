@@ -36,7 +36,7 @@ function openChargeModal(id) {
   document.getElementById('chargeDeleteBtn').style.display = c ? 'inline-block' : 'none';
   openModal('modalCharge');
 }
-function openImmoActifModal() { document.getElementById('immoActifTitle').textContent='Nouveau Bien Immobilier'; document.getElementById('immoEditActifId').value=''; ['immoLabel','immoAdresse'].forEach(id=>document.getElementById(id).value=''); ['immoValeur','immoAcquisition','immoLoyer','immoCreditCRD','immoCreditMens','immoTauxCredit'].forEach(id=>document.getElementById(id).value=''); document.getElementById('immoApprec').value='2'; document.getElementById('immoFiscal').value='nu'; openModal('modalImmoActif'); }
+function openImmoActifModal() { document.getElementById('immoActifTitle').textContent='Nouveau Bien Immobilier'; document.getElementById('immoEditActifId').value=''; ['immoLabel','immoAdresse'].forEach(id=>document.getElementById(id).value=''); ['immoValeur','immoAcquisition','immoLoyer','immoCreditCRD','immoCreditMens','immoTauxCredit'].forEach(id=>document.getElementById(id).value=''); document.getElementById('immoApprec').value='2'; document.getElementById('immoFiscal').value='nu'; foyerChamp('immoTitulaire'); openModal('modalImmoActif'); }
 
 function saveImmoBien() {
   const editId = document.getElementById('immoEditActifId').value;
@@ -51,7 +51,7 @@ function saveImmoBien() {
   const fiscal = document.getElementById('immoFiscal').value;
   const adresse = document.getElementById('immoAdresse').value.trim();
   if (!label||valeur<=0){notify('Libellé et valeur requis',true);return;}
-  const bien = {id:editId||uid(), label, valeur, acquisition, loyer, creditCRD, creditMens, tauxCredit, apprec, fiscal, adresse};
+  const bien = foyerAppliquer({id:editId||uid(), label, valeur, acquisition, loyer, creditCRD, creditMens, tauxCredit, apprec, fiscal, adresse}, 'immoTitulaire');
   if (editId) {
     const idx = state.immoBiens.findIndex(b=>b.id===editId);
     if (idx>=0) {
@@ -123,6 +123,7 @@ function openEditImmoBien(id) {
   document.getElementById('immoTauxCredit').value = b.tauxCredit||'';
   document.getElementById('immoApprec').value = b.apprec||2;
   document.getElementById('immoFiscal').value = b.fiscal||'nu';
+  foyerChamp('immoTitulaire', b.titulaire);
   document.getElementById('immoAdresse').value = b.adresse||'';
   openModal('modalImmoActif');
 }

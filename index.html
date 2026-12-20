@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220j">
+<link rel="stylesheet" href="css/style.css?v=20261221a">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -86,6 +86,7 @@
       <div class="nav-item" data-section="immobilier" title="Immobilier" data-onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
       <div class="nav-item" data-section="simulations" title="Simulations" data-onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
       <div class="nav-item" data-section="projets" title="Projets" data-onclick="showSection('projets',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-gift"></use></svg></span><span class="nav-label">Projets</span></div>
+      <div class="nav-item" data-section="famille" title="Famille" data-onclick="showSection('famille',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Famille</span></div>
       <div class="nav-item" data-section="joint" title="Compte joint" data-onclick="showSection('joint',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Compte joint</span></div>
       <div class="nav-item" data-section="objectifs" title="Objectifs" data-onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
@@ -1029,6 +1030,14 @@
     </section>
 
     <!-- ═══════ COMPTE JOINT (js/joint.js) ═══════ -->
+    <section id="famille" class="section">
+      <div class="page-head">
+        <div><h2 class="section-title">Famille</h2><p class="section-subtitle">Membres du foyer · patrimoine, revenus et dépenses de chacun · épargne des enfants</p></div>
+        <div class="page-actions"><button class="btn btn-gold" type="button" data-action="foyerMembre">+ Membre</button></div>
+      </div>
+      <div id="familleContent"></div>
+    </section>
+
     <section id="joint" class="section">
       <div class="page-head">
         <div><h2 class="section-title">Compte joint</h2><p class="section-subtitle">Qui verse quoi et qui doit quoi, selon votre clé de répartition</p></div>
@@ -1421,6 +1430,7 @@
     <div class="form-group"><label for="cptLabel">Nom du compte</label><input type="text" id="cptLabel" placeholder="ex: Compte courant CIC, Compte joint..."></div>
     <div class="form-group"><label for="cptBanque">Banque / Établissement</label><input type="text" id="cptBanque" placeholder="ex: CIC, Boursorama..."></div>
     <div class="form-group"><label for="cptSoldeInitial">Solde initial (€)</label><input type="number" id="cptSoldeInitial" step="0.01" placeholder="0"></div>
+    <div class="form-group"><label for="cptTitulaire">Titulaire</label><select id="cptTitulaire"></select></div>
     <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cptInclureBudget" checked> Compter ce compte dans le budget</label><div style="font-size:11px;color:var(--text3);margin-top:4px">Décoché : les opérations et le solde du compte restent suivis, mais n'entrent pas dans les revenus, dépenses et récapitulatifs du budget.</div></div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="cptDeleteBtn" style="display:none" data-onclick="deleteCompte()">Supprimer</button>
@@ -1494,6 +1504,8 @@
   <div class="modal">
     <div class="modal-title" id="actifModalTitle">Nouvel Actif</div>
     <input type="hidden" id="aEditId">
+
+    <div class="form-group"><label for="aTitulaire">Titulaire</label><select id="aTitulaire"></select></div>
 
     <div class="form-group">
       <label for="aCategory">Catégorie d'actif</label>
@@ -1609,6 +1621,7 @@
     <div class="modal-title" id="passifModalTitle">Nouveau Passif / Dette</div>
     <input type="hidden" id="pEditId">
     <div class="form-group"><label for="pLabel">Libellé</label><input type="text" id="pLabel" placeholder="ex: Crédit immobilier..."></div>
+    <div class="form-group"><label for="pTitulaire">Titulaire</label><select id="pTitulaire"></select></div>
     <div class="grid-2">
       <div class="form-group"><label for="pCRD">Capital Restant Dû (€)</label><input type="number" id="pCRD" placeholder="0"></div>
       <div class="form-group"><label for="pMensualite">Mensualité (€)</label><input type="number" id="pMensualite" placeholder="0"></div>
@@ -1943,6 +1956,7 @@
     <div class="modal-title" id="immoActifTitle">Nouveau Bien Immobilier</div>
     <input type="hidden" id="immoEditActifId">
     <div class="form-group"><label for="immoLabel">Libellé</label><input type="text" id="immoLabel" placeholder="ex: Appartement Nantes T2, Studio Lyon..."></div>
+    <div class="form-group"><label for="immoTitulaire">Titulaire</label><select id="immoTitulaire"></select></div>
     <div class="grid-2">
       <div class="form-group"><label for="immoValeur">Valeur du bien (€)</label><input type="number" id="immoValeur" placeholder="200 000"></div>
       <div class="form-group"><label for="immoAcquisition">Prix d'acquisition (€)</label><input type="number" id="immoAcquisition" placeholder="190 000" title="Prix d'achat + frais de notaire + travaux"></div>
@@ -2051,6 +2065,7 @@
   <div class="modal">
     <div class="modal-title" id="peaCompteModalTitle">Nouveau Compte</div>
     <input type="hidden" id="pcEditId">
+    <div class="form-group"><label for="pcTitulaire">Titulaire</label><select id="pcTitulaire"></select></div>
     <div class="form-group"><label for="pcType">Type de compte</label>
       <select id="pcType" data-onchange="togglePcPlafondField()">
         <option value="PEA">PEA — Plan d'Épargne en Actions</option>
@@ -2078,11 +2093,32 @@
 </div>
 
 
+
+<!-- ═══════ FOYER (js/foyer.js) ═══════ -->
+<div class="modal-overlay" id="modalFoyerMembre">
+  <div class="modal">
+    <div class="modal-title" id="foyerMembreTitle">Ajouter un membre du foyer</div>
+    <input type="hidden" id="fmEditId">
+    <div class="grid-2">
+      <div class="form-group"><label for="fmPrenom">Prénom</label><input type="text" id="fmPrenom" maxlength="40" placeholder="ex: Thomas, Léa…"></div>
+      <div class="form-group"><label for="fmRole">Rôle</label><select id="fmRole" data-onchange="foyerRoleChange()"></select></div>
+    </div>
+    <div class="form-group" id="fmNaissanceGroup"><label for="fmNaissance">Date de naissance — facultatif</label><input type="date" id="fmNaissance">
+      <p class="form-hint" style="margin-top:4px">Sert à afficher l'âge, la date de majorité et l'accès au Livret Jeune (12–25 ans).</p></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" data-onclick="deleteFoyerMembre()" id="fmDeleteBtn" style="display:none">Retirer du foyer</button>
+      <button class="btn" data-onclick="closeModal('modalFoyerMembre')">Annuler</button>
+      <button class="btn btn-gold" data-onclick="saveFoyerMembre()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════ ASSURANCE-VIE (js/assurance-vie.js) ═══════ -->
 <div class="modal-overlay" id="modalAssvContrat">
   <div class="modal">
     <div class="modal-title" id="assvContratTitle">Nouveau contrat d'assurance-vie</div>
     <input type="hidden" id="acEditId">
+    <div class="form-group"><label for="acTitulaire">Titulaire</label><select id="acTitulaire"></select></div>
     <div class="form-group"><label for="acNom">Nom du contrat</label><input type="text" id="acNom" placeholder="ex: Linxea Spirit 2, Lucya Cardif…"></div>
     <div class="grid-2">
       <div class="form-group"><label for="acAssureur">Assureur / distributeur</label><input type="text" id="acAssureur" placeholder="ex: Suravenir, Generali…"></div>
@@ -2284,29 +2320,29 @@
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
 <script src="js/actions.js?v=20261207a"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/state.js?v=20261220d"></script>
+<script src="js/state.js?v=20261221a"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
 <script src="js/auth.js?v=20261207a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
-<script src="js/nav.js?v=20261220b"></script>
-<script src="js/budget.js?v=20261220d"></script>
-<script src="js/comptes.js?v=20261220a"></script>
+<script src="js/nav.js?v=20261221a"></script>
+<script src="js/budget.js?v=20261221a"></script>
+<script src="js/comptes.js?v=20261221a"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
-<script src="js/actifs.js?v=20261220h"></script>
+<script src="js/actifs.js?v=20261221a"></script>
 <script src="js/plafonds.js?v=20261209a"></script>
 <script src="js/coherence.js?v=20261220d"></script>
-<script src="js/passifs.js?v=20261207a"></script>
+<script src="js/passifs.js?v=20261221a"></script>
 <script src="js/patrimoine.js?v=20261220j"></script>
 <script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261209a"></script>
 <script src="js/devises.js?v=20261206a"></script>
-<script src="js/pea.js?v=20261207a"></script>
+<script src="js/pea.js?v=20261221a"></script>
 <script src="js/performance.js?v=20261206a"></script>
 <script src="js/inv-frais.js?v=20261207a"></script>
-<script src="js/assurance-vie.js?v=20261220a"></script>
+<script src="js/assurance-vie.js?v=20261221a"></script>
 <script src="js/inv-geo.js?v=20261207a"></script>
 <script src="js/market-data.js?v=20261206a"></script>
 <script src="js/salaire.js?v=20261207a"></script>
@@ -2315,18 +2351,19 @@
 <script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261209a"></script>
 <script src="js/budget-plan.js?v=20261207a"></script>
-<script src="js/flux.js?v=20261217a"></script>
+<script src="js/flux.js?v=20261221a"></script>
 <script src="js/prevision.js?v=20261206a"></script>
-<script src="js/immobilier.js?v=20261209a"></script>
-<script src="js/sidebar-accounts.js?v=20261220j"></script>
-<script src="js/render.js?v=20261220j"></script>
+<script src="js/immobilier.js?v=20261221a"></script>
+<script src="js/sidebar-accounts.js?v=20261221a"></script>
+<script src="js/render.js?v=20261221a"></script>
 <script src="js/historique.js?v=20261207a"></script>
-<script src="js/import-export.js?v=20261220j"></script>
+<script src="js/import-export.js?v=20261221a"></script>
 <script src="js/import-csv.js?v=20261220j"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261206a"></script>
 <script src="js/projets.js?v=20261210b"></script>
-<script src="js/joint.js?v=20261220a"></script>
+<script src="js/foyer.js?v=20261221a"></script>
+<script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261207a"></script>
 <script src="js/demo-data.js?v=20261210a"></script>
 <script src="js/main.js?v=20261206a"></script>

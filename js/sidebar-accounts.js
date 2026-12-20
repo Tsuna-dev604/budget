@@ -36,6 +36,11 @@ function getSidebarAccountGroups() {
       items: state.passifs.map(p=>({kind:'passif', id:p.id, label:p.label, value:-(p.crd||0)}))},
   ];
   groups.forEach(g=>{ g.total = g.items.reduce((s,i)=>s+i.value, 0); });
+  // Foyer (js/foyer.js) : prénom du titulaire quand ce n'est pas vous.
+  if (typeof foyerActif==='function' && foyerActif()) groups.forEach(g=>g.items.forEach(i=>{
+    const t = titulaireElement(i.kind, i.id);
+    if (t!=='moi') i.sub = [nomTitulaire(t), i.sub].filter(Boolean).join(' · ');
+  }));
   return groups.filter(g=>g.items.length);
 }
 

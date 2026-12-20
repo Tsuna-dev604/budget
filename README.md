@@ -15,6 +15,7 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | **Patrimoine** | Actifs (livrets, assurance-vie, PEL, crypto…), passifs, plafonds des enveloppes (Livret A, LDDS, LEP, Livret Jeune, PEL, CEL, PEA, PEA-PME), contrôle de cohérence (identité comptable, doublons probables, argent crédité sans débit), allocation, variation mensuelle |
 | **Investissements** | PEA / PEA-PME / CTO : positions, achats, ventes (prix moyen pondéré, plus-value réalisée) et dividendes, capital investi vs valeur dans le temps, performance réelle (TRI et rendement pondéré par le temps), rééquilibrage selon une allocation cible, conversion des devises (taux BCE), fiscalité estimée, cours en ligne, frais et gain net (cascade du gain brut au net en poche, seuil de rentabilité par ligne, cap des 5 ans du PEA), carte de l'exposition géographique |
 | **Investissements › Assurance-vie** | Contrats et supports (fonds euros, unités de compte : actions, obligations, immobilier, monétaire…), versements, rachats, arbitrages, intérêts et frais ; valeur, plus-value, TRI, répartition par classe d'actifs, date des 8 ans et impôt estimé en cas de rachat |
+| **Famille** | Membres du foyer (conjoint, enfants) et titulaire de chaque compte, livret, placement, bien et dette ; patrimoine, revenus et dépenses par personne ; épargne des enfants face aux plafonds ; virements entre membres ; compte joint « commun » compté à 100 % ; filtre des opérations par personne |
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Projets** | Argent mis de côté sur un compte courant pour un achat à venir (cadeau, voyage, apport…) : montant réservé, mise de côté mensuelle, rythme nécessaire jusqu'à l'échéance, solde réellement libre par compte, réalisation avec création de la dépense |
@@ -210,6 +211,7 @@ js/
   market-data.js      Cours en ligne (Alpha Vantage)
   simulations.js      Simulations
   objectifs.js        Objectifs
+  foyer.js            Foyer : membres, titulaires, page Famille (patrimoine et flux par personne)
   joint.js            Compte joint : clé de répartition, contributions, régularisation
   import-csv.js       Import CSV de relevés
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma

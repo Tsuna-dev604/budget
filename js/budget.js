@@ -162,6 +162,12 @@ function selectMonth(m, el) {
   el.classList.add('active');
   budgetFiltreChange();
 }
+// Opération d'une personne du foyer : son compte débité ou crédité est à elle (sans compte : « moi »).
+function opDePersonne(b, t) {
+  const tit = id => titulaireDe(state.comptes.find(c=>c.id===id));
+  if (!b.compteId && !b.compteDestId) return t==='moi';
+  return (b.compteId && tit(b.compteId)===t) || (b.compteDestId && tit(b.compteDestId)===t);
+}
 // Filtre « compte » de la liste des opérations : tous / comptes du budget / un compte / sans compte.
 function buildCompteFilter() {
   const sel = document.getElementById('filterBudgetCompte');
@@ -169,7 +175,9 @@ function buildCompteFilter() {
   const cur = sel.value || 'all';
   sel.innerHTML = '<option value="all">Tous les comptes</option><option value="budget">Comptes du budget</option>'
     + state.comptes.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}${c.horsBudget?' (hors budget)':''}</option>`).join('')
-    + '<option value="none">Sans compte</option>';
+    + '<option value="none">Sans compte</option>'
+    + (foyerActif() ? `<optgroup label="Par personne">${[...foyerMembres().map(m=>[m.id, m.prenom]), ['commun','Commun']]
+        .map(([v,l])=>`<option value="m:${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>` : '');
   sel.value = [...sel.options].some(o=>o.value===cur) ? cur : 'all';
   return sel.value;
 }
@@ -248,6 +256,7 @@ function renderBudgetTable() {
   if (type!=='all') items = items.filter(b=>b.type===type);
   if (compteFiltre==='budget') items = items.filter(b=>compteDansBudget(b.compteId));
   else if (compteFiltre==='none') items = items.filter(b=>!b.compteId);
+  else if (compteFiltre.startsWith('m:')) items = items.filter(b=>opDePersonne(b, compteFiltre.slice(2)));
   else if (compteFiltre!=='all') items = items.filter(b=>b.compteId===compteFiltre || b.compteDestId===compteFiltre);
   const recherche = normTxtBudget(document.getElementById('filterBudgetSearch')?.value||'');
   if (recherche) items = items.filter(b=>normTxtBudget(`${b.label} ${b.detail||''} ${b.categ||''}`).includes(recherche));
