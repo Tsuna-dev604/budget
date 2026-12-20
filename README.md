@@ -17,6 +17,7 @@ Tout le code est en HTML, CSS et JavaScript, sans étape de build ni framework. 
 | **Immobilier** | Biens, crédits, loyers, locataires, charges |
 | **Simulations** | Projections et scénarios, sans jamais modifier vos données réelles |
 | **Projets** | Argent mis de côté sur un compte courant pour un achat à venir (cadeau, voyage, apport…) : montant réservé, mise de côté mensuelle, rythme nécessaire jusqu'à l'échéance, solde réellement libre par compte, réalisation avec création de la dépense |
+| **Compte joint** | Clé de répartition (50 / 50, prorata des revenus, prorata du reste à vivre, pourcentage), contributions de chacun, dépenses communes, montant à régulariser, détail par mois, avances et remboursements entre vous |
 | **Objectifs** | Suivi d'objectifs financiers |
 | **Paramètres** | Rubriques : Apparence (6 thèmes de couleur + 3 thèmes graphiques Éditorial, Néon, Imaginaire, couleur d'accent), Compte, Catégories (ajout, renommage, couleur, ordre, suppression avec réaffectation), Opérations récurrentes, Import / Export, Bandeau latéral, Cours en ligne, Devises |
 
@@ -26,6 +27,10 @@ Points notables :
 - **Crédits** : le capital restant dû diminue chaque mois (mensualité moins intérêts) au jour de prélèvement. Un bien immobilier avec crédit est rattaché à un passif unique, donc la dette n'est comptée qu'une fois dans le patrimoine net.
 - **Épargne automatique** (page Liquidités) : un virement mensuel programmé d'un compte vers un livret, un PEL ou une assurance-vie. Au jour choisi, le compte est débité et le livret crédité. L'opération est enregistrée dans le Budget comme un **virement** (badge « Épargne ») : ni dépense ni revenu, elle ne fausse ni les dépenses, ni le taux d'épargne, et le patrimoine net ne change pas. Supprimer un virement du Budget propose d'annuler aussi son effet sur le livret. Sans compte source, le livret est crédité sans débit (le patrimoine net augmente alors d'autant).
 - **Projets** : l'argent reste sur le compte courant, rien n'est viré. Un projet réserve une part du solde : une mise de côté mensuelle (calculée mois par mois, du mois de début au mois en cours, jamais en avance, jusqu'à la cible ou l'échéance ; changer la mensualité ne vaut qu'à partir du mois en cours, les mois passés gardent l'ancienne, et un retrait n'est jamais effacé : les mois suivants complètent à nouveau jusqu'à la cible) et des ajouts ou retraits ponctuels. La page Projets et la carte de chaque compte montrent le solde **libre** (solde − réservé) et signalent un compte dont les réservations dépassent le solde. « Réaliser » archive le projet et peut ajouter l'achat comme dépense ordinaire du compte ; « remettre en cours » propose de supprimer cette dépense.
+- **Compte joint** (js/joint.js) : un compte courant déclaré joint porte le prénom de l'autre personne et une clé de répartition, calculée dans la fenêtre « Clé de répartition » (parts égales, prorata des revenus avec reprise de vos revenus moyens, prorata du reste à vivre, ou pourcentage) avec les virements mensuels qui en découlent.
+  - *Contributions* : vos virements vers le joint (moins les retraits vers vos comptes), les dépenses de vos comptes marquées « commune », et pour l'autre ses versements sur le joint (revenu du joint « versé par » lui ou elle ; un « Virement reçu » l'est par défaut) et les dépenses communes payées de sa poche (« avances », saisies sur la page).
+  - *À régulariser* = vos contributions − votre part × total des contributions. Positif : l'autre vous doit ce montant ; négatif : vous le lui devez. Le versement sur le joint qui rétablit la proportion est aussi proposé. Un remboursement entre vous se saisit dans Opérations (« Remboursement versé à / reçu de ») ou sur la page s'il ne passe pas par vos comptes.
+  - *Budget et patrimoine* : seule votre part des dépenses et revenus communs (et des avances de l'autre) compte dans le budget, les versements de l'autre ne sont pas vos revenus, un remboursement entre vous n'est ni un revenu ni une dépense, et seule votre part du solde entre dans le patrimoine net. Le solde affiché sur la carte du compte reste le solde bancaire complet.
 - **PEA / CTO à deux niveaux** : une ligne par titre (quantité, PRU moyen, rendement), qui se déplie pour détailler les achats à prix et dates différents.
 - **Import CSV** de relevés bancaires : aperçu obligatoire, détection des doublons, règles de catégorisation, annulation du dernier import. Le fichier est lu localement dans le navigateur.
 - **Rapprochement bancaire** (page Comptes) : saisissez le solde affiché par la banque à une date ; l'écart avec le solde calculé est affiché sur la carte du compte et dans Patrimoine › Cohérence. « Corriger » ajoute une opération d'ajustement datée du relevé (à n'utiliser qu'après avoir cherché l'opération manquante).
@@ -199,6 +204,7 @@ js/
   market-data.js      Cours en ligne (Alpha Vantage)
   simulations.js      Simulations
   objectifs.js        Objectifs
+  joint.js            Compte joint : clé de répartition, contributions, régularisation
   import-csv.js       Import CSV de relevés
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma
   demo-data.js        Données de démonstration
@@ -238,4 +244,6 @@ Les scripts sont chargés dans l'ordre de `index.html` et partagent un état glo
 - Le capital restant dû des crédits baisse chaque mois, mais le **paiement de la mensualité** reste à saisir dans le Budget (par exemple en dépense récurrente) : il n'est pas généré automatiquement.
 - Les intérêts des livrets ne sont pas capitalisés automatiquement : seul le virement mensuel l'est.
 - Les calculs fiscaux sont des **estimations indicatives**, pas un conseil fiscal ou financier.
-- L'application est conçue pour un usage personnel, un utilisateur par compte.
+- L'application est conçue pour un usage personnel, un utilisateur par compte. Pour un compte joint, l'autre personne n'a pas d'accès : ses versements et avances sont saisis par vous.
+- Compte joint : les opérations récurrentes et l'import CSV ne marquent pas les dépenses communes ni « versé par » ; un revenu importé sur le joint est attribué à l'autre s'il est en « Virement reçu », sinon compté comme revenu commun.
+- Déclarer un compte joint réduit le patrimoine net à votre part dès le prochain relevé : l'historique déjà enregistré n'est pas réécrit.

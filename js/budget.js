@@ -18,6 +18,7 @@ function updateCategChips() {
       + [...new Set([...CATEG_DEPENSE, actuel].filter(Boolean))].map(c=>`<option value="${esc(c)}">Oui : ${esc(c)}</option>`).join('');
     sel.value = actuel;
   }
+  if (typeof majChampJoint==='function') majChampJoint(); // compte joint (js/joint.js)
 }
 // Choisir la catégorie « Remboursement » propose directement de préciser la dépense remboursée.
 function selectChipRemboursement(val) {
@@ -29,6 +30,7 @@ function selectChip(el, val) {
   el.classList.add('sel');
   document.getElementById('bCateg').value = val;
   selectChipRemboursement(val);
+  if (typeof majChampJointAuto==='function') majChampJointAuto(); // « Virement reçu » sur un compte joint (js/joint.js)
 }
 
 // ═══════════════════════════════════════
@@ -46,6 +48,7 @@ function openAddBudget() {
   updateCategChips();
   populateCompteSelects();
   document.getElementById('bCompte').value = '';
+  majChampJoint('');
   openModal('modalBudget');
 }
 
@@ -57,15 +60,17 @@ function saveBudget() {
   const date     = document.getElementById('bDate').value;
   const compteId = document.getElementById('bCompte').value||null;
   const rembourse = type==='revenu' ? (document.getElementById('bRembourse').value||'') : '';
+  const joint = lireChampJoint(type, compteId); // {jointPar} ou {partageJoint} (js/joint.js)
   if (!label||!montant||montant<=0){notify('Champs invalides',true);return;}
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){notify('Date invalide',true);return;}
   const modif = !!editBudgetId;
   if (modif) {
     const b = state.budget.find(x=>x.id===editBudgetId);
-    if (b) { Object.assign(b,{label,categ,montant,type,date,compteId}); if (rembourse) b.rembourse = rembourse; else delete b.rembourse; }
+    if (b) { Object.assign(b,{label,categ,montant,type,date,compteId}); if (rembourse) b.rembourse = rembourse; else delete b.rembourse;
+      delete b.jointPar; delete b.partageJoint; delete b.regulJoint; Object.assign(b, joint); }
     editBudgetId = null;
   } else {
-    const op = {id:uid(),label,categ,montant,type,date,compteId};
+    const op = {id:uid(),label,categ,montant,type,date,compteId, ...joint};
     if (rembourse) op.rembourse = rembourse;
     state.budget.push(op);
   }
@@ -91,6 +96,7 @@ function editBudget(id) {
   document.getElementById('bMontant').value = b.montant;
   document.getElementById('bDate').value    = b.date;
   document.getElementById('bCompte').value  = b.compteId||'';
+  majChampJoint(valeurChampJoint(b));
   openModal('modalBudget');
 }
 function deleteBudget(id) {

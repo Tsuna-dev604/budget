@@ -27,7 +27,7 @@ const ID_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 // Volontairement minimal : on vérifie la forme dont dépend le code, pas le moindre détail métier.
 const STATE_SCHEMA = {
   budget:            {id:'id', date:'date', montant:'number', type:['revenu','depense','virement'], rembourse:'string?',
-                      actifSrcId:'id?', actifDestId:'id?', peaSrcId:'id?', peaDestId:'id?'},
+                      actifSrcId:'id?', actifDestId:'id?', peaSrcId:'id?', peaDestId:'id?', partageJoint:'id?', regulJoint:'id?'},
   actifs:            {id:'id', label:'string', category:['liquide','semiliquide','immobilier','physique'], valeur:'number?'},
   passifs:           {id:'id', label:'string', crd:'number'},
   recurrents:        {id:'id', montant:'number'},
@@ -157,6 +157,22 @@ function validateStateShape(data) {
       const ok = m && typeof m==='object' && typeof m.id==='string' && ID_PATTERN.test(m.id) && isDate(m.date) && num(m.montant);
       if (!ok && errors.length<8) errors.push(`projets[${i}].mouvements[${j}] invalide.`);
     });
+  });
+  // Compte joint (js/joint.js) : partenaire, part entre 0 et 1, clé, mouvements ; « versé par » des opérations.
+  (data.budget||[]).forEach((b, i)=>{
+    if (errors.length<8 && b && b.jointPar!==undefined && !['moi','autre','commun'].includes(b.jointPar)) errors.push(`budget[${i}] : champ « jointPar » invalide.`);
+  });
+  (data.comptes||[]).forEach((c, i)=>{
+    if (errors.length>=8 || !c || c.joint===undefined) return;
+    const j = c.joint, bad = champ => errors.push(`comptes[${i}].joint : champ « ${champ} » invalide.`);
+    if (!j || typeof j!=='object' || Array.isArray(j)) { bad('joint'); return; }
+    if (typeof j.partenaire!=='string' || j.partenaire.length>40) bad('partenaire');
+    if (!(num(j.part) && j.part>=0 && j.part<=1)) bad('part');
+    if (j.cle!==undefined && !(j.cle && typeof j.cle==='object' && !Array.isArray(j.cle) && ['egal','revenus','reste','manuel'].includes(j.cle.mode)
+      && ['revMoi','revAutre','chargesMoi','chargesAutre','pourcent','budget'].every(k=>j.cle[k]===undefined || num(j.cle[k])))) bad('cle');
+    if (j.mouvements!==undefined && !(Array.isArray(j.mouvements) && j.mouvements.every(m=>m && typeof m==='object' && typeof m.id==='string' && ID_PATTERN.test(m.id)
+      && isDate(m.date) && num(m.montant) && m.montant>=0 && ['avance','regul_recu','regul_verse'].includes(m.type)
+      && (m.label===undefined || typeof m.label==='string') && (m.categ===undefined || typeof m.categ==='string')))) bad('mouvements');
   });
   (data.peaComptes||[]).forEach((c, i)=>{
     if (c && c.dateOuverture!==undefined && !(typeof c.dateOuverture==='string' && /^\d{4}-\d{2}-\d{2}$/.test(c.dateOuverture))) errors.push(`peaComptes[${i}] : « dateOuverture » invalide.`);
