@@ -135,7 +135,8 @@ function renderAllocationWidget() {
   Object.entries(groups).forEach(([k,v])=>{
     if (v>0) {
       labels.push(CAT_LABELS[k]); vals.push(v); bgs.push(CAT_COLORS[k]);
-      notes.push(k==='semiliquide' && pea>0 ? `dont PEA/CTO : ${fmt(pea)}` : '');
+      const av = k==='semiliquide' ? getTotalAssuranceVie() : 0;
+      notes.push(k==='semiliquide' ? [pea>0 ? `PEA/CTO : ${fmt(pea)}` : '', av>0 ? `assurance-vie : ${fmt(av)}` : ''].filter(Boolean).join(' · ').replace(/^(.)/, 'dont $1') : '');
     }
   });
   renderPhysiquesWidget(physique);

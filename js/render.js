@@ -13,7 +13,7 @@ const RENDUS_SECTION = {
   actifs:      ['renderActifs', 'renderPassifs', 'renderPatrimoineAllocation', 'renderPatrimoineVariation',
                 'renderPatrimoineHistorique', 'renderPlafonds', 'renderCoherence'],
   immobilier:  ['renderImmobilier'],
-  simu_pea:    ['renderPeaPortefeuille'],
+  simu_pea:    ['renderPeaPortefeuille', 'renderAssuranceVie'],
   simulations: ['renderSimuPatrimoine', 'renderSimuImmobilier', 'renderSimuAV'],
   projets:     ['renderProjets'],                          // js/projets.js
   joint:       ['renderJoint'],                            // js/joint.js

@@ -17,8 +17,9 @@ function getTotalComptes() {
 function getTotalPeaPortefeuille() {
   return (state.peaTitres||[]).reduce((s,t)=>s + peaValeurEur(t), 0) + getTotalEspecesPea();
 }
+// Assurance-vie détaillée (contrats, js/assurance-vie.js) : actif financier semi-liquide, comme le PEA/CTO.
 function getTotalActifs() {
-  return state.actifs.reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille();
+  return state.actifs.reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille() + getTotalAssuranceVie();
 }
 function getTotalPassifs() {
   return state.passifs.reduce((s,p)=>s+(p.crd||0),0);
@@ -74,7 +75,7 @@ function getRdmtMoyen() {
 }
 function getLiquidity() {
   const liquid    = state.actifs.filter(a=>a.category==='liquide').reduce((s,a)=>s+(a.valeur||0),0) + getTotalComptes();
-  const semi      = state.actifs.filter(a=>a.category==='semiliquide').reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille();
+  const semi      = state.actifs.filter(a=>a.category==='semiliquide').reduce((s,a)=>s+(a.valeur||0),0) + getTotalPeaPortefeuille() + getTotalAssuranceVie();
   const illiquid  = state.actifs.filter(a=>['immobilier','physique'].includes(a.category)).reduce((s,a)=>s+(a.valeur||0),0);
   const loyers    = state.actifs.filter(a=>a.category==='immobilier').reduce((s,a)=>s+(a.loyer||0),0);
   return {liquid,semi,illiquid,loyers};
@@ -85,7 +86,7 @@ function getAllocationClasses() {
   const groups = {liquide:0,semiliquide:0,immobilier:0,physique:0};
   state.actifs.forEach(a=>groups[a.category||'liquide']+=(a.valeur||0));
   groups.liquide += getTotalComptes();
-  groups.semiliquide += getTotalPeaPortefeuille(); // PEA/CTO : investissement semi-liquide
+  groups.semiliquide += getTotalPeaPortefeuille() + getTotalAssuranceVie(); // PEA/CTO, assurance-vie : semi-liquides
   const total = Object.values(groups).reduce((a,v)=>a+v,0);
   return {groups, total};
 }
@@ -117,6 +118,8 @@ function getAllocationFiscale() {
     map[getCompteFiscalInfo(compte).kind] += v;
   });
   (state.peaComptes||[]).forEach(c=>{ map[getCompteFiscalInfo(c).kind] += peaEspeces(c.id); });
+  // Assurance-vie : après 8 ans, abattement et 7,5 % (régime « PS ») ; avant, 12,8 % + PS (régime forfaitaire)
+  (state.assurancesVie||[]).forEach(c=>{ const sy = assvSynthese(c); map[sy.huitAns?.atteint ? 'ps' : 'flat'] += sy.valeur; });
   const total = Object.values(map).reduce((a,v)=>a+v,0);
   return {map, total};
 }
