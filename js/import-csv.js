@@ -161,6 +161,29 @@ function csvAutoCateg(label, type) {
   return r && list.includes(r.categ) ? r.categ : 'Autre';
 }
 
+// Motif proposé pour une règle créée depuis une ligne : le créancier d'un prélèvement SEPA (« DE: SFR »),
+// sinon les premiers mots distinctifs du libellé, sans les mots génériques des banques (CARTE, PRLV, VIR…),
+// les dates, références et numéros de carte.
+const CSV_MOTS_GENERIQUES = new Set(['carte','cb','paiement','achat','prlv','prelevement','prelev','europe','europeen','sepa','vir','virement',
+  'recu','emis','inst','instantane','de','du','des','le','la','les','a','au','en','sur','par','pour','ref','motif','id','retrait','dab','frais',
+  'commission','facture','echeance','remise','cheque','chq','avoir','web','www','sa','sas','sarl','fr','x']);
+function csvSuggestMotif(label, detail) {
+  const cred = String(detail||'').match(/\bDE\s*:\s*([^:]+?)\s+(?:ID|MOTIF|REF)\s*:/i) || String(label||'').match(/\bDE\s*:\s*([^:]+?)(?:\s+(?:ID|MOTIF|REF)\s*:|$)/i);
+  if (cred && normTxt(cred[1]).length>=2) return cred[1].trim().slice(0,60);
+  const mots = String(label||'').split(/[\s*\/,;:()]+/).filter(m=>{
+    const n = normTxt(m);
+    return n.length>=2 && !CSV_MOTS_GENERIQUES.has(n) && !/\d/.test(n);
+  });
+  const motif = mots.slice(0, 2).join(' ');
+  return (motif || String(label||'').trim()).slice(0,60);
+}
+// Lignes du fichier qu'une règle (motif, type) classerait : même recherche que csvAutoCateg (libellé + détail).
+function csvLignesConcernees(motif, type) {
+  const m = normTxt(motif);
+  if (m.length<2 || !csvImport) return [];
+  return csvImport.rows.filter(r=>r.type===type && normTxt(`${r.label} ${r.detail||''}`).includes(m));
+}
+
 function openImportCsv() {
   csvImport = null;
   populateCompteSelects();
@@ -272,11 +295,12 @@ function csvRenderPreview() {
   el.innerHTML = `<table>
     <thead><tr><th style="width:34px"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th style="text-align:right">Montant</th><th>Statut</th></tr></thead>
     <tbody>${c.rows.map(r=>`
-      <tr style="${(r.dup||r.dupRec)?'opacity:.6':''}">
+      <tr data-csv-row="${r.i}" style="${(r.dup||r.dupRec)?'opacity:.6':''}">
         <td><input type="checkbox" ${csvIncluded(r)?'checked':''} data-onchange="csvToggleRow(${r.i}, this.checked)"></td>
-        <td class="highlight">${r.date}</td>
+        <td class="highlight" style="white-space:nowrap">${r.date}</td>
         <td>${esc(r.label)}${r.detail?`<div class="op-detail" title="${esc(r.detail)}">${esc(r.detail)}</div>`:''}</td>
-        <td><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select></td>
+        <td style="white-space:nowrap"><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select>
+          <button type="button" class="icon-btn csv-regle-btn" data-action="csvRegleRapide" data-i="${r.i}" title="Toujours classer ce type d'opération dans une catégorie (règle automatique)">${ic('tag')}</button></td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
         <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold">Déjà générée (récurrent)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
@@ -296,7 +320,75 @@ function csvUpdateSummary() {
   btn.textContent = n ? `Importer ${n} opération${n>1?'s':''}` : 'Importer';
 }
 function csvToggleRow(i, checked) { csvImport.toggle[i] = checked; csvUpdateSummary(); }
-function csvSetCateg(i, v) { csvImport.manual[i] = v; }
+function csvSetCateg(i, v) {
+  csvImport.manual[i] = v;
+  // Catégorie changée à la main : le raccourci « règle » de la ligne est mis en évidence.
+  document.querySelector(`#csvPreview tr[data-csv-row="${i}"] .csv-regle-btn`)?.classList.add('suggere');
+}
+
+// ── Règle créée depuis une ligne de l'aperçu, sans descendre jusqu'au formulaire des règles ──
+function csvRegleRapide(i) {
+  const tbody = document.querySelector('#csvPreview tbody');
+  const ouverte = tbody?.querySelector('tr.csv-regle-edit');
+  const dejaIci = ouverte && ouverte.dataset.for===String(i);
+  ouverte?.remove();
+  if (dejaIci || !csvImport) return;
+  const r = csvImport.rows.find(x=>x.i===i);
+  const tr = tbody.querySelector(`tr[data-csv-row="${i}"]`);
+  if (!r || !tr) return;
+  const categ = csvCategOf(r);
+  const list = r.type==='depense' ? CATEG_DEPENSE : CATEG_REVENU;
+  tr.insertAdjacentHTML('afterend', `<tr class="csv-regle-edit" data-for="${i}"><td colspan="6">
+    <div class="csv-regle-form">
+      <span>Les ${r.type==='revenu'?'revenus':'dépenses'} dont le libellé ou le détail contient</span>
+      <input type="text" class="csv-regle-motif" maxlength="60" value="${esc(csvSuggestMotif(r.label, r.detail))}" aria-label="Motif recherché">
+      <span>→</span>
+      <select class="csv-regle-categ" aria-label="Catégorie">${csvCategOptions(r.type, categ!=='Autre' ? categ : list[0])}</select>
+      <button type="button" class="btn btn-sm btn-gold" data-action="csvRegleCreer" data-i="${i}">Créer la règle</button>
+      <button type="button" class="btn btn-sm" data-action="csvRegleRapide" data-i="${i}">Annuler</button>
+      <span class="csv-regle-portee"></span>
+    </div></td></tr>`);
+  const input = tbody.querySelector('tr.csv-regle-edit .csv-regle-motif');
+  csvReglePortee();
+  input.focus(); input.select();
+}
+function csvReglePortee() {
+  const tr = document.querySelector('#csvPreview tr.csv-regle-edit');
+  if (!tr || !csvImport) return;
+  const r = csvImport.rows.find(x=>String(x.i)===tr.dataset.for);
+  const n = csvLignesConcernees(tr.querySelector('.csv-regle-motif').value, r?.type).length;
+  tr.querySelector('.csv-regle-portee').textContent = normTxt(tr.querySelector('.csv-regle-motif').value).length<2
+    ? '2 caractères minimum' : `${n} ligne${n>1?'s':''} de ce fichier`;
+}
+function csvRegleCreer(i) {
+  const tr = document.querySelector('#csvPreview tr.csv-regle-edit');
+  const r = csvImport?.rows.find(x=>x.i===i);
+  if (!tr || !r) return;
+  const motif = tr.querySelector('.csv-regle-motif').value.trim().slice(0,60);
+  const categ = tr.querySelector('.csv-regle-categ').value;
+  if (normTxt(motif).length < 2) { notify('Motif trop court (2 caractères minimum)', true); return; }
+  if (!state.reglesCateg) state.reglesCateg = [];
+  // Une règle plus ancienne passerait avant (la première qui correspond gagne) : celle-ci est placée en tête.
+  state.reglesCateg.unshift({id:uid(), motif, type:r.type, categ});
+  // Les lignes concernées suivent la nouvelle règle, y compris celles changées à la main dans cet aperçu.
+  const touchees = csvLignesConcernees(motif, r.type);
+  touchees.forEach(x=>{ delete csvImport.manual[x.i]; });
+  scheduleCloudSave();
+  csvRulesRender();
+  csvRebuild();
+  notify(`Règle créée : « ${motif} » → ${categ} · ${touchees.length} ligne${touchees.length>1?'s':''} reclassée${touchees.length>1?'s':''}`);
+}
+document.addEventListener('input', e=>{ if (e.target.classList?.contains('csv-regle-motif')) csvReglePortee(); });
+document.addEventListener('keydown', e=>{
+  if (!e.target.classList?.contains('csv-regle-motif')) return;
+  const tr = e.target.closest('tr.csv-regle-edit');
+  if (e.key==='Enter') { e.preventDefault(); csvRegleCreer(Number(tr.dataset.for)); }
+  else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); tr.remove(); }
+}, true);
+enregistrerActions({
+  csvRegleRapide: el => csvRegleRapide(Number(el.dataset.i)),
+  csvRegleCreer:  el => csvRegleCreer(Number(el.dataset.i)),
+});
 
 function csvConfirmImport() {
   if (!csvImport) return;
@@ -355,7 +447,7 @@ function csvAddRule() {
   const motif = document.getElementById('csvRuleMotif').value.trim().slice(0,60);
   if (normTxt(motif).length < 2) { notify('Motif trop court (2 caractères minimum)', true); return; }
   if (!state.reglesCateg) state.reglesCateg = [];
-  state.reglesCateg.push({id:uid(), motif, type:document.getElementById('csvRuleType').value, categ:document.getElementById('csvRuleCateg').value});
+  state.reglesCateg.unshift({id:uid(), motif, type:document.getElementById('csvRuleType').value, categ:document.getElementById('csvRuleCateg').value});
   document.getElementById('csvRuleMotif').value = '';
   scheduleCloudSave();
   csvRulesRender();
