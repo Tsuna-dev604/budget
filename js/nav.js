@@ -10,10 +10,9 @@ const SECTION_TITLES = {
   immobilier: 'Immobilier',
   simu_pea: 'Investissements',
   simulations: 'Simulations',
-  projets: 'Projets',
+  projets: 'Objectifs',
   famille: 'Famille',
   joint: 'Compte joint',
-  objectifs: 'Objectifs',
   parametres: 'Paramètres'
 };
 
@@ -144,6 +143,30 @@ document.addEventListener('keydown', e=>{
 //  Stocké dans state.settings.navHidden (liste d'ids de section masquées) : synchronisé avec le cloud.
 //  Masquer une entrée ne touche à aucune donnée ; « Paramètres » ne peut pas être masqué.
 // ═══════════════════════════════════════
+// Pages fusionnées : ancien id → page qui la remplace. Les anciens réglages du bandeau latéral sont repris une fois
+// (migrerReglagesPages) : la page fusionnée reste visible si l'une des deux l'était.
+const PAGES_FUSIONNEES = {objectifs:'projets'}; // décembre 2026 : Projets + Objectifs = page « Objectifs »
+const MIGRATION_PAGES = 'fusion-objectifs-2026-12';
+// Appelée par onAuthReady (js/auth.js). Retourne true si les réglages ont changé (à sauvegarder).
+// Un nouveau compte a déjà la marque (getDefaultState) ; un ancien compte la reçoit ici, une seule fois, pour qu'une
+// page masquée ensuite volontairement ne soit pas réaffichée à l'ouverture suivante.
+function migrerReglagesPages() {
+  const s = state.settings;
+  if (!s || typeof s!=='object') return false;
+  const faites = Array.isArray(s.migrationsFaites) ? s.migrationsFaites : [];
+  if (faites.includes(MIGRATION_PAGES)) return false;
+  const anciennes = Object.keys(PAGES_FUSIONNEES);
+  if (Array.isArray(s.navHidden)) {
+    const h = new Set(s.navHidden);
+    Object.entries(PAGES_FUSIONNEES).forEach(([ancienne, nouvelle])=>{ if (!h.has(ancienne)) h.delete(nouvelle); });
+    anciennes.forEach(a=>h.delete(a));
+    s.navHidden = [...h];
+  }
+  if (Array.isArray(s.navOrder)) s.navOrder = s.navOrder.filter(id=>!anciennes.includes(id));
+  if (s.layouts && typeof s.layouts==='object') anciennes.forEach(a=>Object.keys(s.layouts).forEach(k=>{ if (k.startsWith(a+'.')) delete s.layouts[k]; }));
+  s.migrationsFaites = [...faites, MIGRATION_PAGES];
+  return true;
+}
 const navHiddenIds = () => (state.settings && Array.isArray(state.settings.navHidden)) ? state.settings.navHidden : [];
 // Ordre des pages (state.settings.navOrder : ids de section, synchronisé avec le cloud). Une page absente de la
 // liste (ajoutée par une mise à jour) garde sa place par défaut, juste après la page qui la précède d'origine.

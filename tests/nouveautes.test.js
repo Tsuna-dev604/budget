@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chargerApp } = require('./harness.js');
 
-const SECTIONS = ['synthese','plan','budget','comptes','actifs','simu_pea','famille','immobilier','simulations','projets','joint','objectifs','parametres'];
+const SECTIONS = ['synthese','plan','budget','comptes','actifs','simu_pea','famille','immobilier','simulations','projets','joint','parametres'];
 
 test('journal : ids datés, strictement décroissants, points avec une section existante', () => {
   const app = chargerApp('2026-12-21');

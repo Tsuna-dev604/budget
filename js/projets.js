@@ -370,11 +370,10 @@ function renderProjets() {
   }
 
   if (!enCours.length) {
-    liste.innerHTML = `<div class="card"><div class="empty-state">
-      <div class="empty-state-icon">${ic('gift')}</div>
-      <div class="empty-state-title">Aucun projet en cours</div>
-      <div class="empty-state-text">Un projet réserve une partie du solde d'un compte courant pour un achat à venir (cadeau, voyage, apport…). L'argent reste sur le compte ; l'application montre ce qui reste vraiment libre.</div>
-    </div></div>`;
+    liste.innerHTML = `<div class="card bloc-vide">
+      <p>Rien de mis de côté. Un projet réserve une partie du solde d'un compte courant pour un achat à venir (cadeau, voyage, apport…) : l'argent reste sur le compte, et l'application montre ce qui reste vraiment libre.</p>
+      <button class="btn btn-sm" data-onclick="openAddProjet()">${ic('gift')} Mettre de côté</button>
+    </div>`;
   } else {
     const tri = enCours.slice().sort((a,b)=>(a.echeance||'9999').localeCompare(b.echeance||'9999'));
     liste.innerHTML = `<div class="grid-2">${tri.map(projetCarteHtml).join('')}</div>`;

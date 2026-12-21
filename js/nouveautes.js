@@ -11,6 +11,10 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-21b', titre: 'Projets et Objectifs réunis', points: [
+    ['Les pages Projets et Objectifs n\'en font plus qu\'une : <strong>Objectifs</strong>. « Mettre de côté » réserve une part du solde d\'un compte courant pour un achat ; « Suivre un montant » mesure la progression d\'un compte, d\'un livret, du PEA ou du patrimoine vers une cible.', 'projets'],
+    ['Vos projets et objectifs sont repris tels quels. Si vous aviez masqué l\'une des deux pages, la page réunie reste affichée tant que l\'autre l\'était.', null],
+  ]},
   { id: '2026-12-21', titre: 'Notes de mise à jour', points: [
     ['Après chaque mise à jour du site, cette fenêtre résume ce qui a changé. Elle ne s\'affiche qu\'une fois par mise à jour, sur tous vos appareils.', null],
     ['L\'historique complet se relit dans Paramètres › <strong>Notes de mise à jour</strong>.', null],

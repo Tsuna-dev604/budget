@@ -15,10 +15,9 @@ const RENDUS_SECTION = {
   immobilier:  ['renderImmobilier'],
   simu_pea:    ['renderPeaPortefeuille', 'renderAssuranceVie'],
   simulations: ['renderSimuPatrimoine', 'renderSimuImmobilier', 'renderSimuAV'],
-  projets:     ['renderProjets'],                          // js/projets.js
+  projets:     ['renderProjets', 'renderObjectifs'],       // page Objectifs : js/projets.js + js/objectifs.js
   joint:       ['renderJoint'],                            // js/joint.js
   famille:     ['renderFamille'],                          // js/foyer.js
-  objectifs:   ['renderObjectifs'],
   parametres:  ['updateLastExportInfo', 'renderNavAdmin', 'renderAppearanceSettings', 'renderCategoriesSettings', 'renderDevisesSettings', 'renderSecours'],
 };
 const sectionsAJour = new Set();
