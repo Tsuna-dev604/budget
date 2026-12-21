@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221h">
+<link rel="stylesheet" href="css/style.css?v=20261221i">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -1123,7 +1123,7 @@
       </div>
 
       <div class="settings-layout">
-        <nav class="settings-nav card" aria-label="Rubriques des paramètres"><div class="settings-nav-group">Personnel</div><button type="button" class="settings-nav-item" data-settings-panel="apparence"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>Apparence</span></button><button type="button" class="settings-nav-item" data-settings-panel="compte"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span>Compte</span></button><div class="settings-nav-group">Espace de travail</div><button type="button" class="settings-nav-item" data-settings-panel="categories"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg><span>Catégories</span></button><button type="button" class="settings-nav-item" data-settings-panel="recurrents"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg><span>Opérations récurrentes</span></button><button type="button" class="settings-nav-item" data-settings-panel="donnees"><svg class="ic" aria-hidden="true"><use href="#i-database"></use></svg><span>Import / Export</span></button><button type="button" class="settings-nav-item" data-settings-panel="navigation"><svg class="ic" aria-hidden="true"><use href="#i-panel-left"></use></svg><span>Bandeau latéral</span></button><button type="button" class="settings-nav-item" data-settings-panel="cours"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg><span>Cours en ligne</span></button><button type="button" class="settings-nav-item" data-settings-panel="devises"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg><span>Devises</span></button><div class="settings-nav-group">Aide</div><button type="button" class="settings-nav-item" data-settings-panel="aide"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg><span>Tutoriel et FAQ</span></button></nav>
+        <nav class="settings-nav card" aria-label="Rubriques des paramètres"><div class="settings-nav-group">Personnel</div><button type="button" class="settings-nav-item" data-settings-panel="apparence"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span>Apparence</span></button><button type="button" class="settings-nav-item" data-settings-panel="compte"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span>Compte</span></button><div class="settings-nav-group">Espace de travail</div><button type="button" class="settings-nav-item" data-settings-panel="categories"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg><span>Catégories</span></button><button type="button" class="settings-nav-item" data-settings-panel="recurrents"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg><span>Opérations récurrentes</span></button><button type="button" class="settings-nav-item" data-settings-panel="donnees"><svg class="ic" aria-hidden="true"><use href="#i-database"></use></svg><span>Import / Export</span></button><button type="button" class="settings-nav-item" data-settings-panel="navigation"><svg class="ic" aria-hidden="true"><use href="#i-panel-left"></use></svg><span>Bandeau latéral</span></button><button type="button" class="settings-nav-item" data-settings-panel="cours"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg><span>Cours en ligne</span></button><button type="button" class="settings-nav-item" data-settings-panel="devises"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg><span>Devises</span></button><div class="settings-nav-group">Aide</div><button type="button" class="settings-nav-item" data-settings-panel="aide"><svg class="ic" aria-hidden="true"><use href="#i-help"></use></svg><span>Tutoriel et FAQ</span></button><button type="button" class="settings-nav-item" data-settings-panel="nouveautes"><svg class="ic" aria-hidden="true"><use href="#i-gift"></use></svg><span>Notes de mise à jour</span></button></nav>
 
         <div class="settings-main">
           <!-- ── Apparence ── -->
@@ -1249,6 +1249,13 @@
             </div>
             <div id="aideContenu"></div>
           </div>
+          <!-- ── Notes de mise à jour (js/nouveautes.js) ── -->
+          <div class="settings-panel card" data-panel="nouveautes">
+            <div class="settings-panel-head">
+              <div><h3 class="settings-title">Notes de mise à jour</h3><p class="settings-sub">Ce qui a changé à chaque mise à jour du site, la plus récente en haut.</p></div>
+            </div>
+            <div id="nouveautesContenu"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1311,6 +1318,17 @@
     <div class="modal-actions">
       <button class="btn" data-onclick="annulerActivationMfa()">Annuler</button>
       <button class="btn btn-gold" data-onclick="confirmerActivationMfa()">Activer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalNouveautes">
+  <div class="modal" style="max-width:560px" role="dialog" aria-labelledby="nouveautesTitre">
+    <div class="modal-title" id="nouveautesTitre">Quoi de neuf ?</div>
+    <div id="nouveautesModalContenu"></div>
+    <div class="modal-actions">
+      <button class="btn" data-action="nouveautesHistorique">Tout l'historique</button>
+      <button class="btn btn-gold" data-onclick="closeModal('modalNouveautes')">J'ai compris</button>
     </div>
   </div>
 </div>
@@ -2409,7 +2427,7 @@
 <script src="js/state.js?v=20261221g"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261221e"></script>
+<script src="js/auth.js?v=20261221f"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261221b"></script>
 <script src="js/budget.js?v=20261221d"></script>
@@ -2455,6 +2473,7 @@
 <script src="js/objectifs.js?v=20261207a"></script>
 <script src="js/demo-data.js?v=20261210a"></script>
 <script src="js/aide.js?v=20261221h"></script>
+<script src="js/nouveautes.js?v=20261221a"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>
