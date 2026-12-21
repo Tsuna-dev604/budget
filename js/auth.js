@@ -104,6 +104,7 @@ async function onAuthReady(user) {
   updateCategChips();
   buildYearSelect();
   renderAllInner();
+  verifierNouveautes(); // notes de mise à jour non lues (js/nouveautes.js), avant le point de départ de Ctrl+Z
   undoReset(); // point de départ de Ctrl+Z (js/historique.js)
   renderMfaReglage(); // Paramètres › Compte (js/double-auth.js)
   if (!cloudDonneesRejetees && state.budget.length===0 && state.actifs.length===0) {

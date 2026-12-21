@@ -1,0 +1,79 @@
+// ═══════════════════════════════════════
+//  NOUVEAUTÉS — notes de mise à jour affichées une fois à l'ouverture qui suit une mise à jour,
+//  et relisibles dans Paramètres › Notes de mise à jour.
+//
+//  À CHAQUE MISE À JOUR VISIBLE : ajouter une entrée EN TÊTE de NOUVEAUTES.
+//   - id : date de la mise à jour 'AAAA-MM-JJ' (suffixe a, b… s'il y en a plusieurs le même jour),
+//     strictement décroissant d'une entrée à la suivante (vérifié par tests/nouveautes.test.js) ;
+//   - points : [texte, id de section à ouvrir ou null]. Texte HTML de confiance, rédigé ici,
+//     sans aucune donnée utilisateur. Écrire pour l'utilisateur : ce qui change pour lui, pas le code.
+//  La dernière note vue est enregistrée dans state.settings.nouveautesVues (suit le compte d'un appareil à l'autre).
+// ═══════════════════════════════════════
+
+const NOUVEAUTES = [
+  { id: '2026-12-21', titre: 'Notes de mise à jour', points: [
+    ['Après chaque mise à jour du site, cette fenêtre résume ce qui a changé. Elle ne s\'affiche qu\'une fois par mise à jour, sur tous vos appareils.', null],
+    ['L\'historique complet se relit dans Paramètres › <strong>Notes de mise à jour</strong>.', null],
+  ]},
+  { id: '2026-12-20', titre: 'Foyer, crédits, assurance-vie et aide', points: [
+    ['<strong>Aide</strong> : prise en main en six étapes, guide de chaque page et questions fréquentes, avec recherche (Paramètres › Tutoriel et FAQ).', null],
+    ['<strong>Import CSV</strong> : les catégories sont proposées automatiquement (vos règles, puis vos habitudes par commerçant, puis un dictionnaire d\'enseignes). L\'origine de chaque proposition est affichée dans l\'aperçu.', 'budget'],
+    ['<strong>Famille</strong> : une ligne du budget peut être rattachée à une personne du foyer, échéancier commun à tous les comptes, argent de poche des enfants et évolution du patrimoine de chacun.', 'famille'],
+    ['<strong>Crédits</strong> : la mensualité peut être prélevée automatiquement sur un compte, l\'assurance emprunteur se saisit à part, et la fiche du crédit montre l\'avancement du remboursement.', 'actifs'],
+    ['<strong>Assurance-vie</strong> : versements programmés chaque mois, débités du compte choisi et réservés dans le budget.', 'simu_pea'],
+    ['<strong>Copies de secours</strong> sur cet appareil, en plus des versions en ligne (Paramètres › Import / Export).', null],
+    ['<strong>Bandeau latéral</strong> : l\'ordre des pages se choisit dans Paramètres › Bandeau latéral.', null],
+  ]},
+];
+
+// Notes à afficher pour une dernière note vue donnée (la plus récente d'abord).
+// Jamais vue : seule la dernière, pour ne pas ouvrir tout l'historique d'un coup. Au plus 5.
+function nouveautesNonVues(vue) {
+  if (!vue) return NOUVEAUTES.slice(0, 1);
+  return NOUVEAUTES.filter(n => n.id > vue).slice(0, 5);
+}
+
+const nouveauteDate = id => fmtDateFr(id.slice(0, 10));
+
+function nouveautesHtml(liste) {
+  const aller = sec => sec
+    ? ` <button type="button" class="btn btn-sm" data-action="nouveauteAller" data-section="${sec}">Voir ${ic('chevron-right')}</button>` : '';
+  return liste.map(n => `
+    <div class="nouv-bloc">
+      <div class="nouv-tete"><strong>${n.titre}</strong><span class="nouv-date">${nouveauteDate(n.id)}</span></div>
+      <ul class="nouv-points">${n.points.map(([t, sec]) => `<li><span>${t}</span>${aller(sec)}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+// Appelé par onAuthReady (js/auth.js) après le premier rendu et AVANT undoReset(), pour que
+// Ctrl+Z ne remette pas la note comme non vue. Retourne true si la fenêtre a été ouverte.
+function verifierNouveautes() {
+  // Synchro suspendue (données refusées, erreur de chargement) : on ne pourrait pas enregistrer la note comme vue.
+  if (!cloudReady || cloudDonneesRejetees || !NOUVEAUTES.length) return false;
+  // Compte vierge (ou base qui exige la double authentification) : rien à annoncer, et surtout aucune écriture.
+  if (!state.budget.length && !state.actifs.length && !(state.comptes||[]).length) return false;
+  if (!state.settings) state.settings = {};
+  const aAfficher = nouveautesNonVues(state.settings.nouveautesVues);
+  if (!aAfficher.length) return false;
+  // Marquée comme vue dès l'ouverture : quelle que soit la façon de fermer (bouton, Échap, clic à côté).
+  state.settings.nouveautesVues = NOUVEAUTES[0].id;
+  scheduleCloudSave();
+  const el = document.getElementById('nouveautesModalContenu');
+  if (el) el.innerHTML = nouveautesHtml(aAfficher);
+  openModal('modalNouveautes');
+  return true;
+}
+
+function renderNouveautes() {
+  const el = document.getElementById('nouveautesContenu');
+  if (el) el.innerHTML = nouveautesHtml(NOUVEAUTES);
+}
+
+enregistrerActions({
+  nouveauteAller: el => {
+    closeModal('modalNouveautes');
+    showSection(el.dataset.section, document.querySelector(`.nav-item[data-section="${el.dataset.section}"]`));
+  },
+  nouveautesHistorique: () => { closeModal('modalNouveautes'); openSettings('nouveautes'); },
+});
+document.addEventListener('DOMContentLoaded', renderNouveautes);

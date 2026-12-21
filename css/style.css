@@ -746,6 +746,13 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 
 /* ── Aide (js/aide.js) ── */
 .aide-recherche{max-width:280px}
+/* ── Notes de mise à jour (js/nouveautes.js) ── */
+.nouv-bloc+.nouv-bloc{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.nouv-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.nouv-date{font-size:12px;color:var(--text3);white-space:nowrap}
+.nouv-points{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.nouv-points li{font-size:13px;color:var(--text2);line-height:1.5}
+.nouv-points li .btn{margin-left:6px;vertical-align:middle}
 .aide-h{font-size:13px;font-weight:600;margin:18px 0 8px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
 .aide-h:first-child{margin-top:0}
 .aide-etapes{list-style:none;counter-reset:etape;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
