@@ -97,14 +97,10 @@ function renderObjectifs() {
   const container = document.getElementById('objectifsList');
   if (!container) return;
   if (!state.objectifs.length) {
-    container.innerHTML = `
-      <div class="card">
-        <div class="empty-state">
-          <div class="empty-state-icon">${ic('target')}</div>
-          <div class="empty-state-title">Aucun objectif</div>
-          <div class="empty-state-text">Définissez un objectif (sécurité financière, apport immobilier, patrimoine cible…) pour suivre sa progression et l'effort d'épargne mensuel nécessaire.</div>
-        </div>
-      </div>`;
+    container.innerHTML = `<div class="card bloc-vide">
+      <p>Aucun montant suivi. Choisissez une cible (épargne de précaution, apport, patrimoine…) et ce qui la mesure : un compte, un livret, le PEA / CTO ou le patrimoine net. La progression et l'effort mensuel nécessaire se calculent seuls.</p>
+      <button class="btn btn-sm" data-onclick="openAddObjectif()">${ic('target')} Suivre un montant</button>
+    </div>`;
     return;
   }
   container.innerHTML = `<div class="grid-2">${state.objectifs.map(o=>{

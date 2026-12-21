@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221i">
+<link rel="stylesheet" href="css/style.css?v=20261221z">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -85,10 +85,9 @@
       <div class="nav-item" data-section="simu_pea" title="Investissements" data-onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
       <div class="nav-item" data-section="immobilier" title="Immobilier" data-onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
       <div class="nav-item" data-section="simulations" title="Simulations" data-onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
-      <div class="nav-item" data-section="projets" title="Projets" data-onclick="showSection('projets',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-gift"></use></svg></span><span class="nav-label">Projets</span></div>
+      <div class="nav-item" data-section="projets" title="Objectifs" data-onclick="showSection('projets',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <div class="nav-item" data-section="famille" title="Famille" data-onclick="showSection('famille',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Famille</span></div>
       <div class="nav-item" data-section="joint" title="Compte joint" data-onclick="showSection('joint',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Compte joint</span></div>
-      <div class="nav-item" data-section="objectifs" title="Objectifs" data-onclick="showSection('objectifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
       <div class="sidebar-accounts" id="sidebarAccounts"></div>
     </nav>
@@ -1008,11 +1007,12 @@
     <!-- ═══════ PROJETS (js/projets.js) ═══════ -->
     <section id="projets" class="section">
       <div class="page-head">
-        <div><h2 class="section-title">Projets</h2><p class="section-subtitle">Argent mis de côté sur un compte courant pour un achat à venir</p></div>
+        <div><h2 class="section-title">Objectifs</h2><p class="section-subtitle">Mettre de côté pour un achat à venir, ou suivre la progression vers un montant cible</p></div>
         <div class="page-actions">
           <div class="layout-toolbar" data-layout-section="projets"></div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn btn-gold" data-onclick="openAddProjet()">+ Projet</button>
+          <button class="btn" data-onclick="openAddObjectif()" title="Suivre la progression d'un compte, d'un livret, du PEA ou du patrimoine vers un montant cible"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Suivre un montant</button>
+          <button class="btn btn-gold" data-onclick="openAddProjet()" title="Réserver une part du solde d'un compte courant pour un achat à venir"><svg class="ic" aria-hidden="true"><use href="#i-gift"></use></svg> Mettre de côté</button>
         </div>
       </div>
       <div class="kpi-grid kpi-grid-auto" data-layout="projets.kpis" data-layout-label="Indicateurs" data-sizable="0">
@@ -1022,7 +1022,12 @@
       </div>
       <div class="page-blocks" data-layout="projets.blocks" data-layout-label="Blocs">
       <div class="page-block" data-block="liste" data-span="12" data-label="Projets en cours">
+        <div class="bloc-titre"><span>Mis de côté</span><span class="bloc-titre-sub">argent réservé sur un compte courant, sans virement</span></div>
         <div id="projetsList"></div>
+      </div>
+      <div class="page-block" data-block="objectifs" data-span="12" data-label="Montants suivis">
+        <div class="bloc-titre"><span>Montants suivis</span><span class="bloc-titre-sub">progression d'un compte, d'un livret, du PEA ou du patrimoine vers une cible</span></div>
+        <div id="objectifsList"></div>
       </div>
       <div class="card page-block" data-block="comptes" data-span="6" data-label="Réservé par compte">
         <div class="card-header"><span class="card-title">Réservé par compte</span></div>
@@ -1085,31 +1090,6 @@
       <div class="card page-block" data-block="mvts" data-span="5" data-label="Avances et remboursements">
         <div class="card-header"><span class="card-title">Avances et remboursements</span></div>
         <div id="jointMvts"></div>
-      </div>
-      </div>
-      </div>
-    </section>
-
-    <!-- ═══════ OBJECTIFS (à venir) ═══════ -->
-    <section id="objectifs" class="section">
-      <div class="page-head">
-        <div><h2 class="section-title">Objectifs</h2><p class="section-subtitle">Montant cible, progression et effort d'épargne nécessaire</p></div>
-        <div class="page-actions">
-          <div class="layout-toolbar" data-layout-section="objectifs"></div>
-          <span class="toolbar-sep" aria-hidden="true"></span>
-          <button class="btn btn-gold" data-onclick="openAddObjectif()">+ Objectif</button>
-        </div>
-      </div>
-      <div class="page-blocks" data-layout="objectifs.blocks" data-layout-label="Blocs">
-      <div class="page-block" data-block="liste" data-span="12" data-label="Mes objectifs">
-      <div id="objectifsList">
-        <div class="card">
-          <div class="empty-state">
-            <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></div>
-            <div class="empty-state-title">Aucun objectif</div>
-            <div class="empty-state-text">Définissez un objectif (sécurité financière, apport immobilier, patrimoine cible…) pour suivre sa progression et l'effort d'épargne mensuel nécessaire.</div>
-          </div>
-        </div>
       </div>
       </div>
       </div>
@@ -2424,12 +2404,12 @@
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
 <script src="js/actions.js?v=20261207a"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/state.js?v=20261221g"></script>
+<script src="js/state.js?v=20261221z"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261221f"></script>
+<script src="js/auth.js?v=20261221z"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
-<script src="js/nav.js?v=20261221b"></script>
+<script src="js/nav.js?v=20261221z"></script>
 <script src="js/budget.js?v=20261221d"></script>
 <script src="js/comptes.js?v=20261221e"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
@@ -2459,7 +2439,7 @@
 <script src="js/prevision.js?v=20261221e"></script>
 <script src="js/immobilier.js?v=20261221d"></script>
 <script src="js/sidebar-accounts.js?v=20261221d"></script>
-<script src="js/render.js?v=20261221f"></script>
+<script src="js/render.js?v=20261221z"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/sauvegarde-locale.js?v=20261221a"></script>
 <script src="js/import-export.js?v=20261221e"></script>
@@ -2467,13 +2447,13 @@
 <script src="js/import-csv.js?v=20261221g"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261221e"></script>
-<script src="js/projets.js?v=20261210b"></script>
+<script src="js/projets.js?v=20261221z"></script>
 <script src="js/foyer.js?v=20261221f"></script>
 <script src="js/joint.js?v=20261221a"></script>
-<script src="js/objectifs.js?v=20261207a"></script>
+<script src="js/objectifs.js?v=20261221z"></script>
 <script src="js/demo-data.js?v=20261210a"></script>
-<script src="js/aide.js?v=20261221h"></script>
-<script src="js/nouveautes.js?v=20261221a"></script>
+<script src="js/aide.js?v=20261221z"></script>
+<script src="js/nouveautes.js?v=20261221z"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>

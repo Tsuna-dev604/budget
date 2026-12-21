@@ -746,6 +746,12 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 
 /* ── Aide (js/aide.js) ── */
 .aide-recherche{max-width:280px}
+/* ── Titre d'un bloc sans carte (page Objectifs) ── */
+.bloc-titre{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px;font-size:14px;font-weight:600;color:var(--text)}
+.bloc-titre-sub{font-size:12px;font-weight:400;color:var(--text3)}
+.bloc-vide{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.bloc-vide p{margin:0;font-size:13px;color:var(--text2);line-height:1.5;max-width:72ch}
+@media(max-width:600px){.bloc-vide{flex-direction:column;align-items:flex-start}}
 /* ── Notes de mise à jour (js/nouveautes.js) ── */
 .nouv-bloc+.nouv-bloc{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
 .nouv-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}

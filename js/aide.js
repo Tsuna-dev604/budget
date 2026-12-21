@@ -59,8 +59,9 @@ const AIDE_PAGES = [
   ['Simulations', 'simulations', [
     'Projections de votre patrimoine selon trois scénarios et décomposition de la croissance. Rien n\'est modifié dans vos données réelles.'
   ]],
-  ['Projets', 'projets', [
-    'Argent mis de côté <strong>sur un compte courant</strong> pour un achat à venir, sans virement : un projet réserve une part du solde (mensualité et ajouts ponctuels). Le solde <strong>libre</strong> de chaque compte est affiché. « Réaliser » peut créer la dépense.'
+  ['Objectifs', 'projets', [
+    '<strong>Mettre de côté</strong> : un projet réserve une part du solde d\'un compte courant pour un achat à venir, sans virement (mensualité et ajouts ponctuels). Le solde <strong>libre</strong> de chaque compte est affiché. « Réaliser » peut créer la dépense.',
+    '<strong>Suivre un montant</strong> : une cible et une date, mesurées sur un compte, un livret, le PEA / CTO, le patrimoine net ou une saisie manuelle : progression et effort d\'épargne mensuel nécessaire. Rien n\'est réservé ni déplacé.'
   ]],
   ['Famille', 'famille', [
     'Déclarez les membres du foyer (conjoint, enfants) puis le <strong>titulaire</strong> de chaque compte, livret, placement, bien et dette. Un compte joint de titulaire « Commun » compte à 100 %.',
@@ -71,9 +72,6 @@ const AIDE_PAGES = [
   ['Compte joint', 'joint', [
     'Clé de répartition (50/50, prorata des revenus, du reste à vivre, ou pourcentage), contributions de chacun, dépenses communes et montant à <strong>régulariser</strong> entre vous, mois par mois.',
     'Sans foyer déclaré, seule votre part du joint compte dans votre budget et votre patrimoine.'
-  ]],
-  ['Objectifs', 'objectifs', [
-    'Montant cible et date : progression et effort d\'épargne mensuel nécessaire.'
   ]],
   ['Paramètres', null, [
     '<strong>Apparence</strong> : thème clair / sombre, thèmes graphiques, couleur d\'accent. <strong>Compte</strong> : mot de passe, double authentification. <strong>Catégories</strong> : ajout, renommage, couleur, ordre, suppression avec réaffectation.',

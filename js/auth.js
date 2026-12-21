@@ -93,7 +93,14 @@ async function onAuthReady(user) {
   document.getElementById('authLoading').style.display = '';
   await loadCloudState();
   applySavedAppearance(); // thème et accent choisis sur un autre appareil
-  if (cloudReady && runAutoSync()) scheduleCloudSave(); // salaires / versements échus depuis la dernière visite
+  if (cloudReady) {
+    const echeances = runAutoSync(); // salaires / versements échus depuis la dernière visite
+    // Réglages du bandeau latéral après une fusion de pages (js/nav.js). Jamais sur un compte vide :
+    // si la base exige la double authentification, la ligne existe mais n'est pas lisible.
+    const vide = !state.budget.length && !state.actifs.length && !(state.comptes||[]).length;
+    const reglages = !vide && migrerReglagesPages();
+    if (echeances || reglages) scheduleCloudSave();
+  }
   document.getElementById('userBadge').textContent = currentUser.email;
   const sideEmail = document.getElementById('sidebarUserEmail');
   if (sideEmail) { sideEmail.textContent = currentUser.email; sideEmail.title = currentUser.email; }
