@@ -95,7 +95,7 @@ create policy "Modification de ses propres données"
   with check (auth.uid() = user_id);
 ```
 
-Historique des versions (recommandé) : au plus une version par quart d'heure, conservée 30 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
+Historique des versions (recommandé) : au plus une version toutes les 2 heures, conservée 7 jours, restaurable depuis Paramètres › Import / Export › Versions en ligne.
 
 ```sql
 create table if not exists public.budget_data_versions (
@@ -111,17 +111,23 @@ create policy "Lecture de ses propres versions"
 create or replace function public.keep_budget_version() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  -- au plus une version par quart d'heure (la sauvegarde automatique part 1,2 s après chaque modification)
+  -- au plus une version toutes les 2 heures (la sauvegarde automatique part 1,2 s après chaque modification)
   if not exists (select 1 from budget_data_versions
-                 where user_id = old.user_id and saved_at > now() - interval '15 minutes') then
+                 where user_id = old.user_id and saved_at > now() - interval '2 hours') then
     insert into budget_data_versions(user_id, data) values (old.user_id, old.data);
   end if;
-  delete from budget_data_versions where user_id = old.user_id and saved_at < now() - interval '30 days';
+  delete from budget_data_versions where user_id = old.user_id and saved_at < now() - interval '7 days';
   return new;
 end $$;
 drop trigger if exists trg_keep_budget_version on public.budget_data;
 create trigger trg_keep_budget_version before update on public.budget_data
   for each row execute function public.keep_budget_version();
+```
+
+Base déjà installée avec l'ancien réglage (15 minutes, 30 jours) : réexécutez le bloc `create or replace function … end $$;` ci-dessus, puis supprimez une fois pour toutes les versions trop anciennes (définitif) :
+
+```sql
+delete from public.budget_data_versions where saved_at < now() - interval '7 days';
 ```
 
 Chaque utilisateur n'a ainsi accès qu'à sa propre ligne. Si vous aviez déjà créé la table, vérifiez que ces règles (RLS) sont bien actives.
@@ -175,6 +181,8 @@ Les calculs (soldes, échéances, crédits, TRI, import CSV, budget mensuel…) 
 ```bash
 npm test            # ou : node --test tests/*.test.js
 ```
+
+GitHub Actions lance ces tests à chaque push, sur toutes les branches (`.github/workflows/tests.yml`) : le résultat s'affiche dans l'onglet *Actions* et à côté de chaque commit.
 
 `tests/harness.js` charge les scripts de `index.html` dans un contexte Node avec un DOM factice et une date du jour figée.
 
