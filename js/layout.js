@@ -8,6 +8,8 @@
 //    data-span     : largeur par défaut sur la grille de 12 colonnes (défaut 12) ;
 //    data-label    : nom affiché dans « ＋ Ajouter » (défaut : le .card-title du bloc) ;
 //    data-sizable="0" sur le conteneur : ordre et visibilité seulement (rangées d'indicateurs en auto-fit).
+//    data-masonry="1" sur le conteneur : blocs empilés par colonne, sans vide sous un bloc plus court que son voisin ;
+//    data-split-from="ancien" : bloc issu du découpage d'un ancien bloc, dont il reprend place, largeur et visibilité.
 //  Chaque page (<section>) qui contient au moins un conteneur reçoit, dans son placeholder
 //  <div class="layout-toolbar" data-layout-section="ID"></div>, les boutons « ＋ Ajouter » et « ✎ Modifier la page ».
 //
@@ -37,6 +39,7 @@ function layoutDefaults(c) {
       label: el.dataset.label || el.querySelector('.card-title')?.textContent.trim() || el.dataset.block,
       hidden: el.dataset.hidden==='1',     // masqué par défaut (disponible dans « ＋ Ajouter »)
       replaces: el.dataset.replaces || '', // bloc ajouté dans une version ultérieure, qui prend la place de celui-ci
+      splitFrom: el.dataset.splitFrom || '', // ancien bloc découpé en plusieurs, dont celui-ci
     }));
   }
   return c._layoutDefaults;
@@ -62,7 +65,12 @@ function normalizeLayoutList(saved, defaults, sizable) {
     }
     return item;
   };
-  (Array.isArray(saved) ? saved : []).forEach(e=>{
+  // Ancien bloc découpé depuis : remplacé, au même endroit, par les blocs qui en sont issus.
+  const entrees = (Array.isArray(saved) ? saved : []).flatMap(e=>{
+    const parts = e && e.id && !known.has(e.id) ? defaults.filter(d=>d.splitFrom===e.id) : [];
+    return parts.length ? parts.map(d=>({id:d.id, visible:e.visible, span:e.span})) : [e];
+  });
+  entrees.forEach(e=>{
     if (!e || typeof e!=='object' || !known.has(e.id) || seen.has(e.id)) return;
     seen.add(e.id); out.push(make(e, known.get(e.id)));
   });
@@ -115,6 +123,14 @@ function applyLayouts() {
   });
   document.querySelectorAll('.layout-toolbar[data-layout-section]').forEach(t=>renderLayoutAddMenu(t.dataset.layoutSection));
 }
+// Conteneurs data-masonry : nombre de rangées de 2 px occupées par chaque bloc, tenu à jour quand sa hauteur change.
+const LAYOUT_ROW = 2;
+const layoutMasonryObserver = typeof ResizeObserver==='undefined' ? null : new ResizeObserver(entries=>{
+  entries.forEach(({target:el})=>{
+    const gap = parseFloat(getComputedStyle(el.parentElement).columnGap) || 16;
+    el.style.setProperty('--rows', Math.ceil((el.offsetHeight + gap)/LAYOUT_ROW));
+  });
+});
 function applyBlockSize(el, span, h) {
   el.style.gridColumn = `span ${span}`;
   el.classList.toggle('has-h', !!h);
@@ -155,6 +171,7 @@ function ensureLayoutControls() {
       remove.type = 'button'; remove.className = 'layout-remove'; remove.title = 'Retirer de la page'; remove.innerHTML = ic('x');
       remove.addEventListener('click', e=>{ e.stopPropagation(); removeLayoutItem(c.dataset.layout, el.dataset.block); });
       el.append(handle, remove);
+      if (c.dataset.masonry && layoutMasonryObserver) layoutMasonryObserver.observe(el);
       el.addEventListener('pointerdown', e=>startLayoutDrag(e, el));
       if (sizable) {
         const rz = document.createElement('div');
@@ -322,7 +339,9 @@ function layoutReorderAt(x, y, force) {
   if (hit && hit!==d.el) {
     const r = hit.getBoundingClientRect();
     const pleineLargeur = r.width > cw*0.75;
-    const before = pleineLargeur ? y < r.top + r.height/2 : x < r.left + r.width/2;
+    // Blocs empilés dans la même colonne : c'est la hauteur du pointeur qui décide, comme en pleine largeur.
+    const memeColonne = !!d.container.dataset.masonry && Math.abs(r.left - d.el.getBoundingClientRect().left) < 8;
+    const before = pleineLargeur || memeColonne ? y < r.top + r.height/2 : x < r.left + r.width/2;
     const ref = before ? hit : hit.nextSibling;
     if (ref!==d.el && ref!==d.el.nextSibling) { d.container.insertBefore(d.el, ref); d.lastMove = now; }
     return;

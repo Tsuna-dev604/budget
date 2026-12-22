@@ -256,6 +256,15 @@ test('À rembourser : catégories par défaut, réglage par catégorie, disposit
   assert.deepEqual(vis(`normalizeLayoutList([{id:"rev"},{id:"taux",visible:true},{id:"remb",visible:false}], ${defs}, false)`), ['rev:true', 'taux:true', 'remb:false']);
 });
 
+test('disposition : un ancien bloc découpé transmet sa place, sa largeur et sa visibilité aux blocs qui en sont issus', () => {
+  const defs = '[{id:"lignes",span:8},{id:"a",span:4,splitFrom:"panneau"},{id:"b",span:4,splitFrom:"panneau"}]';
+  const lire = saved => JSON.parse(run(`JSON.stringify(normalizeLayoutList(${saved}, ${defs}, true).map(b=>[b.id,b.visible,b.span,b.h].join(":")))`));
+  assert.deepEqual(lire('undefined'), ['lignes:true:8:', 'a:true:4:', 'b:true:4:']);
+  assert.deepEqual(lire('[{id:"panneau",visible:true,span:6,h:900},{id:"lignes",visible:true,span:6}]'), ['a:true:6:', 'b:true:6:', 'lignes:true:6:']);
+  assert.deepEqual(lire('[{id:"lignes"},{id:"panneau",visible:false}]'), ['lignes:true:8:', 'a:false:4:', 'b:false:4:']);
+  assert.deepEqual(lire('[{id:"b",visible:false},{id:"lignes"},{id:"a"}]'), ['b:false:4:', 'lignes:true:8:', 'a:true:4:']);
+});
+
 test('patrimoine brut : actifs et comptes sans retirer les dettes (= net + dettes)', () => {
   app.setState({
     comptes: [{ id: 'c1', label: 'Courant', soldeInitial: 2000 }],
