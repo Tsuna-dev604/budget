@@ -11,6 +11,9 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-22e', titre: 'Navigation au clavier', points: [
+    ['Le menu, les onglets et les filtres s\'utilisent au clavier : Tab pour avancer, Entrée ou Espace pour activer. L\'élément sélectionné est entouré, et annoncé par les lecteurs d\'écran.', null],
+  ]},
   { id: '2026-12-22d', titre: 'Versions en ligne allégées', points: [
     ['Une version de vos données est gardée au plus toutes les 2 heures, pendant 7 jours (avant : 15 minutes et 30 jours). Pour garder une copie plus longtemps, exportez un fichier JSON dans Paramètres › Import / Export.', null],
   ]},

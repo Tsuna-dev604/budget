@@ -131,6 +131,29 @@ document.querySelectorAll('.modal-overlay').forEach(m=>{
   m.addEventListener('click', e=>{ if (e.target===m) m.classList.remove('open'); });
 });
 
+// ── Clavier et lecteurs d'écran ──
+// L'état « sélectionné » est porté par la classe .active (ou .sel) : il est recopié ici pour les lecteurs d'écran.
+function majEtatsAria() {
+  document.querySelectorAll('button.nav-item').forEach(b=>{
+    if (b.classList.contains('active')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('button.month-tab,button.sub-tab,button.recap-toggle,button.auth-tab,button.geo-row,button.categ-chip[data-categ],.mini-seg button').forEach(b=>
+    b.setAttribute('aria-pressed', String(b.classList.contains('active') || b.classList.contains('sel'))));
+}
+// Un bouton actionné au clavier peut être recréé par le rendu qu'il déclenche : le focus revient alors sur son
+// remplaçant (mêmes attributs data-*), sinon la navigation repartirait du haut de la page.
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('button');
+  const cle = b && e.detail===0 ? JSON.stringify(b.dataset) : '{}'; // detail 0 : clic venu du clavier
+  setTimeout(()=>{
+    majEtatsAria();
+    if (cle==='{}' || b.isConnected || document.activeElement!==document.body) return;
+    const suivant = [...document.querySelectorAll('button')].find(x=>x.offsetParent && JSON.stringify(x.dataset)===cle);
+    if (suivant) suivant.focus({preventScroll:true});
+  }, 0);
+}, true);
+document.addEventListener('DOMContentLoaded', majEtatsAria);
+
 // Fermeture des modales et du drawer mobile avec Échap
 document.addEventListener('keydown', e=>{
   if (e.key !== 'Escape') return;

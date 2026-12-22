@@ -7,7 +7,7 @@ function updateCategChips() {
   const chips = document.getElementById('categChips');
   const cur = document.getElementById('bCateg').value;
   // Noms saisis par l'utilisateur : passés par data-categ (jamais dans le code de l'onclick) et échappés.
-  chips.innerHTML = list.map(c=>`<span class="categ-chip${c===cur?' sel':''}" data-action="choisirCateg" data-categ="${esc(c)}"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</span>`).join('')
+  chips.innerHTML = list.map(c=>`<button type="button" class="categ-chip${c===cur?' sel':''}" data-action="choisirCateg" data-categ="${esc(c)}"><span class="set-dot" style="background:${categColor(c)||'var(--text3)'};width:8px;height:8px"></span>${esc(c)}</button>`).join('')
     + `<button type="button" class="categ-chip categ-chip-edit" data-onclick="closeModal('modalBudget');openSettings('categories')" title="Ajouter ou modifier les catégories">${ic('pencil')} Gérer</button>`;
   // Remboursement : seulement pour un revenu ; liste des catégories de dépense.
   const groupe = document.getElementById('bRembourseGroup'), sel = document.getElementById('bRembourse');
@@ -154,7 +154,7 @@ function buildMonthTabs() {
   // Mois choisi absent de l'année affichée (changement d'année) : retour à « Tous » plutôt qu'une liste vide.
   if (currentBudgetMonth!=='all' && !months.includes(currentBudgetMonth)) currentBudgetMonth = 'all';
   const tabs = [{v:'all',l:'Tous'},...months.map(m=>({v:m,l:MOIS[parseInt(m)]}))];
-  container.innerHTML = tabs.map(t=>`<div class="month-tab ${currentBudgetMonth===t.v?'active':''}" data-action="choisirMois" data-mois="${t.v}">${t.l}</div>`).join('');
+  container.innerHTML = tabs.map(t=>`<button type="button" class="month-tab ${currentBudgetMonth===t.v?'active':''}" data-action="choisirMois" data-mois="${t.v}">${t.l}</button>`).join('');
 }
 function selectMonth(m, el) {
   currentBudgetMonth = m;
@@ -342,7 +342,7 @@ function renderBudgetTable() {
       <td class="op-check"><input type="checkbox" class="budget-check" data-action="cocherOp" data-id="${esc(b.id)}" ${checkedOpIds.has(b.id)?'checked':''} aria-label="Sélectionner"></td>
       <td class="highlight op-date" style="white-space:nowrap" title="${esc(b.date)}">${esc(fmtDateFr(b.date))}</td>
       <td class="highlight op-label">${(b._recId||b._versementActif||b._creditId)?ic('repeat','ic-muted')+' ':''}${esc(b.label)}${b.detail?`<div class="op-detail" title="${esc(b.detail)}">${esc(b.detail)}</div>`:''}</td>
-      <td class="op-categ"><span class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</span></td>
+      <td class="op-categ"><button type="button" class="badge categ-filter-badge" data-action="filtrerCateg" data-type="${esc(b.type)}" data-categ="${esc(categOf(b))}" title="Filtrer sur cette catégorie" style="background:${categColor(b.categ)||'rgba(255,255,255,0.07)'}22;color:${categColor(b.categ)||'var(--text3)'}">${esc(b.categ||'—')}</button></td>
       <td class="op-compte">${compteCell}</td>
       <td class="op-type">${typeBadge}</td>
       <td class="op-montant num ${b.type==='revenu'?'green':(b.type==='virement'||estDepenseEpargne(b))?'blue':'red'}" style="white-space:nowrap">${signe}${fmt(b.montant)}</td>

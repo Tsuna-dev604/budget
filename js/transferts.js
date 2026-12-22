@@ -293,7 +293,7 @@ function renderTransfertsRecurrents() {
   const recs = getTransfertsRecurrents();
   if (!recs.length) return '';
   const total = recs.filter(x=>x.prochain).reduce((s,x)=>s+x.r.montant,0);
-  return `<div class="card-title" style="margin:4px 0 8px;display:flex;justify-content:space-between">
+  return `<div class="card-title titre-ligne" style="margin:4px 0 8px">
       <span>${ic('repeat')} Récurrents</span><span style="text-transform:none;letter-spacing:0">${fmt(total)}/mois</span></div>
     <div class="table-wrap" style="margin-bottom:14px"><table>
     <thead><tr><th>Virement</th><th>Jour</th><th>Prochain</th><th style="text-align:right">Montant</th><th></th></tr></thead>

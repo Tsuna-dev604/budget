@@ -627,8 +627,8 @@ function renderAssuranceVie() {
   const foyer = assvFoyer();
   const parametres = `<div class="assv-foyer">Abattement après 8 ans :
     <div class="segmented" style="display:inline-flex">
-      <div class="recap-toggle${foyer==='seul'?' active':''}" data-action="assvFoyer" data-v="seul">Personne seule · 4 600 €</div>
-      <div class="recap-toggle${foyer==='couple'?' active':''}" data-action="assvFoyer" data-v="couple">Couple · 9 200 €</div>
+      <button type="button" class="recap-toggle${foyer==='seul'?' active':''}" data-action="assvFoyer" data-v="seul">Personne seule · 4 600 €</button>
+      <button type="button" class="recap-toggle${foyer==='couple'?' active':''}" data-action="assvFoyer" data-v="couple">Couple · 9 200 €</button>
     </div></div>`;
 
   const liste = contrats.length ? syns.map(sy=>assvContratHtml(sy, impots[sy.c.id])).join('')

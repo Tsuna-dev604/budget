@@ -258,9 +258,9 @@ function renderSalaireBadge() {
   const recs = getRecurrents();
   const rev = recs.filter(r=>(r.type||'revenu')==='revenu').reduce((s,r)=>s+r.montant,0);
   const html = recs.length
-    ? `<div class="salary-badge" data-onclick="openRecurrentsModal()" style="cursor:pointer" title="Cliquer pour gérer">
+    ? `<button type="button" class="salary-badge" data-onclick="openRecurrentsModal()" title="Gérer les opérations récurrentes">
         ${ic('repeat')} ${recs.length} récurrent${recs.length>1?'s':''} · ${fmt(rev)}/mois de revenus
-      </div>`
+      </button>`
     : '';
   ['salaryBadgeWrap','salaryBadgeWrapSettings'].forEach(id=>{
     const wrap = document.getElementById(id);

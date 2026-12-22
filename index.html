@@ -17,8 +17,8 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261222b">
-<link rel="stylesheet" href="css/themes.css?v=20261209a">
+<link rel="stylesheet" href="css/style.css?v=20261222e">
+<link rel="stylesheet" href="css/themes.css?v=20261222e">
 </head>
 <body>
 <!-- Icônes d'interface (style Lucide, licence ISC) : <svg class="ic"><use href="#i-NOM"></use></svg>, ou ic('NOM') en JS (js/utils.js) -->
@@ -31,8 +31,8 @@
     <div class="auth-logo">Gestion Budget</div>
     <div class="auth-sub">Accès privé — Supabase</div>
     <div class="auth-tabs">
-      <div class="auth-tab active" id="tabSignIn" data-onclick="switchAuthTab('signin')">Connexion</div>
-      <div class="auth-tab" id="tabSignUp" data-onclick="switchAuthTab('signup')">Créer un compte</div>
+      <button type="button" class="auth-tab active" id="tabSignIn" data-onclick="switchAuthTab('signin')">Connexion</button>
+      <button type="button" class="auth-tab" id="tabSignUp" data-onclick="switchAuthTab('signup')">Créer un compte</button>
     </div>
     <div id="authFormWrap">
       <div class="form-group">
@@ -81,23 +81,23 @@
     </div>
 
     <nav class="sidebar-nav" id="sidebarNav">
-      <div class="nav-item active" data-section="synthese" title="Synthèse" data-onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></div>
-      <div class="nav-item" data-section="plan" title="Budget" data-onclick="showSection('plan',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></div>
-      <div class="nav-item" data-section="budget" title="Opérations" data-onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="nav-label">Opérations</span></div>
-      <div class="nav-item" data-section="comptes" title="Comptes" data-onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Comptes</span></div>
-      <div class="nav-item" data-section="actifs" title="Patrimoine" data-onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></div>
-      <div class="nav-item" data-section="simu_pea" title="Investissements" data-onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></div>
-      <div class="nav-item" data-section="immobilier" title="Immobilier" data-onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></div>
-      <div class="nav-item" data-section="simulations" title="Simulations" data-onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></div>
-      <div class="nav-item" data-section="projets" title="Objectifs" data-onclick="showSection('projets',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></div>
-      <div class="nav-item" data-section="famille" title="Famille" data-onclick="showSection('famille',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Famille</span></div>
-      <div class="nav-item" data-section="joint" title="Compte joint" data-onclick="showSection('joint',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Compte joint</span></div>
+      <button type="button" class="nav-item active" data-section="synthese" title="Synthèse" data-onclick="showSection('synthese',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"></use></svg></span><span class="nav-label">Synthèse</span></button>
+      <button type="button" class="nav-item" data-section="plan" title="Budget" data-onclick="showSection('plan',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg></span><span class="nav-label">Budget</span></button>
+      <button type="button" class="nav-item" data-section="budget" title="Opérations" data-onclick="showSection('budget',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="nav-label">Opérations</span></button>
+      <button type="button" class="nav-item" data-section="comptes" title="Comptes" data-onclick="showSection('comptes',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg></span><span class="nav-label">Comptes</span></button>
+      <button type="button" class="nav-item" data-section="actifs" title="Patrimoine" data-onclick="showSection('actifs',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg></span><span class="nav-label">Patrimoine</span></button>
+      <button type="button" class="nav-item" data-section="simu_pea" title="Investissements" data-onclick="showSection('simu_pea',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span class="nav-label">Investissements</span></button>
+      <button type="button" class="nav-item" data-section="immobilier" title="Immobilier" data-onclick="showSection('immobilier',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg></span><span class="nav-label">Immobilier</span></button>
+      <button type="button" class="nav-item" data-section="simulations" title="Simulations" data-onclick="showSection('simulations',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg></span><span class="nav-label">Simulations</span></button>
+      <button type="button" class="nav-item" data-section="projets" title="Objectifs" data-onclick="showSection('projets',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="nav-label">Objectifs</span></button>
+      <button type="button" class="nav-item" data-section="famille" title="Famille" data-onclick="showSection('famille',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Famille</span></button>
+      <button type="button" class="nav-item" data-section="joint" title="Compte joint" data-onclick="showSection('joint',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><span class="nav-label">Compte joint</span></button>
       <!-- Comptes et soldes, regroupés par type (js/sidebar-accounts.js) -->
       <div class="sidebar-accounts" id="sidebarAccounts"></div>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="nav-item" data-section="parametres" title="Paramètres" data-onclick="showSection('parametres',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="nav-label">Paramètres</span></div>
+      <button type="button" class="nav-item" data-section="parametres" title="Paramètres" data-onclick="showSection('parametres',this)"><span class="nav-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="nav-label">Paramètres</span></button>
       <div class="sidebar-user">
         <span class="sidebar-user-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
         <span class="sidebar-user-email" id="sidebarUserEmail"></span>
@@ -168,13 +168,13 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Évolution du patrimoine</span>
           <div class="month-tabs" style="margin-bottom:0" id="periodeButtons">
-            <div class="month-tab periode-btn" data-periode="1m" data-onclick="selectPeriode('1m')">1 mois</div>
-            <div class="month-tab periode-btn" data-periode="3m" data-onclick="selectPeriode('3m')">3 mois</div>
-            <div class="month-tab periode-btn" data-periode="6m" data-onclick="selectPeriode('6m')">6 mois</div>
-            <div class="month-tab periode-btn active" data-periode="1a" data-onclick="selectPeriode('1a')">1 an</div>
-            <div class="month-tab periode-btn" data-periode="3a" data-onclick="selectPeriode('3a')">3 ans</div>
-            <div class="month-tab periode-btn" data-periode="5a" data-onclick="selectPeriode('5a')">5 ans</div>
-            <div class="month-tab periode-btn" data-periode="tout" data-onclick="selectPeriode('tout')">Tout</div>
+            <button type="button" class="month-tab periode-btn" data-periode="1m" data-onclick="selectPeriode('1m')">1 mois</button>
+            <button type="button" class="month-tab periode-btn" data-periode="3m" data-onclick="selectPeriode('3m')">3 mois</button>
+            <button type="button" class="month-tab periode-btn" data-periode="6m" data-onclick="selectPeriode('6m')">6 mois</button>
+            <button type="button" class="month-tab periode-btn active" data-periode="1a" data-onclick="selectPeriode('1a')">1 an</button>
+            <button type="button" class="month-tab periode-btn" data-periode="3a" data-onclick="selectPeriode('3a')">3 ans</button>
+            <button type="button" class="month-tab periode-btn" data-periode="5a" data-onclick="selectPeriode('5a')">5 ans</button>
+            <button type="button" class="month-tab periode-btn" data-periode="tout" data-onclick="selectPeriode('tout')">Tout</button>
           </div>
         </div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--font-mono);font-size:11px">
@@ -194,9 +194,9 @@
           <div class="card-header" style="flex-wrap:wrap;gap:8px">
             <div><span class="card-title">Où va mon argent ?</span><div id="depensesPeriodeLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-top:4px"></div></div>
             <div class="month-tabs" style="margin-bottom:0">
-              <div class="month-tab dep-periode-btn active" data-dep-periode="mois" data-onclick="selectDepPeriode('mois')">Mois</div>
-              <div class="month-tab dep-periode-btn" data-dep-periode="trimestre" data-onclick="selectDepPeriode('trimestre')">Trimestre</div>
-              <div class="month-tab dep-periode-btn" data-dep-periode="annee" data-onclick="selectDepPeriode('annee')">Année</div>
+              <button type="button" class="month-tab dep-periode-btn active" data-dep-periode="mois" data-onclick="selectDepPeriode('mois')">Mois</button>
+              <button type="button" class="month-tab dep-periode-btn" data-dep-periode="trimestre" data-onclick="selectDepPeriode('trimestre')">Trimestre</button>
+              <button type="button" class="month-tab dep-periode-btn" data-dep-periode="annee" data-onclick="selectDepPeriode('annee')">Année</button>
             </div>
           </div>
           <div id="depensesWidgetList"></div>
@@ -381,9 +381,9 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <div><span class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-split"></use></svg> Flux d'argent</span><span id="fluxLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold);margin-left:10px"></span></div>
           <div class="segmented">
-            <div class="recap-toggle flux-top" data-top="5" data-onclick="setFluxTop(5)">Top 5</div>
-            <div class="recap-toggle flux-top active" data-top="8" data-onclick="setFluxTop(8)">Top 8</div>
-            <div class="recap-toggle flux-top" data-top="12" data-onclick="setFluxTop(12)">Top 12</div>
+            <button type="button" class="recap-toggle flux-top" data-top="5" data-onclick="setFluxTop(5)">Top 5</button>
+            <button type="button" class="recap-toggle flux-top active" data-top="8" data-onclick="setFluxTop(8)">Top 8</button>
+            <button type="button" class="recap-toggle flux-top" data-top="12" data-onclick="setFluxTop(12)">Top 12</button>
           </div>
         </div>
         <div id="fluxKpis" class="flux-kpis"></div>
@@ -415,9 +415,9 @@
           <div style="display:flex;align-items:center;gap:8px">
             <span id="recapPeriodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--gold)"></span>
             <div class="segmented">
-              <div id="recapToggleMois" class="recap-toggle active" data-onclick="setRecapView('mois')">Mois</div>
-              <div id="recapToggleTrimestre" class="recap-toggle" data-onclick="setRecapView('trimestre')">Trimestre</div>
-              <div id="recapToggleAnnee" class="recap-toggle" data-onclick="setRecapView('annee')">Année</div>
+              <button type="button" id="recapToggleMois" class="recap-toggle active" data-onclick="setRecapView('mois')">Mois</button>
+              <button type="button" id="recapToggleTrimestre" class="recap-toggle" data-onclick="setRecapView('trimestre')">Trimestre</button>
+              <button type="button" id="recapToggleAnnee" class="recap-toggle" data-onclick="setRecapView('annee')">Année</button>
             </div>
           </div>
         </div>
@@ -516,9 +516,9 @@
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <label class="check-row" style="margin:0" title="Moyenne des dépenses non récurrentes des 3 derniers mois complets, étalée chaque jour"><input type="checkbox" id="prevVariables" data-onchange="togglePrevVariables(this.checked)"> Dépenses courantes estimées</label>
             <div class="month-tabs" style="margin-bottom:0">
-              <div class="month-tab prev-horizon-btn active" data-h="30" data-onclick="setPrevHorizon(30)">30 j</div>
-              <div class="month-tab prev-horizon-btn" data-h="60" data-onclick="setPrevHorizon(60)">60 j</div>
-              <div class="month-tab prev-horizon-btn" data-h="90" data-onclick="setPrevHorizon(90)">90 j</div>
+              <button type="button" class="month-tab prev-horizon-btn active" data-h="30" data-onclick="setPrevHorizon(30)">30 j</button>
+              <button type="button" class="month-tab prev-horizon-btn" data-h="60" data-onclick="setPrevHorizon(60)">60 j</button>
+              <button type="button" class="month-tab prev-horizon-btn" data-h="90" data-onclick="setPrevHorizon(90)">90 j</button>
             </div>
           </div>
         </div>
@@ -549,10 +549,10 @@
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
           <span class="card-title">Historique des soldes</span>
           <div class="month-tabs" style="margin-bottom:0">
-            <div class="month-tab liq-periode-btn" data-periode="6m" data-onclick="selectLiquiditesPeriode('6m')">6 mois</div>
-            <div class="month-tab liq-periode-btn active" data-periode="1a" data-onclick="selectLiquiditesPeriode('1a')">1 an</div>
-            <div class="month-tab liq-periode-btn" data-periode="3a" data-onclick="selectLiquiditesPeriode('3a')">3 ans</div>
-            <div class="month-tab liq-periode-btn" data-periode="tout" data-onclick="selectLiquiditesPeriode('tout')">Tout</div>
+            <button type="button" class="month-tab liq-periode-btn" data-periode="6m" data-onclick="selectLiquiditesPeriode('6m')">6 mois</button>
+            <button type="button" class="month-tab liq-periode-btn active" data-periode="1a" data-onclick="selectLiquiditesPeriode('1a')">1 an</button>
+            <button type="button" class="month-tab liq-periode-btn" data-periode="3a" data-onclick="selectLiquiditesPeriode('3a')">3 ans</button>
+            <button type="button" class="month-tab liq-periode-btn" data-periode="tout" data-onclick="selectLiquiditesPeriode('tout')">Tout</button>
           </div>
         </div>
         <div id="liquiditesLegend" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px"></div>
@@ -587,10 +587,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" data-onclick="showPatrimoineTab('patr-vue',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Vue d'ensemble</div>
-        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-alloc',this)"><svg class="ic" aria-hidden="true"><use href="#i-pie-chart"></use></svg> Allocation</div>
-        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-variation',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Variation du patrimoine</div>
-        <div class="sub-tab" data-onclick="showPatrimoineTab('patr-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</div>
+        <button type="button" class="sub-tab active" data-onclick="showPatrimoineTab('patr-vue',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Vue d'ensemble</button>
+        <button type="button" class="sub-tab" data-onclick="showPatrimoineTab('patr-alloc',this)"><svg class="ic" aria-hidden="true"><use href="#i-pie-chart"></use></svg> Allocation</button>
+        <button type="button" class="sub-tab" data-onclick="showPatrimoineTab('patr-variation',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Variation du patrimoine</button>
+        <button type="button" class="sub-tab" data-onclick="showPatrimoineTab('patr-histo',this)"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg> Historique</button>
       </div>
 
       <!-- ── Vue d'ensemble : actifs & passifs ── -->
@@ -726,10 +726,10 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" data-onclick="showImmoTab('bien-list',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Mes Biens</div>
-        <div class="sub-tab" data-onclick="showImmoTab('locataires',this)"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg> Locataires</div>
-        <div class="sub-tab" data-onclick="showImmoTab('charges-tab',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Charges &amp; Taxes</div>
-        <div class="sub-tab" data-onclick="showImmoTab('rendement',this)"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> Rendement &amp; ROI</div>
+        <button type="button" class="sub-tab active" data-onclick="showImmoTab('bien-list',this)"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg> Mes Biens</button>
+        <button type="button" class="sub-tab" data-onclick="showImmoTab('locataires',this)"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg> Locataires</button>
+        <button type="button" class="sub-tab" data-onclick="showImmoTab('charges-tab',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Charges &amp; Taxes</button>
+        <button type="button" class="sub-tab" data-onclick="showImmoTab('rendement',this)"><svg class="ic" aria-hidden="true"><use href="#i-bar-chart"></use></svg> Rendement &amp; ROI</button>
       </div>
 
       <div class="sub-section active" id="bien-list">
@@ -847,10 +847,10 @@
       </div>
 
       <div class="sub-tabs" style="margin-top:20px">
-        <div class="sub-tab active" data-onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</div>
-        <div class="sub-tab" data-onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</div>
-        <div class="sub-tab" data-onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</div>
-        <div class="sub-tab" data-onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</div>
+        <button type="button" class="sub-tab active" data-onclick="showInvTab('inv-comptes',this)"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"></use></svg> Comptes &amp; Positions</button>
+        <button type="button" class="sub-tab" data-onclick="showInvTab('inv-frais',this)"><svg class="ic" aria-hidden="true"><use href="#i-coins"></use></svg> Frais &amp; gain net</button>
+        <button type="button" class="sub-tab" data-onclick="showInvTab('inv-perf',this)"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg> Performance &amp; rééquilibrage</button>
+        <button type="button" class="sub-tab" data-onclick="showInvTab('inv-mouvements',this)"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-down"></use></svg> Ventes &amp; dividendes</button>
       </div>
 
       <div class="sub-section active" id="inv-comptes">
@@ -924,9 +924,9 @@
       </div>
 
       <div class="sub-tabs">
-        <div class="sub-tab active" data-onclick="showSimuTab('simu-patr',this)"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Patrimoine</div>
-        <div class="sub-tab" data-onclick="showSimuTab('simu-immo',this)"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Immobilier</div>
-        <div class="sub-tab" data-onclick="showSimuTab('simu-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</div>
+        <button type="button" class="sub-tab active" data-onclick="showSimuTab('simu-patr',this)"><svg class="ic" aria-hidden="true"><use href="#i-trending-up"></use></svg> Patrimoine</button>
+        <button type="button" class="sub-tab" data-onclick="showSimuTab('simu-immo',this)"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Immobilier</button>
+        <button type="button" class="sub-tab" data-onclick="showSimuTab('simu-av',this)"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg> Assurance-vie</button>
       </div>
 
       <!-- ── Simulateur patrimonial (§19, §20) ── -->
@@ -934,9 +934,9 @@
         <div class="page-blocks" data-layout="simulations.patr" data-layout-label="Patrimoine">
         <div class="card page-block" data-block="hypotheses" data-span="12" data-label="Hypothèses">
           <div class="month-tabs">
-            <div class="month-tab simu-scenario-btn" data-scenario="prudent" data-onclick="selectSimuScenario('prudent')">Prudent</div>
-            <div class="month-tab simu-scenario-btn active" data-scenario="central" data-onclick="selectSimuScenario('central')">Central</div>
-            <div class="month-tab simu-scenario-btn" data-scenario="dynamique" data-onclick="selectSimuScenario('dynamique')">Dynamique</div>
+            <button type="button" class="month-tab simu-scenario-btn" data-scenario="prudent" data-onclick="selectSimuScenario('prudent')">Prudent</button>
+            <button type="button" class="month-tab simu-scenario-btn active" data-scenario="central" data-onclick="selectSimuScenario('central')">Central</button>
+            <button type="button" class="month-tab simu-scenario-btn" data-scenario="dynamique" data-onclick="selectSimuScenario('dynamique')">Dynamique</button>
           </div>
           <div class="grid-3">
             <div class="form-group"><label for="simuPPatrimoine">Patrimoine net initial (€)</label><input type="number" id="simuPPatrimoine" data-oninput="renderSimuPatrimoine()"></div>
@@ -947,11 +947,11 @@
             <div class="form-group"><label for="simuPInflation">Inflation (%/an)</label><input type="number" step="0.1" id="simuPInflation" data-oninput="renderSimuPatrimoine()"></div>
           </div>
           <div class="month-tabs" style="margin-top:4px">
-            <div class="month-tab simu-duree-btn" data-duree="5" data-onclick="selectSimuDuree(5)">5 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="10" data-onclick="selectSimuDuree(10)">10 ans</div>
-            <div class="month-tab simu-duree-btn active" data-duree="15" data-onclick="selectSimuDuree(15)">15 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="20" data-onclick="selectSimuDuree(20)">20 ans</div>
-            <div class="month-tab simu-duree-btn" data-duree="30" data-onclick="selectSimuDuree(30)">30 ans</div>
+            <button type="button" class="month-tab simu-duree-btn" data-duree="5" data-onclick="selectSimuDuree(5)">5 ans</button>
+            <button type="button" class="month-tab simu-duree-btn" data-duree="10" data-onclick="selectSimuDuree(10)">10 ans</button>
+            <button type="button" class="month-tab simu-duree-btn active" data-duree="15" data-onclick="selectSimuDuree(15)">15 ans</button>
+            <button type="button" class="month-tab simu-duree-btn" data-duree="20" data-onclick="selectSimuDuree(20)">20 ans</button>
+            <button type="button" class="month-tab simu-duree-btn" data-duree="30" data-onclick="selectSimuDuree(30)">30 ans</button>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--text2);cursor:pointer">
             <input type="checkbox" id="simuPChoc" data-onchange="renderSimuPatrimoine()"> Tester un choc de marché immédiat (krach −30 % sur les actifs financiers)
@@ -1153,8 +1153,8 @@
               <button class="btn" type="button" data-onclick="openNouvelleCategorie()"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg> Ajouter une catégorie</button>
             </div>
             <div class="segmented" style="display:inline-flex;margin-bottom:12px">
-              <div class="recap-toggle" data-categ-type="depense" data-onclick="selectCategType('depense')">Dépenses <span class="seg-count"></span></div>
-              <div class="recap-toggle" data-categ-type="revenu" data-onclick="selectCategType('revenu')">Revenus <span class="seg-count"></span></div>
+              <button type="button" class="recap-toggle" data-categ-type="depense" data-onclick="selectCategType('depense')">Dépenses <span class="seg-count"></span></button>
+              <button type="button" class="recap-toggle" data-categ-type="revenu" data-onclick="selectCategType('revenu')">Revenus <span class="seg-count"></span></button>
             </div>
             <div class="set-list" id="categSettingsList"></div>
             <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px">
@@ -2445,8 +2445,8 @@
 <script src="js/auth.js?v=20261222b"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/mot-de-passe.js?v=20261222c"></script>
-<script src="js/nav.js?v=20261221z"></script>
-<script src="js/budget.js?v=20261221d"></script>
+<script src="js/nav.js?v=20261222e"></script>
+<script src="js/budget.js?v=20261222e"></script>
 <script src="js/comptes.js?v=20261221e"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
@@ -2459,15 +2459,15 @@
 <script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261222a"></script>
 <script src="js/devises.js?v=20261206a"></script>
-<script src="js/pea.js?v=20261221d"></script>
+<script src="js/pea.js?v=20261222e"></script>
 <script src="js/performance.js?v=20261206a"></script>
 <script src="js/inv-frais.js?v=20261207a"></script>
-<script src="js/assurance-vie.js?v=20261221e"></script>
-<script src="js/inv-geo.js?v=20261207a"></script>
+<script src="js/assurance-vie.js?v=20261222e"></script>
+<script src="js/inv-geo.js?v=20261222e"></script>
 <script src="js/market-data.js?v=20261206a"></script>
-<script src="js/salaire.js?v=20261207a"></script>
-<script src="js/transferts.js?v=20261221c"></script>
-<script src="js/compte-detail.js?v=20261207a"></script>
+<script src="js/salaire.js?v=20261222e"></script>
+<script src="js/transferts.js?v=20261222e"></script>
+<script src="js/compte-detail.js?v=20261222e"></script>
 <script src="js/categories.js?v=20261209a"></script>
 <script src="js/recurrents-widget.js?v=20261209a"></script>
 <script src="js/budget-plan.js?v=20261221f"></script>
@@ -2475,7 +2475,7 @@
 <script src="js/prevision.js?v=20261221e"></script>
 <script src="js/immobilier.js?v=20261221d"></script>
 <script src="js/sidebar-accounts.js?v=20261221d"></script>
-<script src="js/render.js?v=20261221z"></script>
+<script src="js/render.js?v=20261222e"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/sauvegarde-locale.js?v=20261221a"></script>
 <script src="js/import-export.js?v=20261222b"></script>
@@ -2484,12 +2484,12 @@
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
 <script src="js/simulations.js?v=20261221e"></script>
 <script src="js/projets.js?v=20261221z"></script>
-<script src="js/foyer.js?v=20261221f"></script>
+<script src="js/foyer.js?v=20261222e"></script>
 <script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261221z"></script>
 <script src="js/demo-data.js?v=20261222b"></script>
 <script src="js/aide.js?v=20261222d"></script>
-<script src="js/nouveautes.js?v=20261222d"></script>
+<script src="js/nouveautes.js?v=20261222e"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>
