@@ -11,6 +11,9 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-22d', titre: 'Versions en ligne allégées', points: [
+    ['Une version de vos données est gardée au plus toutes les 2 heures, pendant 7 jours (avant : 15 minutes et 30 jours). Pour garder une copie plus longtemps, exportez un fichier JSON dans Paramètres › Import / Export.', null],
+  ]},
   { id: '2026-12-22c', titre: 'Changer son mot de passe', points: [
     ['Dans Paramètres › Compte, <strong>Mot de passe › Changer</strong>. Votre mot de passe actuel est demandé, et vos autres appareils sont déconnectés.', null],
   ]},
