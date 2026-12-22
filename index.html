@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261221z">
+<link rel="stylesheet" href="css/style.css?v=20261222a">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -271,7 +271,7 @@
           <div class="card card-sm" data-block="reste"><div class="card-title">Reste à attribuer</div><div class="card-value" id="plKpiReste">0 €</div><div class="card-sub" id="plKpiResteSub"></div></div>
         </div>
 
-        <div class="page-blocks" data-layout="plan.blocks" data-layout-label="Blocs">
+        <div class="page-blocks" data-layout="plan.blocks" data-layout-label="Blocs" data-masonry="1">
           <div class="card page-block" data-block="lignes" data-span="8" data-label="Lignes du budget">
             <div class="table-wrap">
               <table class="plan-table">
@@ -281,19 +281,17 @@
               </table>
             </div>
           </div>
-          <div class="page-block plan-side" data-block="panneau" data-span="4" data-label="Aperçu et contrôles">
-            <div class="card pl-card"><div class="card-title">Aperçu du mois</div><div id="planApercu"></div></div>
-            <div class="card pl-card"><div class="card-title">Revenus &amp; reste à attribuer</div><div id="planRevenus"></div></div>
-            <div class="card pl-card"><div class="card-title">Contrôles de cohérence</div><div id="planControles"></div></div>
-            <div class="card pl-card"><div class="card-title">Alloué vs dépensé · 6 mois</div><div class="chart-wrap" style="height:170px"><canvas id="chartPlanHisto"></canvas></div><div class="form-hint" id="planHistoSub" style="margin-top:6px"></div></div>
-            <div class="card pl-card"><div class="card-title">Note du mois</div><textarea id="planNote" maxlength="1000" rows="3" placeholder="Ex. : anniversaire, réparation prévue…" data-onchange="setPlanNote(this.value)"></textarea></div>
-            <details class="card pl-card pl-aide"><summary class="card-title">Comment fonctionne le budget</summary>
-              <p>Chaque <strong>ligne</strong> regroupe une ou plusieurs catégories de dépense. Son <strong>activité</strong> est la somme des dépenses du mois dans ces catégories (comptes du budget uniquement).</p>
-              <p><strong>Disponible</strong> = report du mois précédent + alloué − activité. Le report se règle par ligne : repartir de zéro, reporter l'excédent, ou reporter excédent et dépassement (utile pour une enveloppe annuelle comme les vacances).</p>
-              <p>Un mois sans saisie reprend les montants du dernier mois saisi : modifier un montant vaut pour ce mois et les suivants.</p>
-              <p><strong>Reste à attribuer</strong> = revenus attendus − alloué − épargne programmée. Négatif, le budget n'est pas tenable.</p>
-            </details>
-          </div>
+          <div class="card page-block pl-card" data-block="apercu" data-span="4" data-split-from="panneau"><div class="card-title">Aperçu du mois</div><div id="planApercu"></div></div>
+          <div class="card page-block pl-card" data-block="revenus" data-span="4" data-split-from="panneau"><div class="card-title">Revenus &amp; reste à attribuer</div><div id="planRevenus"></div></div>
+          <div class="card page-block pl-card" data-block="controles" data-span="4" data-split-from="panneau"><div class="card-title">Contrôles de cohérence</div><div id="planControles"></div></div>
+          <div class="card page-block pl-card" data-block="histo" data-span="4" data-split-from="panneau"><div class="card-title">Alloué vs dépensé · 6 mois</div><div class="chart-wrap" style="height:170px"><canvas id="chartPlanHisto"></canvas></div><div class="form-hint" id="planHistoSub" style="margin-top:6px"></div></div>
+          <div class="card page-block pl-card" data-block="note" data-span="4" data-split-from="panneau"><div class="card-title">Note du mois</div><textarea id="planNote" maxlength="1000" rows="3" placeholder="Ex. : anniversaire, réparation prévue…" data-onchange="setPlanNote(this.value)"></textarea></div>
+          <div class="card page-block pl-card" data-block="aide" data-span="4" data-split-from="panneau"><details class="pl-aide"><summary class="card-title">Comment fonctionne le budget</summary>
+            <p>Chaque <strong>ligne</strong> regroupe une ou plusieurs catégories de dépense. Son <strong>activité</strong> est la somme des dépenses du mois dans ces catégories (comptes du budget uniquement).</p>
+            <p><strong>Disponible</strong> = report du mois précédent + alloué − activité. Le report se règle par ligne : repartir de zéro, reporter l'excédent, ou reporter excédent et dépassement (utile pour une enveloppe annuelle comme les vacances).</p>
+            <p>Un mois sans saisie reprend les montants du dernier mois saisi : modifier un montant vaut pour ce mois et les suivants.</p>
+            <p><strong>Reste à attribuer</strong> = revenus attendus − alloué − épargne programmée. Négatif, le budget n'est pas tenable.</p>
+          </details></div>
         </div>
       </div>
     </section>
@@ -2421,7 +2419,7 @@
 <script src="js/passifs.js?v=20261221e"></script>
 <script src="js/patrimoine.js?v=20261221e"></script>
 <script src="js/synthese.js?v=20261220j"></script>
-<script src="js/layout.js?v=20261209a"></script>
+<script src="js/layout.js?v=20261222a"></script>
 <script src="js/devises.js?v=20261206a"></script>
 <script src="js/pea.js?v=20261221d"></script>
 <script src="js/performance.js?v=20261206a"></script>
@@ -2453,7 +2451,7 @@
 <script src="js/objectifs.js?v=20261221z"></script>
 <script src="js/demo-data.js?v=20261210a"></script>
 <script src="js/aide.js?v=20261221z"></script>
-<script src="js/nouveautes.js?v=20261221z"></script>
+<script src="js/nouveautes.js?v=20261222a"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>

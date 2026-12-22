@@ -11,6 +11,9 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-22', titre: 'Page Budget : blocs séparés', points: [
+    ['Aperçu du mois, revenus, contrôles, graphique sur 6 mois, note et aide sont maintenant des blocs distincts : avec <strong>Modifier la page</strong>, chacun se déplace, se redimensionne ou se retire séparément.', 'plan'],
+  ]},
   { id: '2026-12-21b', titre: 'Projets et Objectifs réunis', points: [
     ['Les pages Projets et Objectifs n\'en font plus qu\'une : <strong>Objectifs</strong>. « Mettre de côté » réserve une part du solde d\'un compte courant pour un achat ; « Suivre un montant » mesure la progression d\'un compte, d\'un livret, du PEA ou du patrimoine vers une cible.', 'projets'],
     ['Vos projets et objectifs sont repris tels quels. Si vous aviez masqué l\'une des deux pages, la page réunie reste affichée tant que l\'autre l\'était.', null],

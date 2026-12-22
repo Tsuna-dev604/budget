@@ -346,6 +346,9 @@ select.filter-active{border-color:var(--gold);color:var(--gold)}
 .transfer-cell{font-family:var(--font-mono);font-size:11px;color:var(--blue);white-space:nowrap}
 .page-blocks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
 .page-blocks>.page-block{margin:0;min-width:0;grid-column:span 12}
+/* Blocs empilés par colonne : rangées de 2 px, chaque bloc en occupe selon sa hauteur (--rows, js/layout.js) */
+.page-blocks[data-masonry]{grid-auto-rows:2px;row-gap:0;margin-bottom:0}
+.page-blocks[data-masonry]>.page-block{grid-row:span var(--rows,1)}
 .kpi-grid[data-layout]>[data-block]{min-width:0}
 [data-layout].layout-all-hidden{display:none}
 .layout-editing [data-layout].layout-all-hidden{display:grid;min-height:60px;border:1px dashed var(--border2);border-radius:var(--radius)}
@@ -580,6 +583,8 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
   /* Synthèse sur mobile : une colonne, hauteur naturelle (largeur/hauteur choisies ignorées) */
   .page-blocks{grid-template-columns:minmax(0,1fr)}
   .page-blocks>.page-block{grid-column:1/-1!important}
+  .page-blocks[data-masonry]{grid-auto-rows:auto;row-gap:16px;margin-bottom:16px}
+  .page-blocks[data-masonry]>.page-block{grid-row:auto}
   .page-block.has-h{height:auto;display:block}
   .page-block.has-h>.chart-wrap{height:220px!important}
   .page-head{flex-direction:column}
@@ -825,7 +830,6 @@ html.sidebar-collapsed .sidebar-accounts{display:none}
 .pl-pill.neg{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
 .pl-pill.zero{background:var(--bg4);color:var(--text3)}
 .plan-table tfoot td{font-weight:600;border-top:2px solid var(--border);font-family:var(--font-mono);font-size:12px}
-.plan-side{display:flex;flex-direction:column;gap:12px}
 .pl-card{padding:16px}
 .pl-card .card-title{margin-bottom:10px}
 .pl-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13px;color:var(--text2)}
@@ -969,7 +973,7 @@ input[type=checkbox],input[type=radio]{width:auto;padding:0;flex-shrink:0}
   .card-sm{padding:14px}
   .immo-card{padding:16px}
   .card-header{flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .kpi-grid,.page-blocks{gap:10px}
+  .kpi-grid,.page-blocks,.page-blocks[data-masonry]{gap:10px}
   .badge{white-space:nowrap}
 
   /* En-tête de page : actions alignées à gauche, action principale en premier */
