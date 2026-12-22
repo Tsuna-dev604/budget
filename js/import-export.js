@@ -305,8 +305,8 @@ function downloadJson(obj, filename) {
 async function exportData() {
   try {
     const envelope = await buildExportEnvelope();
-    downloadJson(envelope, `budget-patrimoine-${today()}.json`);
-    try { localStorage.setItem('lastExportAt', envelope.exportedAt); } catch {}
+    downloadJson(envelope, `budget-patrimoine-${modeDemo ? 'DEMO-' : ''}${today()}.json`);
+    if (!modeDemo) try { localStorage.setItem('lastExportAt', envelope.exportedAt); } catch {}
     updateLastExportInfo();
     notify('Données exportées (empreinte '+envelope.checksum.value.slice(0,8)+'…)');
   } catch (e) {

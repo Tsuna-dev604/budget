@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261222a">
+<link rel="stylesheet" href="css/style.css?v=20261222b">
 <link rel="stylesheet" href="css/themes.css?v=20261209a">
 </head>
 <body>
@@ -45,6 +45,10 @@
       </div>
       <button class="btn btn-gold" style="width:100%" id="authSubmitBtn" data-onclick="submitAuth()">Se connecter</button>
       <div class="auth-msg" id="authMsg"></div>
+      <div class="auth-demo">
+        <button class="btn" type="button" style="width:100%" data-onclick="demarrerDemo()">Voir la démo</button>
+        <div class="form-hint">Sans compte · données fictives, rien n'est enregistré</div>
+      </div>
     </div>
     <!-- Étape du code de double authentification (js/double-auth.js) -->
     <div id="authMfaWrap" style="display:none">
@@ -105,6 +109,9 @@
   <div class="sidebar-overlay" id="sidebarOverlay" data-onclick="closeSidebarMobile()"></div>
 
   <div class="main-area">
+    <!-- Visible en mode démonstration seulement (js/demo-data.js) -->
+    <div class="demo-bandeau" role="status"><span><strong>Démonstration</strong> · données fictives, vos essais ne sont pas enregistrés</span>
+      <button class="btn btn-sm" type="button" data-onclick="quitterDemo()">Quitter la démo</button></div>
     <div class="mobile-topbar">
       <button class="mobile-menu-btn" data-onclick="openSidebarMobile()" aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       <span class="mobile-title" id="mobileTitle">Synthèse</span>
@@ -1119,10 +1126,10 @@
             <div class="settings-panel-head"><div><h3 class="settings-title">Compte</h3><p class="settings-sub">Connexion et confidentialité</p></div></div>
             <div class="set-row set-row-static">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span>
-              <span class="set-row-main"><span class="set-row-title" id="userBadgeSettings">—</span><span class="set-row-sub">Données synchronisées avec Supabase</span></span>
+              <span class="set-row-main"><span class="set-row-title" id="userBadgeSettings">—</span><span class="set-row-sub hors-demo">Données synchronisées avec Supabase</span></span>
               <button class="btn btn-danger" data-onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-log-out"></use></svg> Déconnexion</button>
             </div>
-            <div class="set-row set-row-static">
+            <div class="set-row set-row-static hors-demo">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Double authentification</span><span class="set-row-sub" id="mfaStatut">—</span></span>
               <button class="btn" type="button" id="mfaBtn" data-onclick="openMfaReglage()">Activer</button>
@@ -1165,7 +1172,7 @@
           <!-- ── Import / Export ── -->
           <div class="settings-panel card" data-panel="donnees">
             <div class="settings-panel-head"><div><h3 class="settings-title">Import / Export</h3><p class="settings-sub">Sauvegarde de secours et import de relevés bancaires</p></div></div>
-            <div class="set-row set-row-static">
+            <div class="set-row set-row-static hors-demo">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Sauvegarde JSON</span>
                 <span class="set-row-sub">Fichier complet avec empreinte SHA-256 (détecte toute corruption ou modification à l'import). La clé API n'y figure pas.</span>
@@ -1183,7 +1190,7 @@
                 <span id="secoursListe" class="secours-liste"></span></span>
               <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;text-transform:none;letter-spacing:0;white-space:nowrap"><input type="checkbox" id="secoursToggle" style="width:auto" data-action="secoursToggle"> Activées</label>
             </div>
-            <div class="set-row set-row-static">
+            <div class="set-row set-row-static hors-demo">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-repeat"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Versions en ligne</span><span class="set-row-sub">Une version au plus par quart d'heure, gardée 30 jours. Restaurer en télécharge d'abord une copie de l'état actuel. Pour la dernière modification, Ctrl+Z suffit.</span></span>
               <button class="btn" data-onclick="openVersions()">Voir les versions</button>
@@ -2405,7 +2412,7 @@
 <script src="js/state.js?v=20261221z"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261221z"></script>
+<script src="js/auth.js?v=20261222b"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/nav.js?v=20261221z"></script>
 <script src="js/budget.js?v=20261221d"></script>
@@ -2440,7 +2447,7 @@
 <script src="js/render.js?v=20261221z"></script>
 <script src="js/historique.js?v=20261207a"></script>
 <script src="js/sauvegarde-locale.js?v=20261221a"></script>
-<script src="js/import-export.js?v=20261221e"></script>
+<script src="js/import-export.js?v=20261222b"></script>
 <script src="js/categ-auto.js?v=20261221g"></script>
 <script src="js/import-csv.js?v=20261221g"></script>
 <script src="js/patrimoine-detail.js?v=20261206a"></script>
@@ -2449,9 +2456,9 @@
 <script src="js/foyer.js?v=20261221f"></script>
 <script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261221z"></script>
-<script src="js/demo-data.js?v=20261210a"></script>
+<script src="js/demo-data.js?v=20261222b"></script>
 <script src="js/aide.js?v=20261221z"></script>
-<script src="js/nouveautes.js?v=20261222a"></script>
+<script src="js/nouveautes.js?v=20261222b"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>

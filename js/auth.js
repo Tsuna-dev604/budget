@@ -76,6 +76,7 @@ function clearLocalSession() {
 }
 
 async function doSignOut() {
+  if (modeDemo) { quitterDemo(); return; } // démonstration : aucune session à fermer (js/demo-data.js)
   await flushCloudSave(); // une modification faite dans la seconde précédente ne doit pas être perdue
   if (sb) await sb.auth.signOut();
   clearLocalSession();
@@ -88,6 +89,7 @@ async function doSignOut() {
 }
 
 async function onAuthReady(user) {
+  if (modeDemo) return; // démo ouverte pendant la reprise d'une session : on ne mélange jamais les deux
   currentUser = user;
   document.getElementById('authFormWrap').style.display = 'none';
   document.getElementById('authLoading').style.display = '';
@@ -264,7 +266,7 @@ async function initAuth() {
     await apresConnexion(session.user);
   }
   sb.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
+    if (event === 'SIGNED_OUT' && !modeDemo) {
       clearLocalSession(); // déconnexion depuis un autre onglet / session expirée : plus de données en mémoire
       document.body.classList.remove('authed');
       document.getElementById('authOverlay').classList.remove('hidden');
