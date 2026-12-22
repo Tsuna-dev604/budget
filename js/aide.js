@@ -99,6 +99,7 @@ const AIDE_FAQ = [
   ['Comment ajouter une assurance-vie ?', 'Investissements › Assurance-vie › « + Contrat », puis ses supports et un premier versement. Une assurance-vie déjà saisie comme simple actif dans Patrimoine peut être reprise en contrat sans compter deux fois l\'argent.'],
   ['Les impôts calculés sont-ils exacts ?', 'Ce sont des estimations indicatives (assurance-vie, PEA, CTO), pas un conseil fiscal. Vérifiez votre situation avec votre avis d\'imposition ou un conseiller.'],
   ['Pourquoi un livret n\'entre-t-il pas dans l\'argent disponible ?', 'Il est coché « hors argent disponible » dans sa fiche (Patrimoine) : utile pour une épargne bloquée ou destinée à un projet. Il reste compté dans le patrimoine.'],
+  ['Comment changer mon mot de passe ?', 'Paramètres › Compte › Mot de passe › Changer. Le mot de passe actuel est nécessaire ; vos autres appareils devront se reconnecter.'],
   ['Comment réordonner ou masquer les pages du menu ?', 'Paramètres › Bandeau latéral : glissez une ligne ou utilisez les flèches. Masquer une page ne supprime aucune donnée.'],
   ['Comment réorganiser une page ?', '« Modifier la page » en haut de la page : déplacez, redimensionnez ou retirez les blocs, « + Ajouter » pour les réafficher.'],
   ['L\'application fonctionne-t-elle sur téléphone ?', 'Oui : le menu se replie, les tableaux défilent dans leur cadre et les paramètres sont accessibles depuis la barre du haut.'],

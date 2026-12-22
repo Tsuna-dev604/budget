@@ -11,6 +11,9 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-22c', titre: 'Changer son mot de passe', points: [
+    ['Dans Paramètres › Compte, <strong>Mot de passe › Changer</strong>. Votre mot de passe actuel est demandé, et vos autres appareils sont déconnectés.', null],
+  ]},
   { id: '2026-12-22b', titre: 'Démonstration sans compte', points: [
     ['L\'écran de connexion propose <strong>Voir la démo</strong> : tout le site avec une famille fictive, pour le présenter sans montrer vos chiffres. Rien n\'y est enregistré et vos données ne sont pas touchées.', null],
   ]},

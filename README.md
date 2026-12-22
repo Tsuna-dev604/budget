@@ -193,6 +193,7 @@ js/
   actions.js          Actions des boutons (data-onclick…) sans script en ligne, pour la CSP
   auth.js             Connexion et synchronisation cloud
   double-auth.js      Double authentification (TOTP)
+  mot-de-passe.js     Changement du mot de passe (Paramètres › Compte)
   theme-early.js      Thème appliqué avant le premier affichage
   render.js           Affichage global et synchronisation des échéances
   budget.js           Budget et évolution des dépenses
