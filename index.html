@@ -1130,6 +1130,11 @@
               <button class="btn btn-danger" data-onclick="doSignOut()"><svg class="ic" aria-hidden="true"><use href="#i-log-out"></use></svg> Déconnexion</button>
             </div>
             <div class="set-row set-row-static hors-demo">
+              <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+              <span class="set-row-main"><span class="set-row-title">Mot de passe</span><span class="set-row-sub">Le mot de passe actuel est demandé. Vos autres appareils seront déconnectés.</span></span>
+              <button class="btn" type="button" data-onclick="openMotDePasse()">Changer</button>
+            </div>
+            <div class="set-row set-row-static hors-demo">
               <span class="set-row-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span>
               <span class="set-row-main"><span class="set-row-title">Double authentification</span><span class="set-row-sub" id="mfaStatut">—</span></span>
               <button class="btn" type="button" id="mfaBtn" data-onclick="openMfaReglage()">Activer</button>
@@ -1288,6 +1293,31 @@
 </div>
 
 <!-- Modal Versions en ligne (js/historique.js) -->
+<!-- Modal Changer le mot de passe (js/mot-de-passe.js) -->
+<div class="modal-overlay" id="modalMotDePasse">
+  <div class="modal" style="max-width:440px" role="dialog" aria-labelledby="mdpTitre">
+    <div class="modal-title" id="mdpTitre">Changer le mot de passe</div>
+    <input type="email" id="mdpEmail" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true">
+    <div class="form-group">
+      <label for="mdpActuel">Mot de passe actuel</label>
+      <input type="password" id="mdpActuel" autocomplete="current-password" data-onkeydown="if(event.key==='Enter')changerMotDePasse()">
+    </div>
+    <div class="form-group">
+      <label for="mdpNouveau">Nouveau mot de passe (12 caractères minimum)</label>
+      <input type="password" id="mdpNouveau" autocomplete="new-password" data-onkeydown="if(event.key==='Enter')changerMotDePasse()">
+    </div>
+    <div class="form-group">
+      <label for="mdpConfirme">Confirmer le nouveau mot de passe</label>
+      <input type="password" id="mdpConfirme" autocomplete="new-password" data-onkeydown="if(event.key==='Enter')changerMotDePasse()">
+    </div>
+    <div class="form-hint" id="mdpMsg" role="alert" style="color:var(--red);min-height:18px"></div>
+    <div class="modal-actions">
+      <button class="btn" data-onclick="fermerMotDePasse()">Annuler</button>
+      <button class="btn btn-gold" id="mdpBtn" data-onclick="changerMotDePasse()">Changer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Double authentification (js/double-auth.js) -->
 <div class="modal-overlay" id="modalMfa">
   <div class="modal" style="max-width:440px">
@@ -2414,6 +2444,7 @@
 <script src="js/theme.js?v=20261209a"></script>
 <script src="js/auth.js?v=20261222b"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
+<script src="js/mot-de-passe.js?v=20261222c"></script>
 <script src="js/nav.js?v=20261221z"></script>
 <script src="js/budget.js?v=20261221d"></script>
 <script src="js/comptes.js?v=20261221e"></script>
@@ -2457,8 +2488,8 @@
 <script src="js/joint.js?v=20261221a"></script>
 <script src="js/objectifs.js?v=20261221z"></script>
 <script src="js/demo-data.js?v=20261222b"></script>
-<script src="js/aide.js?v=20261221z"></script>
-<script src="js/nouveautes.js?v=20261222b"></script>
+<script src="js/aide.js?v=20261222c"></script>
+<script src="js/nouveautes.js?v=20261222c"></script>
 <script src="js/main.js?v=20261206a"></script>
 </body>
 </html>
