@@ -281,11 +281,11 @@ function renderInvGeo() {
   const pctTot = v => expo.total>0 ? v/expo.total*100 : 0;
   const maxPct = expo.pays.length ? expo.pays[0].pct : 1;
   const listePays = expo.pays.slice(0, 12).map(p=>`
-    <div class="geo-row${geoPaysSel===p.iso?' active':''}" data-onclick="selectGeoPays('${p.iso}')">
+    <button type="button" class="geo-row${geoPaysSel===p.iso?' active':''}" data-onclick="selectGeoPays('${p.iso}')">
       <span class="geo-row-name">${esc(geoNomPays(p.iso))}${GEO_HORS_CARTE.has(p.iso)?' <span style="color:var(--text3);font-size:10px">(hors carte)</span>':''}</span>
       <span class="geo-row-bar"><span style="width:${Math.max(2, p.pct/maxPct*100)}%"></span></span>
       <span class="geo-row-val">${fmtPct(p.pct, 1)}</span>
-    </div>`).join('');
+    </button>`).join('');
   const autres = expo.pays.slice(12);
   const autresPct = autres.reduce((s,p)=>s+p.pct,0);
 

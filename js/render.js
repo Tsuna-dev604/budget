@@ -47,6 +47,7 @@ function renderAllInner() {
   rendreBloc(applyNavVisibility); // pages masquées : bandeau et page active, avant de dessiner celle-ci (js/nav.js)
   sectionsAJour.clear();
   renderSection(sectionActive());
+  majEtatsAria();                // onglets et menu pour les lecteurs d'écran (js/nav.js)
   planifierMajTaux();            // taux BCE du jour, en arrière-plan
 }
 function renderAll() {

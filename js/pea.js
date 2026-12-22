@@ -566,7 +566,7 @@ function renderPeaComptesList() {
       const open = peaExpanded.has(r.t.id);
       return `
       <tr style="cursor:pointer" data-onclick="togglePeaPosition('${r.t.id}')" title="Cliquer pour voir / ajouter des achats">
-        <td style="width:22px;color:var(--text3)">${ic(open?'chevron-down':'chevron-right')}</td>
+        <td style="width:22px;color:var(--text3)"><button type="button" class="link-btn" data-position="${r.t.id}" aria-expanded="${open}" aria-label="Détail de ${esc(r.t.nom)}">${ic(open?'chevron-down':'chevron-right')}</button></td>
         <td class="highlight" style="min-width:170px">${esc(r.t.nom)}<div style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">${r.t.ticker?esc(r.t.ticker)+' · ':''}${r.t.devise!=='EUR'?esc(r.t.devise)+' · ':''}${r.achats.length} achat${r.achats.length>1?'s':''}${peaVentes(r.t).length?` · ${peaVentes(r.t).length} vente${peaVentes(r.t).length>1?'s':''}`:''}${r.dividendes>0?` · div. ${fmt(r.dividendes,0)}`:''}${r.solde?' · <span class="badge badge-gray">Soldée</span>':''}</div></td>
         <td style="${mono}">${fmtQte(r.quantite)}</td>
         <td style="${mono}">${fmt(r.pruBrut)}</td>

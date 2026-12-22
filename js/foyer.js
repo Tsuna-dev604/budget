@@ -378,7 +378,7 @@ function renderEcheancier(elId) {
   const qui = id => { if (!foyer || !id) return ''; const t = titulaireDe(state.comptes.find(c=>c.id===id));
     return `<span class="famille-pastille sm" style="background:${couleurTitulaire(t)}" title="${esc(nomTitulaire(t))}"></span> `; };
   const cpt = id => id ? `${qui(id)}${esc(compteLabel(id))}` : '';
-  const tabs = [30,60].map(h=>`<div class="month-tab${echeancierHorizon===h?' active':''}" data-action="echeancierHorizon" data-h="${h}">${h} j</div>`).join('');
+  const tabs = [30,60].map(h=>`<button type="button" class="month-tab${echeancierHorizon===h?' active':''}" data-action="echeancierHorizon" data-h="${h}">${h} j</button>`).join('');
   el.innerHTML = `<div class="echeancier-head"><span class="card-sub" style="margin:0">${lignes.length} échéance${lignes.length>1?'s':''} · sorties <strong class="red">${fmt(sorties,0)}</strong> · entrées <strong class="green">${fmt(entrees,0)}</strong></span>
       <div class="month-tabs" style="margin:0">${tabs}</div></div>
     ${lignes.length ? `<div class="table-wrap"><table class="echeancier-table"><thead><tr><th>Date</th><th>Échéance</th><th>Compte</th><th class="num">Montant</th></tr></thead><tbody>
