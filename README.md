@@ -229,7 +229,7 @@ js/
   categ-auto.js       Catégorisation automatique (règles, habitudes, dictionnaire d'enseignes)
   sauvegarde-locale.js Copies de secours quotidiennes dans le navigateur (IndexedDB, 7 jours)
   import-export.js    Export / import JSON avec empreinte SHA-256 et validation du schéma
-  demo-data.js        Données de démonstration
+  demo-data.js        Démonstration sans compte (écran de connexion) : données calculées dans le navigateur, rien en base
   transferts.js       Virements entre comptes courants, livrets et comptes-titres
   recurrents-widget.js Paiements récurrents des 30 prochains jours
   categories.js       Catégories modifiables (Paramètres › Catégories)

@@ -11,6 +11,9 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-22b', titre: 'Démonstration sans compte', points: [
+    ['L\'écran de connexion propose <strong>Voir la démo</strong> : tout le site avec une famille fictive, pour le présenter sans montrer vos chiffres. Rien n\'y est enregistré et vos données ne sont pas touchées.', null],
+  ]},
   { id: '2026-12-22', titre: 'Page Budget : blocs séparés', points: [
     ['Aperçu du mois, revenus, contrôles, graphique sur 6 mois, note et aide sont maintenant des blocs distincts : avec <strong>Modifier la page</strong>, chacun se déplace, se redimensionne ou se retire séparément.', 'plan'],
   ]},
