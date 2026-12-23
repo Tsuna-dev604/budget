@@ -53,13 +53,15 @@ function peaCaisse(compteId) {
   });
   ev.sort((a,b)=>a.date.localeCompare(b.date) || a.k-b.k); // à date égale, les rentrées avant les achats
   let especes = 0, verse = 0;
+  const flux = []; // argent entré (+) ou retiré (−) du compte-titres, daté : sert à isoler la performance du mois
   ev.forEach(e=>{
-    if (e.k===0) { especes += e.m; if (e.apport) verse += e.m; return; }
-    if (e.k===2) { especes -= e.m; return; }
-    const pris = e.direct ? 0 : Math.min(especes, e.m);
+    if (e.k===0) { especes += e.m; if (e.apport) { verse += e.m; flux.push({date:e.date, m:e.m}); } return; }
+    if (e.k===2) { especes -= e.m; flux.push({date:e.date, m:-e.m}); return; }
+    const pris = e.direct ? 0 : Math.max(0, Math.min(especes, e.m));
     especes -= pris; verse += e.m - pris;
+    flux.push({date:e.date, m:e.m - pris});
   });
-  return (peaCaisseMemo.res[compteId] = {verse, especes: Math.max(0, Math.round(especes*100)/100)});
+  return (peaCaisseMemo.res[compteId] = {verse, flux, especes: Math.max(0, Math.round(especes*100)/100)});
 }
 const peaVersements = compteId => peaCaisse(compteId).verse;
 // Espèces estimées sur un compte-titres : produits de ventes et dividendes restés sur le compte, non réinvestis.

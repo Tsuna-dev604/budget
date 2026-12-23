@@ -18,11 +18,10 @@ const CATEG_PALETTE = ['#16a34a','#4caf78','#0d9488','#06b6d4','#2563eb','#4c8fc
   '#db2777','#e74c3c','#c0392b','#ea580c','#f39c12','#ca8a04','#84cc16','#795548','#7f8c8d','#95a5a6'];
 const HEX6 = /^#[0-9a-f]{6}$/i;
 // « À rembourser » (case de la page Opérations) : catégories de dépense comptées, réglables par catégorie
-// (c.rembourser, booléen). Tant que l'utilisateur n'a rien choisi : toutes sauf celles-ci.
-const CATEG_NON_REMBOURSER_DEFAUT = ['Loyer / Logement','Restaurant','Épargne'];
+// (c.rembourser, booléen). Aucune par défaut : seul l'utilisateur sait ce qu'on doit lui rembourser.
 function categARembourser(nom) {
   const c = getCategObjets('depense').find(x=>x.nom===nom);
-  return c && typeof c.rembourser==='boolean' ? c.rembourser : !CATEG_NON_REMBOURSER_DEFAUT.includes(nom);
+  return !!c && c.rembourser===true;
 }
 // Ouvre Paramètres › Catégories sur les dépenses (lien de la case « À rembourser »).
 function openCategoriesRembourser() {
@@ -202,7 +201,7 @@ function openCategorieModal(type, index) {
   document.getElementById('catNom').value = c ? c.nom : '';
   document.getElementById('catNom').disabled = repli;
   document.getElementById('catDesc').value = c ? (c.desc||'') : '';
-  document.getElementById('catRembourser').checked = c ? categARembourser(c.nom) : true;
+  document.getElementById('catRembourser').checked = !!c && categARembourser(c.nom);
   majCategRembourserVisible();
   const utilisees = new Set(list.map(x=>x.couleur));
   const couleur = c ? c.couleur : (CATEG_PALETTE.find(p=>!utilisees.has(p)) || CATEG_PALETTE[0]);

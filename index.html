@@ -17,7 +17,7 @@
 <script src="vendor/supabase-js-2.119.2.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261222e">
+<link rel="stylesheet" href="css/style.css?v=20261223a">
 <link rel="stylesheet" href="css/themes.css?v=20261222e">
 </head>
 <body>
@@ -110,6 +110,8 @@
 
   <div class="main-area">
     <!-- Visible en mode démonstration seulement (js/demo-data.js) -->
+    <div class="etat-sauvegarde" id="etatSauvegarde" role="status"><span id="etatSauvegardeTexte"></span>
+      <button class="btn btn-sm" type="button" id="etatSauvegardeBtn" data-action="reprendreSauvegarde">Réessayer maintenant</button></div>
     <div class="demo-bandeau" role="status"><span><strong>Démonstration</strong> · données fictives, vos essais ne sont pas enregistrés</span>
       <button class="btn btn-sm" type="button" data-onclick="quitterDemo()">Quitter la démo</button></div>
     <div class="mobile-topbar">
@@ -146,9 +148,9 @@
           <div class="card-sub" id="kpi-var12-sub">—</div>
         </div>
         <div class="card card-sm" data-block="epargne">
-          <div class="card-title">Capacité d'épargne</div>
+          <div class="card-title">Épargne du mois</div>
           <div class="card-value green" id="kpi-epargne">—</div>
-          <div class="card-sub">Ce mois-ci</div>
+          <div class="card-sub">Revenus − dépenses à ce jour</div>
         </div>
         <div class="card card-sm" data-block="liquid">
           <div class="card-title">Liquidités disponibles</div>
@@ -1366,7 +1368,7 @@
       <div class="form-group"><label for="catType">Type</label><select id="catType"><option value="depense">Dépense</option><option value="revenu">Revenu</option></select></div>
     </div>
     <div class="form-group"><label for="catDesc">Description (facultative)</label><input type="text" id="catDesc" maxlength="120" placeholder="ex: Nourriture, vétérinaire, garde"></div>
-    <div class="form-group" id="catRembourserWrap"><label class="check-row"><input type="checkbox" id="catRembourser"> Compter dans « À rembourser »</label><div class="form-hint" style="margin-top:4px">Case de la page Opérations : total des dépenses de ces catégories sur la période affichée.</div></div>
+    <div class="form-group" id="catRembourserWrap"><label class="check-row"><input type="checkbox" id="catRembourser"> Compter dans « À rembourser »</label><div class="form-hint" style="margin-top:4px">Case de la page Opérations : dépenses de ces catégories sur la période affichée, moins les remboursements reçus.</div></div>
     <div class="form-group"><span class="settings-label" style="display:block">Couleur</span><div class="accent-row" id="catPalette"></div></div>
     <div class="form-group"><span class="settings-label" style="display:block">Aperçu</span><div id="catPreview" style="display:flex;align-items:center;gap:10px"></div></div>
     <p class="form-hint" id="catRepliNote" style="display:none">« Autre » est la catégorie de repli (import CSV, opérations sans catégorie) : seules sa couleur et sa description sont modifiables.</p>
@@ -2433,7 +2435,7 @@
 </div>
 
 <div class="notif" id="notif"></div>
-<div class="undo-toast" id="undoToast" role="status"><span>Modification enregistrée</span><button type="button" class="btn btn-sm" data-onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
+<div class="undo-toast" id="undoToast" role="status"><span>Modification effectuée</span><button type="button" class="btn btn-sm" data-onclick="annulerDerniere()">Annuler</button><kbd>Ctrl+Z</kbd></div>
 
 
 <!-- ═══════ SCRIPTS — ORDRE DE CHARGEMENT IMPORTANT ═══════ -->
@@ -2442,20 +2444,20 @@
 <script src="js/state.js?v=20261221z"></script>
 <script src="js/utils.js?v=20261209a"></script>
 <script src="js/theme.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261222b"></script>
+<script src="js/auth.js?v=20261223a"></script>
 <script src="js/double-auth.js?v=20261207a"></script>
 <script src="js/mot-de-passe.js?v=20261222c"></script>
 <script src="js/nav.js?v=20261222e"></script>
-<script src="js/budget.js?v=20261222e"></script>
+<script src="js/budget.js?v=20261223a"></script>
 <script src="js/comptes.js?v=20261221e"></script>
 <script src="js/rapprochement.js?v=20261207a"></script>
 <script src="js/liquidites.js?v=20261220h"></script>
 <script src="js/epargne.js?v=20261207a"></script>
 <script src="js/actifs.js?v=20261221a"></script>
-<script src="js/plafonds.js?v=20261209a"></script>
+<script src="js/plafonds.js?v=20261223a"></script>
 <script src="js/coherence.js?v=20261221e"></script>
 <script src="js/passifs.js?v=20261221e"></script>
-<script src="js/patrimoine.js?v=20261221e"></script>
+<script src="js/patrimoine.js?v=20261223a"></script>
 <script src="js/synthese.js?v=20261220j"></script>
 <script src="js/layout.js?v=20261222a"></script>
 <script src="js/devises.js?v=20261206a"></script>
@@ -2468,8 +2470,8 @@
 <script src="js/salaire.js?v=20261222e"></script>
 <script src="js/transferts.js?v=20261222e"></script>
 <script src="js/compte-detail.js?v=20261222e"></script>
-<script src="js/categories.js?v=20261209a"></script>
-<script src="js/recurrents-widget.js?v=20261209a"></script>
+<script src="js/categories.js?v=20261223a"></script>
+<script src="js/recurrents-widget.js?v=20261223a"></script>
 <script src="js/budget-plan.js?v=20261221f"></script>
 <script src="js/flux.js?v=20261221a"></script>
 <script src="js/prevision.js?v=20261221e"></script>
@@ -2480,8 +2482,8 @@
 <script src="js/sauvegarde-locale.js?v=20261221a"></script>
 <script src="js/import-export.js?v=20261222b"></script>
 <script src="js/categ-auto.js?v=20261221g"></script>
-<script src="js/import-csv.js?v=20261221g"></script>
-<script src="js/patrimoine-detail.js?v=20261206a"></script>
+<script src="js/import-csv.js?v=20261223a"></script>
+<script src="js/patrimoine-detail.js?v=20261223a"></script>
 <script src="js/simulations.js?v=20261221e"></script>
 <script src="js/projets.js?v=20261221z"></script>
 <script src="js/foyer.js?v=20261222e"></script>
@@ -2489,7 +2491,7 @@
 <script src="js/objectifs.js?v=20261221z"></script>
 <script src="js/demo-data.js?v=20261222b"></script>
 <script src="js/aide.js?v=20261222d"></script>
-<script src="js/nouveautes.js?v=20261222e"></script>
-<script src="js/main.js?v=20261206a"></script>
+<script src="js/nouveautes.js?v=20261223a"></script>
+<script src="js/main.js?v=20261223a"></script>
 </body>
 </html>

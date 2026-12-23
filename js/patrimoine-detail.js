@@ -96,10 +96,10 @@ function renderPatrimoineVariation() {
         <span style="font-family:var(--font-mono);font-size:15px">${fmt(d.netDebut)}</span>
       </div>
       ${row('Épargne du mois', d.epargne, 'Revenus − dépenses (Budget)')}
-      ${row('Performance des investissements', d.performanceInvest, 'Estimation : variation des actifs financiers hors versements programmés')}
+      ${row('Performance des investissements', d.performanceInvest, 'Estimation : variation des actifs financiers, hors versements et retraits')}
       ${row('Remboursement de capital immobilier', d.remboursementCredit, 'Variation du capital restant dû des crédits')}
       ${row('Variation immobilière', d.variationImmobiliere, 'Variation de la valeur des biens immobiliers')}
-      ${row('Autres variations', d.autres, 'Résidu non attribuable avec certitude (biens physiques, ajustements…)')}
+      ${row('Autres variations', d.autres, 'Résidu non attribuable avec certitude (biens physiques, versements sans compte source, ajustements…)')}
       <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 6px 0">
         <span style="font-size:13px;color:var(--text2);font-weight:600">Patrimoine net actuel</span>
         <span style="font-family:var(--font-mono);font-size:16px;color:var(--gold)">${fmt(d.netFin)}</span>

@@ -23,4 +23,12 @@ document.addEventListener('visibilitychange', () => {
   else flushCloudSave(); // onglet masqué ou fermé : on n'attend pas la temporisation de 1,2 s
 });
 window.addEventListener('pagehide', () => { flushCloudSave(); });
+window.addEventListener('online', () => { flushCloudSave(); }); // réseau revenu : essai immédiat
+// Fermeture avec des modifications pas encore en ligne : le navigateur demande confirmation, et l'envoi part tout de suite.
+window.addEventListener('beforeunload', e => {
+  if (!modificationsNonEnregistrees()) return;
+  flushCloudSave();
+  e.preventDefault();
+  e.returnValue = ''; // exigé par les navigateurs plus anciens
+});
 setInterval(checkAutoSync, 30*60*1000);
