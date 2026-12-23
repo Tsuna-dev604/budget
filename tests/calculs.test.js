@@ -241,9 +241,7 @@ test('dépense « Épargne » (catégorie ou libellé) : hors des dépenses, mai
 
 test('À rembourser : catégories par défaut, réglage par catégorie, disposition qui remplace le taux d\'épargne', () => {
   app.setState({ categories: null });
-  assert.equal(run('categARembourser("Alimentation")'), true);
-  assert.equal(run('categARembourser("Restaurant")'), false);
-  assert.equal(run('categARembourser("Loyer / Logement")'), false);
+  assert.equal(run('CATEG_DEPENSE.filter(categARembourser).length'), 0); // rien tant que l'utilisateur n'a pas choisi
   app.setState({ categories: { depense: [{ nom: 'Restaurant', couleur: '#e74c3c', desc: '', rembourser: true }, { nom: 'Santé', couleur: '#16a34a', desc: '', rembourser: false }, { nom: 'Autre', couleur: '#95a5a6', desc: '' }] } });
   assert.equal(run('categARembourser("Restaurant")'), true);
   assert.equal(run('categARembourser("Santé")'), false);

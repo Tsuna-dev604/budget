@@ -55,7 +55,7 @@ function setVuePatrimoine(v) {
 }
 enregistrerActions({ vuePatrimoine: el => setVuePatrimoine(el.dataset.v) });
 
-// Épargne du mois calendaire en cours — sert de "capacité d'épargne mensuelle".
+// Épargne du mois calendaire en cours (revenus − dépenses à ce jour).
 // (Ne pas confondre avec l'épargne cumulée depuis toujours.)
 function getEpargneMoisCourant() {
   const now = today();
@@ -243,6 +243,32 @@ function getVariationPatrimoine(nbMois) {
   return {delta: netActuel-netRef, pct: netRef!==0 ? (netActuel-netRef)/Math.abs(netRef)*100 : null};
 }
 
+// Argent net versé sur les actifs financiers (PEL, crypto…, PEA / CTO, assurance-vie) entre deux dates incluses.
+// Versement +, retrait −. Un versement change l'argent de poche : ce n'est pas de la performance.
+function getFluxNetsFinanciers(debut, fin) {
+  const dans = d => !!d && d>=debut && d<=fin;
+  const financier = new Set(state.actifs.filter(a=>a.category==='semiliquide').map(a=>a.id));
+  let total = 0;
+  state.budget.forEach(b=>{
+    if (b.type!=='virement' || !dans(b.date)) return;
+    if (financier.has(b._versementActif)) total += b.montant;          // épargne automatique débitée d'un compte
+    if (b._actifFait && financier.has(b.actifDestId)) total += b.montant; // virement saisi (js/transferts.js)
+    if (b._actifFait && financier.has(b.actifSrcId)) total -= b.montant;
+    if (b._peaVenteId && b.compteDestId) total -= b.montant;           // vente créditée sur un compte courant
+  });
+  // Épargne automatique « hors comptes suivis » : aucune opération, seul l'actif garde la date du versement.
+  state.actifs.forEach(a=>{
+    if (financier.has(a.id) && a.mensuel>0 && !compteExiste(a.compteSourceId) && dans(a.dernierVersementDate)) total += a.mensuel;
+  });
+  (state.peaComptes||[]).forEach(c=>peaCaisse(c.id).flux.forEach(f=>{ if (dans(f.date)) total += f.m; }));
+  (state.assurancesVie||[]).forEach(c=>assvMouvements(c).forEach(m=>{
+    if (!dans(m.date)) return;
+    if (m.type==='versement') total += m.brut||0;
+    else if (m.type==='rachat') total -= (m.lignes||[]).reduce((s,l)=>s+(l.montant||0), 0);
+  }));
+  return centimes(total);
+}
+
 // ═══════════════════════════════════════
 //  DÉCOMPOSITION DE LA VARIATION DU PATRIMOINE (§6)
 //  Explique la variation du mois en cours à partir de données réelles :
@@ -278,11 +304,9 @@ function getDecompositionMoisCourant() {
   const remboursementCredit = finDebutPassifs - passifsFin; // dette qui diminue = capital remboursé
   const variationImmobiliere = immoFin - finDebutImmo;
 
-  // Performance investissements = variation des actifs financiers − versements mensuels programmés
-  // sur ces mêmes actifs (déjà comptés dans l'épargne). Estimation, clairement présentée comme telle.
-  const moisCourantYm = debutMois.slice(0,7);
-  const versementsProgrammes = state.actifs.filter(a=>a.category==='semiliquide' && (a.dernierVersementDate||'').startsWith(moisCourantYm)).reduce((s,a)=>s+(a.mensuel||0),0);
-  const performanceInvest = (financierFin - finDebutFinancier) - versementsProgrammes;
+  // Performance investissements = variation des actifs financiers − argent net versé dessus ce mois-ci.
+  // Estimation : une valeur modifiée à la main (sans virement) reste comptée comme de la performance.
+  const performanceInvest = centimes((financierFin - finDebutFinancier) - getFluxNetsFinanciers(debutMois, today()));
 
   const autres = variationTotale - epargne - remboursementCredit - variationImmobiliere - performanceInvest;
 

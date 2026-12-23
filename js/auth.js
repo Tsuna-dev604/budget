@@ -13,6 +13,13 @@ let cloudReady = false; // true seulement si le chargement cloud a réussi : év
 // un onglet resté ouvert avec des données anciennes ne peut plus écraser ce qu'un autre appareil a saisi.
 let cloudUpdatedAt = null;
 let saveInFlight = null, saveAgain = false;
+// Écriture en échec (réseau coupé, base indisponible) : nouvel essai automatique, de plus en plus espacé, et bandeau
+// permanent tant que les modifications ne sont pas en ligne. saveTimer porte l'essai suivant : cloudSavePending()
+// reste donc vrai, et une version plus récente d'un autre appareil ne remplace jamais une saisie non enregistrée.
+let saveEchecs = 0;
+const SAVE_DELAI_MIN = 5000, SAVE_DELAI_MAX = 5*60*1000;
+// Horodatages des écritures sans réponse claire : l'une d'elles a pu aboutir côté serveur (réponse perdue en route).
+let ecrituresIncertaines = [];
 // JSON de l'état tel qu'il est en ligne (chargé ou dernièrement écrit). renderAll() programme une sauvegarde
 // à chaque rendu, y compris un simple changement de page : sans cette comparaison, chaque clic dans le menu
 // réécrivait toutes les données dans Supabase (trafic inutile et conflits entre onglets plus fréquents).
@@ -71,6 +78,8 @@ function clearLocalSession() {
   cloudUpdatedAt = null;
   lastCloudJson = null;
   cloudDonneesRejetees = false;
+  saveEchecs = 0; ecrituresIncertaines = [];
+  majEtatSauvegarde();
   state = getDefaultState(); // ne jamais garder les données d'un utilisateur déconnecté en mémoire
   if (typeof undoReset==='function') undoReset(); // pas d'annulation vers les données d'un autre compte
 }
@@ -78,6 +87,8 @@ function clearLocalSession() {
 async function doSignOut() {
   if (modeDemo) { quitterDemo(); return; } // démonstration : aucune session à fermer (js/demo-data.js)
   await flushCloudSave(); // une modification faite dans la seconde précédente ne doit pas être perdue
+  if (saveEchecs && !confirm('Vos dernières modifications ne sont pas enregistrées en ligne.\n\n'
+    + 'OK = se déconnecter quand même (elles seront perdues) · Annuler = rester connecté')) return;
   if (sb) await sb.auth.signOut();
   clearLocalSession();
   document.body.classList.remove('authed');
@@ -115,6 +126,7 @@ async function onAuthReady(user) {
   renderAllInner();
   verifierNouveautes(); // notes de mise à jour non lues (js/nouveautes.js), avant le point de départ de Ctrl+Z
   undoReset(); // point de départ de Ctrl+Z (js/historique.js)
+  majEtatSauvegarde(); // chargement impossible : bandeau « synchronisation suspendue »
   renderMfaReglage(); // Paramètres › Compte (js/double-auth.js)
   if (!cloudDonneesRejetees && state.budget.length===0 && state.actifs.length===0) {
     // Avec les règles RLS du README, une session sans double authentification ne voit aucune ligne.
@@ -130,6 +142,7 @@ async function loadCloudState() {
   cloudDonneesRejetees = false;
   state = getDefaultState();
   cloudUpdatedAt = null;
+  saveEchecs = 0; ecrituresIncertaines = [];
   try {
     const { data, error } = await sb.from('budget_data').select('data, updated_at').eq('user_id', currentUser.id).maybeSingle();
     if (error) { console.error(error); notify('Erreur de chargement cloud — synchronisation suspendue pour protéger vos données', true); return; }
@@ -166,6 +179,7 @@ function reprendreApresRejet() {
   cloudDonneesRejetees = false;
   cloudReady = true;
   lastCloudJson = null;
+  majEtatSauvegarde();
 }
 
 function scheduleCloudSave() {
@@ -197,32 +211,86 @@ async function saveCloudState() {
 async function writeCloudState() {
   const userId = currentUser.id;
   const json = JSON.stringify(state);
-  if (cloudUpdatedAt && json === lastCloudJson) return; // rien n'a changé depuis la version en ligne
+  if (cloudUpdatedAt && json === lastCloudJson) { sauvegardeReussie(); return; } // rien n'a changé depuis la version en ligne
   const ts = new Date().toISOString();
-  const res = cloudUpdatedAt
-    ? await sb.from('budget_data').update({ data: state, updated_at: ts })
-        .eq('user_id', userId).eq('updated_at', cloudUpdatedAt).select('updated_at')
-    : await sb.from('budget_data').insert({ user_id: userId, data: state, updated_at: ts }).select('updated_at');
+  let data = null, error = null;
+  try {
+    ({ data, error } = cloudUpdatedAt
+      ? await sb.from('budget_data').update({ data: state, updated_at: ts })
+          .eq('user_id', userId).eq('updated_at', cloudUpdatedAt).select('updated_at')
+      : await sb.from('budget_data').insert({ user_id: userId, data: state, updated_at: ts }).select('updated_at'));
+  } catch (e) { error = e; }
   if (!currentUser || currentUser.id !== userId) return; // déconnecté pendant l'écriture
-  const { data, error } = res;
-  if (error) {
-    if (error.code === '23505') { onCloudConflict(); return; } // ligne créée entre-temps par un autre appareil
-    console.error(error);
-    notify(error.code === '42501' // refus RLS : la base exige la double authentification (README)
-      ? 'Enregistrement refusé par la base : activez la double authentification (Paramètres › Compte), puis reconnectez-vous'
-      : 'Échec de la synchronisation cloud', true);
+  const ligneChangee = error ? error.code === '23505' : !data || !data.length; // créée ou modifiée depuis notre lecture
+  if (ligneChangee) {
+    if (!ecrituresIncertaines.length) { onCloudConflict(); return; } // autre onglet ou appareil : rien n'a été écrasé
+    await verifierEcritureIncertaine(userId);
     return;
   }
-  if (!data || !data.length) { onCloudConflict(); return; } // ligne modifiée ailleurs : rien n'a été écrasé
+  if (error) { ecrituresIncertaines.push(Date.parse(ts)); sauvegardeEnEchec(error); return; }
   cloudUpdatedAt = data[0].updated_at;
   lastCloudJson = json; // l'état a pu changer pendant l'écriture : la prochaine sauvegarde le verra
+  sauvegardeReussie();
 }
+
+// La ligne a changé, mais une de nos écritures était restée sans réponse : si la version en ligne porte son
+// horodatage, c'est la nôtre (aucun conflit), et on réécrit par-dessus l'état actuel.
+async function verifierEcritureIncertaine(userId) {
+  let data = null, error = null;
+  try { ({ data, error } = await sb.from('budget_data').select('updated_at').eq('user_id', userId).maybeSingle()); }
+  catch (e) { error = e; }
+  if (!currentUser || currentUser.id !== userId) return;
+  if (error) { sauvegardeEnEchec(error); return; }
+  if (!data || !ecrituresIncertaines.includes(Date.parse(data.updated_at))) { onCloudConflict(); return; }
+  cloudUpdatedAt = data.updated_at;
+  lastCloudJson = null;
+  ecrituresIncertaines = [];
+  saveAgain = true; // relancée par saveCloudState dès la fin de cette écriture
+}
+
+function sauvegardeReussie() {
+  const retablie = saveEchecs > 0;
+  saveEchecs = 0; ecrituresIncertaines = [];
+  majEtatSauvegarde();
+  if (retablie) notify('Modifications enregistrées en ligne');
+}
+function sauvegardeEnEchec(error) {
+  console.error(error);
+  saveEchecs++;
+  if (saveEchecs === 1) notify(error.code === '42501' // refus RLS : la base exige la double authentification (README)
+    ? 'Enregistrement refusé par la base : activez la double authentification (Paramètres › Compte), puis reconnectez-vous'
+    : 'Échec de la synchronisation cloud', true);
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveCloudState, Math.min(SAVE_DELAI_MAX, SAVE_DELAI_MIN * 2 ** (saveEchecs - 1)));
+  majEtatSauvegarde();
+  ecrireSecours(); // copie sur cet appareil tout de suite, sans attendre (js/sauvegarde-locale.js)
+}
+
+// Bandeau permanent en haut de page : modifications pas encore en ligne, ou synchronisation suspendue.
+function majEtatSauvegarde() {
+  const el = document.getElementById('etatSauvegarde');
+  if (!el) return;
+  const suspendue = !!currentUser && !cloudReady && !isLoadingCloud;
+  el.classList.toggle('show', suspendue || saveEchecs > 0);
+  document.getElementById('etatSauvegardeTexte').textContent = suspendue
+    ? 'Synchronisation suspendue : ce que vous saisissez maintenant ne sera pas enregistré. Rechargez la page pour reprendre.'
+    : 'Vos dernières modifications ne sont pas encore enregistrées en ligne. Nouvel essai automatique : gardez cette page ouverte.';
+  document.getElementById('etatSauvegardeBtn').textContent = suspendue ? 'Recharger' : 'Réessayer maintenant';
+}
+function reprendreSauvegarde() {
+  if (!cloudReady) { location.reload(); return; }
+  return saveCloudState();
+}
+// Modifications en attente d'écriture : sert à avertir avant la fermeture de l'onglet (js/main.js).
+const modificationsNonEnregistrees = () => !!currentUser && cloudReady && cloudSavePending() && JSON.stringify(state) !== lastCloudJson;
 
 // Les données en ligne ont changé depuis le chargement de cet onglet : on suspend la synchronisation
 // (rien n'est écrasé) et on laisse choisir entre recharger la dernière version et garder une copie locale.
 function onCloudConflict() {
   cloudReady = false;
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  saveEchecs = 0; ecrituresIncertaines = [];
+  majEtatSauvegarde();
   const recharger = confirm('Vos données ont été modifiées depuis un autre onglet ou appareil.\n\n'
     + 'OK = recharger la dernière version (les modifications faites ici depuis le dernier enregistrement seront perdues)\n'
     + 'Annuler = télécharger une sauvegarde de cette version ; la synchronisation reste suspendue jusqu\'au rechargement de la page.');
@@ -245,6 +313,7 @@ async function refreshFromCloudIfChanged() {
   if (erreurs.length) { // version d'un autre appareil refusée : on garde l'état affiché et on suspend la synchro
     cloudReady = false;
     cloudUpdatedAt = full.data.updated_at; // la prochaine écriture validée (restauration, import) remplacera cette ligne
+    majEtatSauvegarde();
     signalerDonneesRejetees(full.data.data, erreurs);
     return false;
   }
@@ -253,6 +322,8 @@ async function refreshFromCloudIfChanged() {
   lastCloudJson = JSON.stringify(state);
   return true;
 }
+
+enregistrerActions({ reprendreSauvegarde });
 
 async function initAuth() {
   if (!sb) {

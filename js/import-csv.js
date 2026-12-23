@@ -229,6 +229,42 @@ function csvOnFile(event) {
   reader.readAsArrayBuffer(file);
 }
 
+// ── Virements déjà enregistrés ──
+// Sur le relevé, un virement est une ligne débit ou crédit ordinaire ; ici c'est une opération « virement »
+// (épargne automatique, assurance-vie, achat de titres, virement saisi…) au libellé différent. On les rapproche par
+// compte, sens, montant et date à CSV_VIREMENT_JOURS près (week-end, délai de banque). Un virement enregistré ne
+// correspond qu'à une seule ligne : d'abord celle dont le libellé évoque un virement, puis la plus proche en date.
+// Un paiement par carte ou un retrait d'espèces n'est jamais un virement. Les dividendes crédités, eux aussi créés
+// par l'application, suivent la même règle.
+const CSV_VIREMENT_JOURS = 5;
+const CSV_LIBELLE_VIREMENT = /\b(vir|virt|virement|versement|epargne|livret|ldds?|lep|pel|pea|cto|assurance vie|prlv|prelevement|dividendes?|coupons?)\b/;
+const CSV_LIBELLE_CARTE = /\b(cb|carte|retrait|dab)\b/;
+function csvRapprocherVirements(rows, compteId) {
+  if (!compteId) return;
+  const connus = [];
+  state.budget.forEach(b=>{
+    if (!b.date) return;
+    if (b.type==='virement' && b.compteId===compteId) connus.push({b, type:'depense'});
+    if ((b.type==='virement' && b.compteDestId===compteId) || (b._peaDivId && b.compteId===compteId)) connus.push({b, type:'revenu'});
+  });
+  if (!connus.length) return;
+  const paires = [];
+  rows.forEach(r=>{
+    if (r.dup || r.dupRec) return;
+    const lib = normTxt(`${r.label} ${r.detail||''}`);
+    if (CSV_LIBELLE_CARTE.test(lib)) return;
+    const evoque = CSV_LIBELLE_VIREMENT.test(lib) ? 0 : 1;
+    connus.forEach(v=>{
+      if (v.type!==r.type || Math.abs(v.b.montant - r.montant) > 0.004) return;
+      const ecart = Math.abs(joursEntre(v.b.date, r.date));
+      if (ecart <= CSV_VIREMENT_JOURS) paires.push({r, v, evoque, ecart});
+    });
+  });
+  paires.sort((a,b)=>a.evoque-b.evoque || a.ecart-b.ecart);
+  const pris = new Set();
+  paires.forEach(({r, v})=>{ if (!r.dupVir && !pris.has(v)) { r.dupVir = v.b.label || 'Virement'; pris.add(v); } });
+}
+
 function csvRebuild() {
   const c = csvImport;
   if (!c) return;
@@ -276,6 +312,7 @@ function csvRebuild() {
     const sug = categSuggeree(label, detail, type, habitudes);
     rows.push({i, date, label, detail, type, montant, dup, dupRec, auto:sug.categ, source:sug.source});
   });
+  csvRapprocherVirements(rows, compteId);
   c.rows = rows; c.invalid = invalid;
   csvRenderPreview();
 }
@@ -286,7 +323,7 @@ function csvSourceBadge(r) {
   return s ? `<div class="csv-source csv-source-${r.source}" title="${esc(s[1])}">${esc(s[0])}</div>` : '';
 }
 const csvCategOf = r => (csvImport.manual[r.i] !== undefined ? csvImport.manual[r.i] : r.auto);
-const csvIncluded = r => csvImport.toggle[r.i] !== undefined ? csvImport.toggle[r.i] : (!r.dup && !r.dupRec);
+const csvIncluded = r => csvImport.toggle[r.i] !== undefined ? csvImport.toggle[r.i] : (!r.dup && !r.dupRec && !r.dupVir);
 
 function csvRenderPreview() {
   const c = csvImport;
@@ -299,26 +336,27 @@ function csvRenderPreview() {
   el.innerHTML = `<table>
     <thead><tr><th style="width:34px"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th style="text-align:right">Montant</th><th>Statut</th></tr></thead>
     <tbody>${c.rows.map(r=>`
-      <tr data-csv-row="${r.i}" style="${(r.dup||r.dupRec)?'opacity:.6':''}">
+      <tr data-csv-row="${r.i}" style="${(r.dup||r.dupRec||r.dupVir)?'opacity:.6':''}">
         <td><input type="checkbox" ${csvIncluded(r)?'checked':''} data-onchange="csvToggleRow(${r.i}, this.checked)"></td>
         <td class="highlight" style="white-space:nowrap">${r.date}</td>
         <td>${esc(r.label)}${r.detail?`<div class="op-detail" title="${esc(r.detail)}">${esc(r.detail)}</div>`:''}</td>
         <td style="white-space:nowrap"><select style="padding:4px 8px;font-size:12px;width:auto" data-onchange="csvSetCateg(${r.i}, this.value)">${csvCategOptions(r.type, csvCategOf(r))}</select>
           <button type="button" class="icon-btn csv-regle-btn" data-action="csvRegleRapide" data-i="${r.i}" title="Toujours classer ce type d'opération dans une catégorie (règle automatique)">${ic('tag')}</button>${csvSourceBadge(r)}</td>
         <td class="${r.type==='revenu'?'green':'red'}" style="text-align:right">${r.type==='revenu'?'+':'−'}${fmt(r.montant)}</td>
-        <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold" title="Une opération récurrente ou le prélèvement automatique d\'un crédit a déjà créé ce montant ce mois-ci">Déjà générée (automatique)</span>':'<span class="badge badge-green">Nouvelle</span>'}</td>
+        <td>${r.dup?'<span class="badge badge-gray">Déjà importée</span>':r.dupRec?'<span class="badge badge-gold" title="Une opération récurrente ou le prélèvement automatique d\'un crédit a déjà créé ce montant ce mois-ci">Déjà générée (automatique)</span>':r.dupVir?`<span class="badge badge-gold" title="Même montant et date proche que « ${esc(r.dupVir)} », déjà enregistré sur ce compte. Cochez la ligne si c'est une autre opération.">Virement déjà saisi</span>`:'<span class="badge badge-green">Nouvelle</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
   csvUpdateSummary();
 }
 function csvUpdateSummary() {
   const c = csvImport;
   const n = c.rows.filter(csvIncluded).length;
-  const dup = c.rows.filter(r=>r.dup).length, dupRec = c.rows.filter(r=>r.dupRec).length;
+  const dup = c.rows.filter(r=>r.dup).length, dupRec = c.rows.filter(r=>r.dupRec).length, dupVir = c.rows.filter(r=>r.dupVir).length;
   const parts = [`${c.rows.length} opération(s) lue(s)`, `${n} sélectionnée(s)`];
   const classees = c.rows.filter(r=>csvCategOf(r)!==CATEG_REPLI).length;
   parts.push(`${classees} catégorisée(s) automatiquement ou à la main`);
   if (dup) parts.push(`${dup} déjà importée(s)`);
   if (dupRec) parts.push(`${dupRec} déjà générée(s) par un récurrent`);
+  if (dupVir) parts.push(`${dupVir} virement(s) déjà saisi(s)`);
   if (c.invalid) parts.push(`${c.invalid} ligne(s) ignorée(s) (date ou montant illisible)`);
   document.getElementById('csvSummary').textContent = parts.join(' · ');
   const btn = document.getElementById('csvConfirmBtn');

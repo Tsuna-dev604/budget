@@ -271,22 +271,20 @@ function renderBudgetTable() {
   // Seuls les virements d'épargne (sans compte destination) sont signalés : un virement entre deux comptes
   // courants ne fait que déplacer de l'argent.
   // Un remboursement diminue les dépenses au lieu d'augmenter les revenus (vueAnalyse, js/comptes.js).
-  // « À rembourser » : total brut des dépenses des catégories cochées (Paramètres › Catégories), sur la même
-  // période et les mêmes filtres ; les remboursements reçus ne sont pas déduits.
+  // « À rembourser » : dépenses des catégories cochées (Paramètres › Catégories), moins les remboursements reçus
+  // pour ces catégories (montants négatifs dans vueAnalyse), sur la même période et les mêmes filtres.
   let aRemb = 0;
   items.filter(b=>filtreExplicite || compteDansBudget(b.compteId)).map(vueAnalyse).forEach(b=>{
     if (b.type==='revenu') rev+=b.montant;
     else if (b.type==='virement') { if(b.compteId && !b.compteDestId) vir+=b.montant; }
-    else { dep+=b.montant; if (!b._remb && categARembourser(b.categ||CATEG_REPLI)) aRemb+=b.montant; }
+    else { dep+=b.montant; if (categARembourser(b.categ||CATEG_REPLI)) aRemb+=b.montant; }
   });
-  rev = centimes(rev); dep = centimes(dep); aRemb = centimes(aRemb);
+  rev = centimes(rev); dep = centimes(dep); aRemb = Math.max(0, centimes(aRemb));
   const rembEl = document.getElementById('bARembourser');
-  if (rembEl) rembEl.textContent = fmt(aRemb);
+  const nRemb = CATEG_DEPENSE.filter(categARembourser).length;
+  if (rembEl) rembEl.textContent = nRemb ? fmt(aRemb) : '—';
   const rembCats = document.getElementById('bARembourserCategs');
-  if (rembCats) {
-    const n = CATEG_DEPENSE.filter(categARembourser).length;
-    rembCats.textContent = `${n} catégorie${n>1?'s':''} sur ${CATEG_DEPENSE.length} · choisir`;
-  }
+  if (rembCats) rembCats.textContent = nRemb ? `${nRemb} catégorie${nRemb>1?'s':''}, remboursements déduits · modifier` : 'Choisir les catégories';
   document.getElementById('bRevenu').textContent = fmt(rev);
   document.getElementById('bDepense').textContent = fmt(dep);
   const solde = centimes(rev-dep);

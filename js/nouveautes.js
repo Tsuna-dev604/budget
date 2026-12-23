@@ -11,6 +11,14 @@
 // ═══════════════════════════════════════
 
 const NOUVEAUTES = [
+  { id: '2026-12-23', titre: 'Enregistrement plus sûr et chiffres corrigés', points: [
+    ['<strong>Enregistrement</strong> : si la connexion est coupée, l\'envoi est relancé automatiquement et un bandeau reste affiché tant que vos modifications ne sont pas en ligne. Le navigateur vous prévient si vous fermez la page avant.', null],
+    ['<strong>Import CSV</strong> : les virements déjà enregistrés (épargne automatique, compte joint, PEA, assurance-vie…) sont reconnus dans le relevé et décochés. Si vous avez déjà importé des relevés, vérifiez que ces virements n\'apparaissent pas aussi en dépenses.', 'budget'],
+    ['<strong>Variation du patrimoine</strong> : un versement sur un placement n\'est plus compté comme de la performance.', 'actifs'],
+    ['<strong>Paiements récurrents</strong> : les mensualités de crédit et les versements d\'assurance-vie sont inclus, et les virements sont séparés des dépenses fixes.', 'synthese'],
+    ['<strong>À rembourser</strong> : aucune catégorie n\'est comptée tant que vous ne l\'avez pas choisie, et les remboursements reçus sont déduits.', 'budget'],
+    ['« Capacité d\'épargne » s\'appelle maintenant <strong>Épargne du mois</strong> : revenus moins dépenses à ce jour.', 'synthese'],
+  ]},
   { id: '2026-12-22e', titre: 'Navigation au clavier', points: [
     ['Le menu, les onglets et les filtres s\'utilisent au clavier : Tab pour avancer, Entrée ou Espace pour activer. L\'élément sélectionné est entouré, et annoncé par les lecteurs d\'écran.', null],
   ]},

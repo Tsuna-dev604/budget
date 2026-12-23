@@ -293,6 +293,8 @@ select option{background:var(--bg3);color:var(--text)}
 .demo-bandeau{display:none}
 .demo .demo-bandeau{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:8px 32px;font-size:13px;color:var(--text2);background:var(--bg3);border-bottom:1px solid var(--border2)}
 .demo .hors-demo{display:none}
+.etat-sauvegarde{display:none}
+.etat-sauvegarde.show{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60;padding:8px 32px;font-size:13px;color:var(--text);background:var(--bg3);border-bottom:2px solid var(--red)}
 .auth-loading{text-align:center;color:var(--text3);font-family:var(--font-mono);font-size:12px}
 
 .liq-liquid{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25)}
@@ -986,7 +988,7 @@ input[type=checkbox],input[type=radio]{width:auto;padding:0;flex-shrink:0}
   .card-sm{padding:14px}
   .immo-card{padding:16px}
   .card-header{flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .demo .demo-bandeau{padding:8px 16px}
+  .demo .demo-bandeau,.etat-sauvegarde.show{padding:8px 16px}
   .kpi-grid,.page-blocks,.page-blocks[data-masonry]{gap:10px}
   .badge{white-space:nowrap}
 
